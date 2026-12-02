@@ -24,6 +24,7 @@
   --red:#D2384F; --toast-act:#FFE45E;
   --hl-1:#FFE45E; --hl-2:#9FE8CB; --hl-3:#FFBCD0; --hl-4:#AFD6FF; --hl-5:#D6C8FF; --hl-6:#FFCB96; --hl-7:#CDEB8B; --hl-8:#E6CFB4;
   --mark-a:100%; --block-a:34%;
+  --cs-1:#D9A400; --cs-2:#1FA174; --cs-3:#E0517F; --cs-4:#3A86DB; --cs-5:#7B5FE3; --cs-6:#E8761F; --cs-7:#6AA22A; --cs-8:#A6784C;
   --f-ui:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --f-display:"Hahmlet","Nanum Myeongjo","AppleMyungjo",Georgia,serif;
   color-scheme:light;
@@ -128,7 +129,6 @@ body[data-tab="cal"] #main{max-width:1120px}
 .row-main{flex:1;min-width:0}
 .t-btn{text-align:left;display:block;width:100%;font-size:16px;line-height:1.45;padding:1px 0;overflow-wrap:anywhere}
 .t{-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.t.hl{background:linear-gradient(transparent 56%, color-mix(in srgb,var(--c) var(--mark-a),transparent) 56%, color-mix(in srgb,var(--c) var(--mark-a),transparent) 94%, transparent 94%)}
 .row.done .t{color:var(--ink-3);text-decoration:line-through;background:none}
 .meta{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:2px;font-size:12.5px;color:var(--ink-3)}
 .meta:empty{display:none}
@@ -144,6 +144,10 @@ body[data-tab="cal"] #main{max-width:1120px}
 .chk.high{border-color:var(--red)}
 .chk svg{width:14px;height:14px}
 .chk.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chk.cat{border-width:2px;border-color:var(--cc)}
+.chk.cat.on{background:var(--cc);border-color:var(--cc);color:#fff}
+.cdot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--cc,transparent);margin:9px -4px 0 0}
+.chip .cdot,.mini-btn .cdot{display:inline-block;width:7px;height:7px;margin:0 6px 1px 0;vertical-align:middle}
 .chk:active{transform:scale(.88)}
 .ev-time{flex:none;width:46px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums;padding-top:3px;line-height:1.35}
 .ev-time small{display:block;color:var(--ink-3);font-size:11.5px}
@@ -171,6 +175,10 @@ body[data-tab="cal"] #main{max-width:1120px}
 .ring{width:24px;height:24px;border-radius:50%;border:1.6px dashed var(--ink-3);flex:none}
 .qin{flex:1;min-width:0;border:0;background:transparent;font-size:16px;padding:7px 0;outline:none}
 .qin::placeholder{color:var(--ink-3)}
+.qadd{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--ink-3);transition:background .15s,color .15s,transform .15s}
+.qadd svg{width:16px;height:16px}
+.qadd.on{background:var(--ink);color:var(--paper)}
+.qadd:active{transform:scale(.88)}
 .qprev{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 36px}
 .qprev:empty{display:none}
 .qprev span{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--paper-2);color:var(--ink-2)}
@@ -564,6 +572,8 @@ const fmtTime = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number
 const weekStartMon = s => addDays(s, -((pd(s).getDay() + 6) % 7));
 const PALETTE = ['hl-1','hl-2','hl-3','hl-4','hl-5','hl-6','hl-7','hl-8'];
 const colorVar = c => PALETTE.includes(c) ? 'var(--' + c + ')' : 'var(--ink-3)';
+const strongVar = c => PALETTE.includes(c) ? 'var(--cs-' + c.slice(3) + ')' : 'var(--ink-3)';
+const cdot = c => '<span class="cdot" style="--cc:' + strongVar(c.color) + '" aria-hidden="true"></span>';
 const SLOTS = [['morning','아침'],['afternoon','오후'],['evening','저녁'],['night','자기 전'],['any','언제든']];
 const MOODS = ['😆','🙂','😐','😔','😣'];
 const PRI = { high: '필수', normal: '보통', low: '여유' };
@@ -1128,10 +1138,11 @@ function quickAdd(text, base){
 /* ---------- small renderers ---------- */
 function titleHTML(it){
   const c = catOf(it);
-  return '<span class="t' + (c ? ' hl' : '') + '"' + (c ? ' style="--c:' + colorVar(c.color) + '"' : '') + '>' + esc(it.title) + '</span>';
+  return '<span class="t"' + (c ? ' title="' + esc(c.name || '') + '"' : '') + '>' + esc(it.title) + '</span>';
 }
 function chk(it){
-  return '<button class="chk' + (it.done ? ' on' : '') + (pr(it) === 'high' && !it.done ? ' high' : '') + '" data-act="toggle" data-id="' + esc(it.id) + '" aria-pressed="' + !!it.done + '" aria-label="' + (it.done ? '완료 취소' : '완료') + '">' + ICON.check + '</button>';
+  const c = catOf(it);
+  return '<button class="chk' + (it.done ? ' on' : '') + (c ? ' cat' : pr(it) === 'high' && !it.done ? ' high' : '') + '"' + (c ? ' style="--cc:' + strongVar(c.color) + '"' : '') + ' data-act="toggle" data-id="' + esc(it.id) + '" aria-pressed="' + !!it.done + '" aria-label="' + (it.done ? '완료 취소' : '완료') + '">' + ICON.check + '</button>';
 }
 function ddTag(it){
   if (!isDate(it.deadline) || it.done) return '';
@@ -1158,13 +1169,13 @@ function actionBar(i){
     h += '<div class="act-l"><span class="lb">중요도</span>' + ['high','normal','low'].map(v => '<button class="mini-btn' + (v === 'high' ? ' hi' : '') + '" data-act="set-pri" data-id="' + id + '" data-v="' + v + '" aria-pressed="' + (pr(i) === v) + '">' + PRI[v] + '</button>').join('') + '</div>';
   }
   if (i.kind === 'event') h += '<div class="act-l"><span class="lb">날짜</span><button class="mini-btn" data-act="pp" data-id="' + id + '">하루 뒤로</button><button class="mini-btn" data-act="move" data-id="' + id + '">날짜 고르기</button></div>';
-  if (cats.length) h += '<div class="act-l"><span class="lb">영역</span>' + cats.map(c => '<button class="mini-btn hl" style="--c:' + colorVar(c.color) + '" data-act="set-cat" data-id="' + id + '" data-c="' + esc(c.id) + '" aria-pressed="' + (i.cat === c.id) + '">' + esc(c.name || '이름 없음') + '</button>').join('') + '</div>';
+  if (cats.length) h += '<div class="act-l"><span class="lb">영역</span>' + cats.map(c => '<button class="mini-btn hl" style="--c:' + colorVar(c.color) + '" data-act="set-cat" data-id="' + id + '" data-c="' + esc(c.id) + '" aria-pressed="' + (i.cat === c.id) + '">' + cdot(c) + esc(c.name || '이름 없음') + '</button>').join('') + '</div>';
   h += '<div class="act-foot"><button data-act="edit" data-id="' + id + '">자세히 수정</button><button class="del" data-act="row-del" data-id="' + id + '">삭제</button></div></div>';
   return h;
 }
 function titleBtn(i){ return '<button class="t-btn" data-act="row" data-id="' + esc(i.id) + '" aria-expanded="' + (UI.openRow === i.id) + '">' + titleHTML(i) + '</button>'; }
 function evRow(i){
-  return '<li class="row" data-row="' + esc(i.id) + '"><span class="ev-time">' + (i.time ? esc(i.time) + (i.endTime ? '<small>' + esc(i.endTime) + '</small>' : '') : '종일') + '</span><div class="row-main">' + titleBtn(i) +
+  return '<li class="row" data-row="' + esc(i.id) + '"><span class="ev-time">' + (i.time ? esc(i.time) + (i.endTime ? '<small>' + esc(i.endTime) + '</small>' : '') : '종일') + '</span>' + (catOf(i) ? cdot(catOf(i)) : '<span class="cdot" aria-hidden="true"></span>') + '<div class="row-main">' + titleBtn(i) +
     '<div class="meta">' + noteTag(i) + '</div>' + (UI.openRow === i.id ? actionBar(i) : '') + '</div></li>';
 }
 function todoRow(i, opt){
@@ -1191,7 +1202,7 @@ function viewToday(){
   h += UI.weekOpen ? monthMini() : weekStrip();
   const cats = S.settings.cats;
   if (cats.length) h += '<div class="area" role="group" aria-label="영역">' + '<button class="chip all" data-act="area" data-c="all" aria-pressed="' + (S.settings.areaFilter === 'all') + '">전체</button>' +
-    cats.map(c => '<button class="chip" style="--c:' + colorVar(c.color) + '" data-act="area" data-c="' + esc(c.id) + '" aria-pressed="' + (S.settings.areaFilter === c.id) + '">' + esc(c.name || '이름 없음') + '</button>').join('') + '</div>';
+    cats.map(c => '<button class="chip" style="--c:' + colorVar(c.color) + '" data-act="area" data-c="' + esc(c.id) + '" aria-pressed="' + (S.settings.areaFilter === c.id) + '">' + cdot(c) + esc(c.name || '이름 없음') + '</button>').join('') + '</div>';
   const notes = all().filter(i => i.kind === 'todo' && i.postit && !i.done);
   if (notes.length) h += '<button class="pinline" data-act="go-postits"><span class="stack">' + notes.slice(0, 3).map(i => '<i style="--pc:' + pcol(i.postit) + ';--r:' + tilt(i.id) + 'deg"></i>').join('') + '</span>붙여둔 메모 ' + notes.length + '개<b>정리하기</b></button>';
   areaOn = true;
@@ -1240,7 +1251,7 @@ function secOverdue(list){
   return sec('overdue', '밀린 일', '<ul class="list">' + rows + '</ul>', { count: list.length, extra: list.length > 1 ? '<button class="link" data-act="od-all">전부 오늘로</button>' : '' });
 }
 function quickRow(date){
-  let h = '<div class="qrow"><span class="ring" aria-hidden="true"></span><input class="qin" data-date="' + date + '" value="' + esc(UI.qdraft) + '" placeholder="할 일 적고 Enter" enterkeyhint="done" autocomplete="off" aria-label="빠르게 추가"></div><div class="qprev" id="qprev">' + (UI.qdraft ? previewHTML(parseQuick(UI.qdraft), date) : '') + '</div>';
+  let h = '<div class="qrow"><span class="ring" aria-hidden="true"></span><input class="qin" data-date="' + date + '" value="' + esc(UI.qdraft) + '" placeholder="할 일 적기" enterkeyhint="done" autocomplete="off" aria-label="빠르게 추가"><button class="qadd' + (UI.qdraft.trim() ? ' on' : '') + '" data-act="q-add" aria-label="할 일로 넣기">' + ICON.check + '</button></div><div class="qprev" id="qprev">' + (UI.qdraft ? previewHTML(parseQuick(UI.qdraft), date) : '') + '</div>';
   if (!S.settings.tipDone) h += '<p class="tip">이렇게 적어도 알아서 나눠 담아요. <code>내일 3시 손님 방문</code> 일정, <code>!금요일까지 보고서</code> 필수와 마감, <code>~책 정리 #개인</code> 여유와 영역.<button data-act="tip-done">알겠어요</button></p>';
   return h;
 }
@@ -1422,12 +1433,13 @@ const hasDiary = v => !!(v && (v.mood || (v.diary && v.diary.trim()) || (v.photo
 
 /* ---------- diary ---------- */
 function moodsHTML(date, d){
-  const list = MOODS.concat((S.settings.moodsExtra || []).filter(m => !MOODS.includes(m)));
-  if (d.mood && !list.includes(d.mood)) list.push(d.mood);
-  return list.map(m => '<button class="mood' + (d.mood === m ? ' on' : '') + '" data-act="mood" data-m="' + esc(m) + '" data-date="' + date + '" aria-pressed="' + (d.mood === m) + '">' + esc(m) + '</button>').join('') +
+  const custom = d.mood && !MOODS.includes(d.mood) ? d.mood : null;
+  return MOODS.map(m => '<button class="mood' + (d.mood === m ? ' on' : '') + '" data-act="mood" data-m="' + esc(m) + '" data-date="' + date + '" aria-pressed="' + (d.mood === m) + '">' + esc(m) + '</button>').join('') +
     (UI.moodAdd === date
       ? '<input class="mood-in" data-moodin="' + date + '" placeholder="이모지" aria-label="이모지 넣기" autocomplete="off" autocorrect="off" enterkeyhint="done">'
-      : '<button class="mood mood-add" data-act="mood-add" data-date="' + date + '" aria-label="다른 이모지 고르기">+</button>');
+      : custom
+        ? '<button class="mood on" data-act="mood-add" data-date="' + date + '" aria-pressed="true" aria-label="고른 이모지 ' + esc(custom) + ', 눌러서 바꾸기">' + esc(custom) + '</button>'
+        : '<button class="mood mood-add" data-act="mood-add" data-date="' + date + '" aria-label="다른 이모지 고르기">+</button>');
 }
 function firstEmoji(str){
   const segs = typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(str), x => x.segment) : Array.from(str);
@@ -1437,7 +1449,6 @@ function setCustomMood(date, m){
   const d = S.days[date] || (S.days[date] = {});
   if (d.locked) return;
   d.mood = m;
-  if (!MOODS.includes(m)) { S.settings.moodsExtra = [m].concat((S.settings.moodsExtra || []).filter(x => x !== m)).slice(0, 6); putSettings(); }
   UI.moodAdd = null; putDay(date); render(true); refreshDiary();
 }
 function stripHTML(date, ph){
@@ -1571,7 +1582,7 @@ function viewInbox(){
   const act = list.filter(i => !i.done).sort((a, b) => (RANK[pr(a)] - RANK[pr(b)]) || ((b.createdAt || 0) - (a.createdAt || 0)));
   const done = list.filter(i => i.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
   const chips = '<div class="chips"><button class="chip all" data-act="inbox-cat" data-id="all" aria-pressed="' + (UI.inboxCat === 'all') + '">전체</button>' +
-    cats.map(c => '<button class="chip" style="--c:' + colorVar(c.color) + '" data-act="inbox-cat" data-id="' + esc(c.id) + '" aria-pressed="' + (UI.inboxCat === c.id) + '">' + esc(c.name || '이름 없음') + '</button>').join('') + '</div>';
+    cats.map(c => '<button class="chip" style="--c:' + colorVar(c.color) + '" data-act="inbox-cat" data-id="' + esc(c.id) + '" aria-pressed="' + (UI.inboxCat === c.id) + '">' + cdot(c) + esc(c.name || '이름 없음') + '</button>').join('') + '</div>';
   const row = i => todoRow(i, { sub: i.createdAt ? '<span>' + fmtMD(ds(new Date(i.createdAt))) + '에 담음</span>' : '',
     acts: i.done || UI.openRow === i.id ? '' : '<div class="row-acts"><button data-act="move" data-id="' + esc(i.id) + '">날짜 정하기</button></div>' });
   let body = act.length ? '<ul class="list">' + act.map(row).join('') + '</ul>' : '<p class="empty">' + (UI.inboxCat === 'all' ? '아직 담긴 게 없어요. 언젠가 하고 싶은 것을 위에 적어 보세요.' : '이 영역에는 담긴 게 없어요.') + '</p>';
@@ -2155,6 +2166,7 @@ document.addEventListener('click', e => {
       if (v === 'moved') toast('내일 습관 목록에 넣어둘게요');
       break;
     }
+    case 'q-add': { const inp = b.parentNode.querySelector('.qin'); if (inp) quickSubmit(inp, document.activeElement === inp); break; }
     case 'mood-add': {
       UI.moodAdd = b.dataset.date; const inSheet = !!b.closest('.sheet'); render(true); refreshDiary();
       setTimeout(() => { const el = document.querySelector((inSheet ? '.sheet ' : '#main ') + '[data-moodin]'); if (el) el.focus(); }, 30);
@@ -2308,6 +2320,7 @@ document.addEventListener('input', e => {
   }
   if (t.matches('.qin')) {
     UI.qdraft = t.value;
+    const qa = t.parentNode.querySelector('.qadd'); if (qa) qa.classList.toggle('on', !!t.value.trim());
     const pv = $('#qprev'); if (pv) pv.innerHTML = t.value.trim() ? previewHTML(parseQuick(t.value), t.dataset.date) : '';
   } else if (t.matches('textarea.diary')) {
     const date = t.dataset.date, d = S.days[date] || (S.days[date] = {});
@@ -2356,17 +2369,19 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && P) { e.preventDefault(); closePostit('stick'); return; }
   if (e.key !== 'Enter' || e.isComposing || !e.target.matches) return;
   if (e.target.matches('[data-ed="title"]')) { e.preventDefault(); saveDraft(); }
-  else if (e.target.matches('.qin')) {
-    e.preventDefault();
-    const v = e.target.value.trim(); if (!v) return;
-    const from = e.target.getBoundingClientRect();
-    const it = quickAdd(v, e.target.dataset.date);
-    UI.qdraft = '';
-    render(true);
-    const q = $('.qin'); if (q) q.focus();
-    land(it, from);
-  }
+  else if (e.target.matches('.qin')) { e.preventDefault(); quickSubmit(e.target, true); }
 });
+function quickSubmit(inp, keep){
+  const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+  const from = inp.getBoundingClientRect();
+  const it = quickAdd(v, inp.dataset.date);
+  UI.qdraft = '';
+  render(true);
+  const q = $('.qin'); if (q && keep) q.focus();
+  land(it, from);
+}
+// 체크 버튼을 눌러도 키보드가 내려가지 않게
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.qadd'); if (b && document.activeElement && document.activeElement.matches('.qin')) e.preventDefault(); });
 document.addEventListener('focusout', e => {
   if (e.target && e.target.matches && e.target.matches('[data-moodin]')) setTimeout(() => { if (UI.moodAdd && !document.activeElement.matches('[data-moodin]')) { UI.moodAdd = null; render(); refreshDiary(); } }, 200);
 });
