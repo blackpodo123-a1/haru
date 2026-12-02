@@ -1358,7 +1358,7 @@ function weatherHTML(){
     return '<li' + (open ? ' class="open"' : '') + '><button class="wk-row" data-act="wx-day" data-date="' + x.date + '" aria-expanded="' + open + '"><span class="d' + (isRed(x.date) ? ' red' : '') + '">' + rel + '</span><span class="ic" title="' + nm + '" aria-label="' + nm + '">' + ic + '</span><span class="p">' + (x.pop >= 20 ? x.pop + '%' : '') + '</span>' +
       '<span class="t lo">' + x.lo + '°</span><span class="bar"><i style="left:' + ((x.lo - mn) / span * 100) + '%;right:' + ((mx - x.hi) / span * 100) + '%"></i></span><span class="t">' + x.hi + '°</span></button>' + (open ? hoursHTML(x.date) : '') + '</li>';
   }).join('') + '</ul>';
-  return h + '<div class="wx-foot"><span class="note" style="margin:0">막대는 이번 주 기온 중 그날의 최저~최고 범위, 퍼센트는 비 올 확률이에요. 날짜를 누르면 시간별로 보여요.</span><button class="link" data-act="wx-hide">날씨 숨기기</button></div>';
+  return h + '<div class="wx-foot"><span class="note" style="margin:0">막대는 이번 주 기온 중 그날의 최저~최고 범위, 퍼센트는 비 올 확률이에요. 날짜를 누르면 시간별로 보여요. 날씨를 숨기려면 설정에서 꺼요.</span></div>';
 }
 
 /* ---------- area quick edit ---------- */
