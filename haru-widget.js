@@ -3,6 +3,10 @@
 // 2) Scriptable 앱 안에서 이 스크립트를 한 번 실행해 하루 수첩 이메일·비밀번호로 로그인하세요.
 //    로그인 정보는 이 아이폰의 키체인에만 저장돼요.
 // 3) 홈 화면을 길게 눌러 위젯 추가 → Scriptable → 크기 고르기 → 위젯을 눌러 Script에서 이 스크립트를 고르세요.
+// 4) 위젯 편집의 Parameter 칸에 글자를 넣으면 모양이 바뀌어요. 띄어쓰기로 여러 개 같이 써도 돼요.
+//    색: 밝게, 어둡게, 노랑, 하늘, 분홍, 초록, 보라 (비우면 폰 설정 따라)
+//    모양: 달력 (한 달 달력. 큰 위젯에서 날마다 일정 제목까지 보여요)
+//    누르면 열 곳: 사파리 (홈 화면 앱 대신 Safari로 열기)
 
 const SUPABASE_URL = 'https://ytqnsqozqwwzouffchrx.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_eQLS3XyfRYuhuAbbzDdAdA_ibpdgcMf';
@@ -12,13 +16,33 @@ const K = { email: 'haru.email', refresh: 'haru.refresh', access: 'haru.access',
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const HL = { 'hl-1': '#F2C81F', 'hl-2': '#3FC79A', 'hl-3': '#F27BA0', 'hl-4': '#5AA6F0', 'hl-5': '#9D86F2', 'hl-6': '#F59E4C', 'hl-7': '#8CC63F', 'hl-8': '#C49A6C' };
 
-const C = {
-  bg: Color.dynamic(new Color('#FCFCFA'), new Color('#14151D')),
-  ink: Color.dynamic(new Color('#1E2040'), new Color('#ECECF5')),
-  ink2: Color.dynamic(new Color('#585B78'), new Color('#A9ABC4')),
-  ink3: Color.dynamic(new Color('#9597AD'), new Color('#6E7089')),
-  accent: Color.dynamic(new Color('#3A3ED6'), new Color('#9497FF')),
-  red: Color.dynamic(new Color('#D2384F'), new Color('#FF7A8A')),
+const PARAM = String((typeof args !== 'undefined' && args && args.widgetParameter) || '').toLowerCase();
+const has = (...w) => w.some(x => PARAM.includes(x));
+const CAL = has('달력', '캘린더', 'calendar');
+const OPEN_URL = has('사파리', 'safari') ? APP_URL : APP_URL.replace(/^https:\/\//, 'webapp://');
+const T = {
+  light:  { bg: '#FCFCFA', ink: '#1E2040', ink2: '#585B78', ink3: '#9597AD', line: '#E4E4EC', accent: '#3A3ED6', onAccent: '#FFFFFF', red: '#D2384F' },
+  dark:   { bg: '#14151D', ink: '#ECECF5', ink2: '#A9ABC4', ink3: '#6E7089', line: '#2B2C3B', accent: '#9497FF', onAccent: '#14151D', red: '#FF7A8A' },
+  yellow: { bg: '#FFE97A', ink: '#2A2410', ink2: '#5A4F22', ink3: '#8C7C3A', line: '#E8CF55', accent: '#2A2410', onAccent: '#FFE97A', red: '#C8283F' },
+  sky:    { bg: '#CFE4F9', ink: '#17223D', ink2: '#3D4E6E', ink3: '#6B7FA3', line: '#B3CFEC', accent: '#3A3ED6', onAccent: '#FFFFFF', red: '#C8283F' },
+  pink:   { bg: '#FAD6E1', ink: '#3A1B29', ink2: '#6B3D51', ink3: '#9C6B80', line: '#EDBACB', accent: '#B8335F', onAccent: '#FFFFFF', red: '#B8283F' },
+  green:  { bg: '#D1EFDA', ink: '#12301E', ink2: '#3A6249', ink3: '#6A947A', line: '#B2DDBF', accent: '#1F7A4A', onAccent: '#FFFFFF', red: '#C8283F' },
+  purple: { bg: '#E2DAFF', ink: '#21184A', ink2: '#4A3F7A', ink3: '#7D72AE', line: '#CCC0F5', accent: '#5B47D6', onAccent: '#FFFFFF', red: '#C8283F' },
+};
+const THEME = has('어둡', '검정', 'dark') ? 'dark' : has('밝', '흰', 'white', 'light') ? 'light' : has('노랑', 'yellow') ? 'yellow'
+  : has('하늘', '파랑', 'blue', 'sky') ? 'sky' : has('분홍', '핑크', 'pink') ? 'pink' : has('초록', 'green') ? 'green' : has('보라', 'purple') ? 'purple' : null;
+const col = k => THEME ? new Color(T[THEME][k]) : Color.dynamic(new Color(T.light[k]), new Color(T.dark[k]));
+const C = { bg: col('bg'), ink: col('ink'), ink2: col('ink2'), ink3: col('ink3'), line: col('line'), accent: col('accent'), onAccent: col('onAccent'), red: col('red') };
+
+const HOLIDAYS = {
+  '2026-01-01':'신정','2026-02-16':'설 연휴','2026-02-17':'설날','2026-02-18':'설 연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일',
+  '2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거일','2026-06-06':'현충일',
+  '2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴',
+  '2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
+  '2027-01-01':'신정','2027-02-06':'설 연휴','2027-02-07':'설날','2027-02-08':'설 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절',
+  '2027-05-01':'노동절','2027-05-03':'대체공휴일','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일',
+  '2027-07-17':'제헌절','2027-07-19':'대체공휴일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석',
+  '2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'
 };
 
 const pad = n => String(n).padStart(2, '0');
@@ -99,6 +123,29 @@ async function load() {
   return out;
 }
 
+function monthGrid(now) {
+  const first = new Date(now.getFullYear(), now.getMonth(), 1);
+  const start = new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay());
+  const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const weeks = Math.ceil((first.getDay() + dim) / 7);
+  const days = [];
+  for (let i = 0; i < weeks * 7; i++) days.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+  return { days, weeks, month: now.getMonth(), year: now.getFullYear() };
+}
+async function loadMonth() {
+  const now = new Date(), g = monthGrid(now);
+  const a = ymd(g.days[0]), b = ymd(g.days[g.days.length - 1]);
+  let tok = await token();
+  if (!tok) return { needLogin: true };
+  const q = 'docs?select=kind,key,data&deleted=eq.false&or=(kind.eq.settings,and(kind.eq.day,key.gte.' + a + ',key.lte.' + b + '),and(kind.eq.item,data->>date.gte.' + a + ',data->>date.lte.' + b + '))';
+  let docs;
+  try { docs = await rest(q, tok); }
+  catch (e) { if (e.status === 401) { Keychain.remove(K.access); tok = await token(); docs = await rest(q, tok); } else throw e; }
+  const out = { cal: true, date: ymd(now), docs, at: Date.now() };
+  Keychain.set(K.cache + '.cal', JSON.stringify(out));
+  return out;
+}
+
 function summarize(d) {
   const settings = ((d.docs || []).find(x => x.kind === 'settings') || {}).data || {};
   const cats = {}; (settings.cats || []).forEach(c => { cats[c.id] = HL[c.color] || null; });
@@ -139,10 +186,92 @@ function lines(sum, family) {
   for (const t of sum.deadlines) out.push({ left: '마감', leftColor: C.red, text: t.title });
   return out;
 }
+function buildCalendar(d, family) {
+  const w = new ListWidget();
+  w.backgroundColor = C.bg; w.url = OPEN_URL;
+  w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
+  const large = family === 'large' || family === 'extraLarge', small = family === 'small';
+  w.setPadding(small ? 10 : 12, small ? 10 : 14, small ? 8 : 10, small ? 10 : 14);
+  if (d.needLogin || d.error) {
+    const t = w.addText(d.needLogin ? 'Scriptable 앱에서 이 스크립트를 한 번 실행해 로그인해 주세요' : '불러오지 못했어요\n' + d.error);
+    t.font = Font.systemFont(13); t.textColor = C.ink2; return w;
+  }
+  const now = new Date(d.date + 'T00:00:00'), g = monthGrid(now), today = d.date;
+  const settings = ((d.docs || []).find(x => x.kind === 'settings') || {}).data || {};
+  const cats = {}; (settings.cats || []).forEach(c => { cats[c.id] = HL[c.color] || null; });
+  const vac = {}; (d.docs || []).forEach(x => { if (x.kind === 'day' && x.data && x.data.vac) vac[x.key] = true; });
+  const byDate = {};
+  (d.docs || []).forEach(x => {
+    const i = x.kind === 'item' && x.data; if (!i || !i.date || (i.kind === 'todo' && i.done)) return;
+    (byDate[i.date] = byDate[i.date] || []).push(i);
+  });
+  Object.values(byDate).forEach(l => l.sort((a, b) => (a.kind === 'event' ? 0 : 1) - (b.kind === 'event' ? 0 : 1) || ((a.time || '') < (b.time || '') ? -1 : 1)));
+
+  const head = w.addStack(); head.layoutHorizontally(); head.centerAlignContent();
+  const ht = head.addText((g.month + 1) + '월'); ht.font = Font.boldSystemFont(small ? 14 : 17); ht.textColor = C.ink;
+  head.addSpacer(6);
+  const hy = head.addText(String(g.year)); hy.font = Font.systemFont(small ? 10 : 12); hy.textColor = C.ink3;
+  head.addSpacer();
+  w.addSpacer(small ? 4 : 6);
+
+  let SW = 390; try { SW = Device.screenSize().width || 390; } catch (e) {}
+  const wideW = Math.max(34, Math.min(48, Math.floor((SW - 54 - 28 - 12) / 7)));
+  const cellW = small ? 18 : wideW;
+  const titles = large ? (g.weeks > 5 ? 2 : 3) : 0;
+  const cellH = small ? 15 : large ? (g.weeks > 5 ? 46 : 56) : (g.weeks > 5 ? 15 : 18);
+  const gap = small ? 1 : 2;
+
+  const wr = w.addStack(); wr.layoutHorizontally(); wr.spacing = gap;
+  WD.forEach((x, i) => { const c = wr.addStack(); c.size = new Size(cellW, small ? 11 : 13); c.centerAlignContent();
+    const t = c.addText(x); t.font = Font.mediumSystemFont(small ? 7 : 9); t.textColor = i === 0 ? C.red : C.ink3; });
+  w.addSpacer(2);
+
+  for (let r = 0; r < g.weeks; r++) {
+    const row = w.addStack(); row.layoutHorizontally(); row.spacing = gap;
+    for (let c = 0; c < 7; c++) {
+      const day = g.days[r * 7 + c], key = ymd(day), out = day.getMonth() !== g.month;
+      const items = byDate[key] || [];
+      const cell = row.addStack(); cell.size = new Size(cellW, cellH); cell.layoutVertically(); cell.spacing = 1;
+      if (large) { cell.setPadding(2, 2, 1, 1); }
+      const red = c === 0 || HOLIDAYS[key] || vac[key];
+      const nr = cell.addStack(); nr.layoutHorizontally(); nr.centerAlignContent();
+      if (!large) nr.addSpacer();
+      const ns = nr.addStack(); ns.centerAlignContent();
+      const isToday = key === today;
+      if (isToday) { ns.backgroundColor = C.accent; ns.cornerRadius = small ? 6 : 8; ns.size = new Size(small ? 13 : 17, small ? 12 : 16); }
+      const nt = ns.addText(String(day.getDate()));
+      nt.font = isToday ? Font.boldSystemFont(small ? 8 : 10) : Font.mediumSystemFont(small ? 8 : 10);
+      nt.textColor = isToday ? C.onAccent : red ? C.red : C.ink;
+      if (out) nt.textOpacity = 0.35;
+      if (!large) nr.addSpacer();
+      if (large) {
+        items.slice(0, titles).forEach(i => {
+          const lr = cell.addStack(); lr.layoutHorizontally(); lr.centerAlignContent(); lr.spacing = 2;
+          const bar = lr.addStack(); bar.size = new Size(2, 8); bar.cornerRadius = 1;
+          bar.backgroundColor = cats[i.cat] ? new Color(cats[i.cat]) : (i.kind === 'event' ? C.accent : C.ink3);
+          const tt = lr.addText(i.title); tt.font = i.kind === 'event' ? Font.mediumSystemFont(8) : Font.systemFont(8);
+          tt.textColor = C.ink; tt.lineLimit = 1; if (out) tt.textOpacity = 0.4;
+        });
+        if (items.length > titles) { const m = cell.addText('+' + (items.length - titles)); m.font = Font.systemFont(7); m.textColor = C.ink3; }
+      } else if (items.length) {
+        const dr = cell.addStack(); dr.layoutHorizontally(); dr.addSpacer();
+        const dot = dr.addStack(); dot.size = new Size(small ? 3 : 4, small ? 3 : 4); dot.cornerRadius = 2;
+        dot.backgroundColor = items.some(i => i.kind === 'event') ? C.accent : C.ink3;
+        if (out) dot.backgroundColor = C.line;
+        dr.addSpacer();
+      }
+      cell.addSpacer();
+    }
+  }
+  w.addSpacer();
+  return w;
+}
+
 function build(d, family) {
+  if (CAL && !String(family || '').startsWith('accessory')) return buildCalendar(d, family);
   const w = new ListWidget();
   w.backgroundColor = C.bg;
-  w.url = APP_URL;
+  w.url = OPEN_URL;
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
   const small = family === 'small', large = family === 'large' || family === 'extraLarge', lock = String(family || '').startsWith('accessory');
   if (!lock) w.setPadding(small ? 14 : 16, small ? 14 : 18, small ? 12 : 14, small ? 14 : 18);
@@ -193,9 +322,9 @@ function build(d, family) {
 
 // ---------- run ----------
 async function getData() {
-  try { return await load(); }
+  try { return CAL ? await loadMonth() : await load(); }
   catch (e) {
-    const c = kget(K.cache);
+    const c = kget(K.cache + (CAL ? '.cal' : ''));
     if (c) { const d = JSON.parse(c); if (d.date === ymd(new Date())) return d; }
     return { error: e.message };
   }
@@ -210,11 +339,13 @@ if (config.runsInWidget) {
   a.message = loggedIn ? (kget(K.email) || '') + '로 로그인돼 있어요.' : '먼저 로그인해 주세요.';
   if (!loggedIn) a.addAction('로그인');
   a.addAction('미리보기');
+  if (loggedIn) a.addAction('달력 미리보기');
   if (loggedIn) a.addDestructiveAction('로그아웃');
   a.addCancelAction('닫기');
   const i = await a.presentAlert();
   if (!loggedIn && i === 0) { if (await loginFlow()) await build(await getData(), 'medium').presentMedium(); }
   else if (i === (loggedIn ? 0 : 1)) await build(await getData(), 'medium').presentMedium();
-  else if (loggedIn && i === 1) logout();
+  else if (loggedIn && i === 1) { let d; try { d = await loadMonth(); } catch (e) { d = { error: e.message }; } await buildCalendar(d, 'large').presentLarge(); }
+  else if (loggedIn && i === 2) logout();
 }
 Script.complete();
