@@ -6,6 +6,7 @@
 // 4) 위젯 편집의 Parameter 칸에 글자를 넣으면 모양이 바뀌어요. 띄어쓰기로 여러 개 같이 써도 돼요.
 //    색: 밝게, 어둡게, 노랑, 하늘, 분홍, 초록, 보라 (비우면 폰 설정 따라)
 //    모양: 달력 (한 달 달력. 큰 위젯에서 날마다 일정 제목까지 보여요)
+//    날씨: 지금 있는 곳 날씨가 나와요(위치를 못 쓰면 서울). 빼고 싶으면 Parameter에 날씨끄기
 //    위젯을 누르면 Safari로 하루 수첩이 열려요. (아이폰은 홈 화면 앱을 바로 여는 주소를 허락하지 않아요)
 //    Safari에서 처음 한 번은 로그인해야 해요. 기록은 서버에서 같이 보여요.
 
@@ -21,6 +22,8 @@ const PARAM = String((typeof args !== 'undefined' && args && args.widgetParamete
 const has = (...w) => w.some(x => PARAM.includes(x));
 const CAL = has('달력', '캘린더', 'calendar');
 const OPEN_URL = APP_URL;
+const WX_ON = !has('날씨끄기', '날씨 끄기', 'noweather');
+let WX = null;
 const T = {
   light:  { bg: '#FCFCFA', ink: '#1E2040', ink2: '#585B78', ink3: '#9597AD', line: '#E4E4EC', accent: '#3A3ED6', onAccent: '#FFFFFF', red: '#D2384F' },
   dark:   { bg: '#14151D', ink: '#ECECF5', ink2: '#A9ABC4', ink3: '#6E7089', line: '#2B2C3B', accent: '#9497FF', onAccent: '#14151D', red: '#FF7A8A' },
@@ -211,6 +214,41 @@ function lines(sum, family) {
   for (const t of sum.deadlines) out.push({ left: '마감', leftColor: C.red, text: t.title });
   return out;
 }
+// 잠금 화면: 지금부터 남은 일정을 먼저, 없으면 할 일
+function upcoming(sum, now) {
+  const isToday = now.toDateString() === new Date().toDateString();
+  const hm = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
+  const allDay = sum.events.filter(e => !e.time);
+  const timed = sum.events.filter(e => e.time && (!isToday || (e.endTime || e.time) >= hm));
+  return timed.concat(allDay);
+}
+function buildLock(w, sum, now, family) {
+  const ev = upcoming(sum, now);
+  const left = sum.todos.length;
+  if (family === 'accessoryInline') {
+    const e = ev[0];
+    w.addText((WX ? WX.icon + WX.now + '° ' : '') + (e ? (e.time ? e.time + ' ' : '') + e.title : left ? '할 일 ' + left + '개 남음' : '오늘 일정 없음'));
+    return w;
+  }
+  if (family === 'accessoryCircular') {
+    w.addAccessoryWidgetBackground = true;
+    const s = w.addStack(); s.layoutVertically(); s.centerAlignContent();
+    const top = s.addStack(); top.addSpacer();
+    const n = top.addText(String(left)); n.font = Font.boldRoundedSystemFont ? Font.boldRoundedSystemFont(22) : Font.boldSystemFont(22); top.addSpacer();
+    const bot = s.addStack(); bot.addSpacer();
+    const l = bot.addText('할 일'); l.font = Font.systemFont(10); bot.addSpacer();
+    return w;
+  }
+  // 직사각형
+  w.setPadding(0, 0, 0, 0);
+  const h = w.addText((now.getMonth() + 1) + '/' + now.getDate() + ' ' + WD[now.getDay()] + (WX ? ' ' + WX.icon + WX.now + '°' : '') + (left ? ' · 할 일 ' + left : ''));
+  h.font = Font.semiboldSystemFont(13); h.lineLimit = 1;
+  const rows = ev.map(e => (e.time || '종일') + ' ' + e.title).concat(sum.todos.map(t => (t.priority === 'high' ? '● ' : '○ ') + t.title));
+  if (!rows.length) { const t = w.addText(sum.doneCount ? '오늘 할 일 다 끝냈어요' : '오늘 일정 없음'); t.font = Font.systemFont(12); }
+  rows.slice(0, 2).forEach(r => { const t = w.addText(r); t.font = Font.systemFont(12); t.lineLimit = 1; });
+  return w;
+}
+
 function buildCalendar(d, family) {
   const w = new ListWidget();
   w.backgroundColor = C.bg; w.url = OPEN_URL;
@@ -241,6 +279,7 @@ function buildCalendar(d, family) {
   head.addSpacer(6);
   const hy = head.addText(String(g.year)); hy.font = Font.systemFont(small ? 9 : large ? 12 : 10); hy.textColor = C.ink3;
   head.addSpacer();
+  if (WX) { const wt = head.addText(WX.icon + ' ' + WX.now + '°' + (small ? '' : '  ' + WX.hi + '°/' + WX.lo + '°')); wt.font = Font.mediumSystemFont(small ? 9 : large ? 12 : 10); wt.textColor = C.ink2; wt.lineLimit = 1; }
   w.addSpacer(headGap);
 
   // 위젯 높이에서 거꾸로 칸 높이를 계산해서 아래가 잘리지 않게 한다
@@ -317,12 +356,7 @@ function build(d, family) {
   const now = new Date(d.date + 'T00:00:00');
   const ls = lines(sum, family);
 
-  if (lock) {
-    const h = w.addText((now.getMonth() + 1) + '/' + now.getDate() + ' ' + WD[now.getDay()] + ' · 할 일 ' + sum.todos.length);
-    h.font = Font.semiboldSystemFont(12);
-    ls.slice(0, 2).forEach(l => { const t = w.addText((l.left ? l.left + ' ' : '') + l.text); t.font = Font.systemFont(12); t.lineLimit = 1; });
-    return w;
-  }
+  if (lock) return buildLock(w, sum, now, String(family || ''));
 
   const head = w.addStack(); head.layoutHorizontally(); head.centerAlignContent(); head.spacing = 8;
   const big = head.addText(String(now.getDate()));
@@ -337,6 +371,7 @@ function build(d, family) {
   const sub = col.addText(bits.join(' · ') || '여유로운 하루');
   sub.font = Font.systemFont(small ? 10 : 12); sub.textColor = sum.late ? C.red : C.ink2; sub.lineLimit = 1;
   head.addSpacer();
+  addWeather(head, small ? 12 : 15, small);
   w.addSpacer(small ? 8 : 10);
 
   const max = small ? 3 : large ? Math.max(4, Math.floor((widgetBox(kind).h - 30 - 58 - 18) / 21)) : 4;
@@ -353,6 +388,60 @@ function build(d, family) {
 }
 
 // ---------- run ----------
+// ---------- 날씨 (Open-Meteo, 무료·키 없음) ----------
+const WXK = { loc: 'haru.loc', wx: 'haru.wx' };
+const SEOUL = { lat: 37.5665, lon: 126.978 };
+function wxIcon(code, day) {
+  if (code === 0) return day ? '☀️' : '🌙';
+  if (code <= 2) return day ? '🌤️' : '☁️';
+  if (code === 3) return '☁️';
+  if (code === 45 || code === 48) return '🌫️';
+  if (code >= 51 && code <= 57) return '🌦️';
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return '🌧️';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '🌨️';
+  if (code >= 95) return '⛈️';
+  return '🌡️';
+}
+async function where() {
+  try {
+    Location.setAccuracyToThreeKilometers();
+    const p = await Promise.race([Location.current(), new Promise((_, rej) => Timer.schedule(4000, false, () => rej(new Error('timeout'))))]);
+    const loc = { lat: +p.latitude.toFixed(2), lon: +p.longitude.toFixed(2) };
+    Keychain.set(WXK.loc, JSON.stringify(loc));
+    return loc;
+  } catch (e) {
+    try { const c = kget(WXK.loc); if (c) return JSON.parse(c); } catch (er) {}
+    return SEOUL;
+  }
+}
+async function getWeather() {
+  if (!WX_ON) return null;
+  let old = null; try { old = JSON.parse(kget(WXK.wx) || 'null'); } catch (e) {}
+  if (old && Date.now() - old.t < 30 * 60 * 1000) return old;
+  try {
+    const loc = await where();
+    const r = new Request('https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon +
+      '&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1');
+    r.timeoutInterval = 8;
+    const j = await r.loadJSON();
+    if (!j.current) throw new Error('no data');
+    const w = { t: Date.now(), now: Math.round(j.current.temperature_2m), icon: wxIcon(j.current.weather_code, j.current.is_day !== 0),
+      hi: Math.round(j.daily.temperature_2m_max[0]), lo: Math.round(j.daily.temperature_2m_min[0]), pop: j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[0] : null };
+    Keychain.set(WXK.wx, JSON.stringify(w));
+    return w;
+  } catch (e) { return old && Date.now() - old.t < 6 * 3600 * 1000 ? old : null; }
+}
+function addWeather(stack, size, compact) {
+  if (!WX) return;
+  const box = stack.addStack(); box.layoutVertically();
+  const r1 = box.addStack(); r1.addSpacer();
+  const t = r1.addText(WX.icon + ' ' + WX.now + '°'); t.font = Font.semiboldSystemFont(size); t.textColor = C.ink; t.lineLimit = 1;
+  if (compact) return;
+  const r2 = box.addStack(); r2.addSpacer();
+  const s2 = r2.addText(WX.hi + '° / ' + WX.lo + '°' + (WX.pop != null && WX.pop >= 30 ? ' · 비 ' + WX.pop + '%' : ''));
+  s2.font = Font.systemFont(Math.max(9, size - 4)); s2.textColor = WX.pop >= 60 ? C.accent : C.ink3; s2.lineLimit = 1;
+}
+
 async function getData() {
   try { return CAL ? await loadMonth() : await load(); }
   catch (e) {
@@ -362,6 +451,7 @@ async function getData() {
   }
 }
 
+try { WX = await getWeather(); } catch (e) { WX = null; }
 if (config.runsInWidget) {
   Script.setWidget(build(await getData(), config.widgetFamily));
 } else {
