@@ -66,12 +66,21 @@ body[data-tab="cal"] #main{max-width:1120px}
 /* weather */
 .wx{margin:-6px 0 14px}
 .wx-btn{display:block;width:100%;text-align:left;padding:2px 0;color:var(--ink-2);font-size:14.5px}
-.wx-l1{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+.wx-l1{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:14px;letter-spacing:-.01em}
+.wx-l1 .rain{margin-left:2px}
 .wx-l1 b{color:var(--ink);font-weight:600}
 .wx-l1 .lo{color:var(--ink-3)}
 .wx-l1 .rain{color:var(--accent)}
 .wx-l1 .go{margin-left:auto;color:var(--ink-3);display:inline-flex}
-.wx-l1 .go svg{width:15px;height:15px;transform:rotate(-90deg)}
+.wx-l1 .go svg,.wx-grid .go svg{width:15px;height:15px;transform:rotate(-90deg)}
+.wx-grid{display:flex;align-items:flex-end;gap:22px}
+.wx-grid .wc{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wx-grid .k{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.wx-grid .k .rain{color:var(--accent);margin-left:3px}
+.wx-grid .v{font-size:15px;white-space:nowrap}
+.wx-grid .v b{color:var(--ink);font-weight:600}
+.wx-grid .v .lo{color:var(--ink-3)}
+.wx-grid .go{margin-left:auto;color:var(--ink-3);display:inline-flex;align-self:center}
 .wx-setup{font-size:13.5px;color:var(--ink-3);padding:2px 0}
 .wk{list-style:none;margin:6px 0 0;padding:0}
 .wk li{display:grid;grid-template-columns:minmax(0,1fr) 30px 40px 34px minmax(70px,1.6fr) 34px;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
@@ -83,7 +92,7 @@ body[data-tab="cal"] #main{max-width:1120px}
 .wk .t{font-variant-numeric:tabular-nums;font-size:14.5px;text-align:right}
 .wk .t.lo{color:var(--ink-3)}
 .wk .bar{position:relative;height:5px;border-radius:3px;background:var(--line)}
-.wk .bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#5AA6F0,#F2C81F 60%,#F59E4C)}
+.wk .bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--ink-2)}
 .wx-cities{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .wx-foot{display:flex;justify-content:space-between;gap:10px;margin-top:18px;font-size:13px}
 
@@ -1294,10 +1303,11 @@ function wxLine(sel){
   const t = today(), go = '<span class="go">' + ICON.down + '</span>';
   if (sel === t) {
     const a = wxDay(t), b = wxDay(addDays(t, 1)); if (!a) return '';
-    const ni = wxInfo(WX.data.now.code, WX.data.now.day)[0];
-    return '<div class="wx"><button class="wx-btn" data-act="wx-open" aria-label="이번 주 날씨 보기"><div class="wx-l1"><span>' + ni + ' 지금 <b>' + WX.data.now.temp + '°</b> <span class="lo">' + a.hi + '° / ' + a.lo + '°</span>' + (a.pop >= 30 ? ' <span class="rain">비 ' + a.pop + '%</span>' : '') + '</span>' +
-      (b ? '<span>내일 ' + wxInfo(b.code)[0] + ' ' + wxTemp(b) + (b.pop >= 30 ? ' <span class="rain">비 ' + b.pop + '%</span>' : '') + '</span>' : '') + go + '</div>' +
-'</button></div>';
+    const cell = (k, x, v) => '<span class="wc"><span class="k">' + k + (x && x.pop >= 30 ? ' <span class="rain">비 ' + x.pop + '%</span>' : '') + '</span><span class="v">' + v + '</span></span>';
+    return '<div class="wx"><button class="wx-btn wx-grid" data-act="wx-open" aria-label="이번 주 날씨 보기">' +
+      cell('지금', null, wxInfo(WX.data.now.code, WX.data.now.day)[0] + ' <b>' + WX.data.now.temp + '°</b>') +
+      cell('오늘', a, wxInfo(a.code)[0] + ' ' + wxTemp(a)) +
+      (b ? cell('내일', b, wxInfo(b.code)[0] + ' ' + wxTemp(b)) : '') + go + '</button></div>';
   }
   const x = wxDay(sel); if (!x) return '';
   return '<div class="wx"><button class="wx-btn" data-act="wx-open" aria-label="이번 주 날씨 보기"><div class="wx-l1"><span>' + wxInfo(x.code)[0] + ' ' + wxInfo(x.code)[1] + ' ' + wxTemp(x) + (x.pop >= 30 ? ' <span class="rain">비 ' + x.pop + '%</span>' : '') + '</span>' + go + '</div>' +
@@ -1306,7 +1316,7 @@ function wxLine(sel){
 function weatherHTML(){
   const loc = wxLoc(), W = WX.data, t = today();
   let h = '<div class="sheet-h"><h2>이번 주 날씨</h2><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>';
-  if (loc && !UI.sheet.pick) h += '<p class="sheet-sub">' + esc(loc.name || '고른 곳') + (W ? ' · ' + new Date(W.t).getHours() + '시 ' + pad(new Date(W.t).getMinutes()) + '분에 받아옴' : '') + ' <button class="link" data-act="wx-pick">위치 바꾸기</button></p>';
+  if (loc && !UI.sheet.pick) h += '<p class="sheet-sub">' + esc(loc.name || '고른 곳') + (W ? ' · 지금 ' + W.now.temp + '°' : '') + (W ? ' · ' + new Date(W.t).getHours() + '시 ' + pad(new Date(W.t).getMinutes()) + '분에 받아옴' : '') + ' <button class="link" data-act="wx-pick">위치 바꾸기</button></p>';
   if (!loc || UI.sheet.pick) {
     h += '<p class="sheet-sub">어디 날씨를 볼까요? 이 기기에만 저장돼요.</p><button class="btn wide" data-act="wx-locate">지금 있는 곳으로</button>' +
       '<div class="lbl">도시 고르기</div><div class="wx-cities">' + WX_CITIES.map(([n]) => '<button class="chip" data-act="wx-city" data-v="' + n + '" aria-pressed="' + (!!loc && loc.name === n) + '">' + n + '</button>').join('') + '</div>';
@@ -1320,7 +1330,7 @@ function weatherHTML(){
     return '<li><span class="d' + (isRed(x.date) ? ' red' : '') + '">' + rel + '</span><span class="ic" title="' + nm + '" aria-label="' + nm + '">' + ic + '</span><span class="p">' + (x.pop >= 20 ? x.pop + '%' : '') + '</span>' +
       '<span class="t lo">' + x.lo + '°</span><span class="bar"><i style="left:' + ((x.lo - mn) / span * 100) + '%;right:' + ((mx - x.hi) / span * 100) + '%"></i></span><span class="t">' + x.hi + '°</span></li>';
   }).join('') + '</ul>';
-  return h + '<div class="wx-foot"><span class="note" style="margin:0">퍼센트는 비 올 확률이에요.</span><button class="link" data-act="wx-hide">날씨 숨기기</button></div>';
+  return h + '<div class="wx-foot"><span class="note" style="margin:0">막대는 이번 주 기온 중 그날의 최저~최고 범위, 퍼센트는 비 올 확률이에요.</span><button class="link" data-act="wx-hide">날씨 숨기기</button></div>';
 }
 
 /* ---------- area quick edit ---------- */
