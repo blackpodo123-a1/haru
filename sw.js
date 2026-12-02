@@ -1,6 +1,6 @@
 /* 하루 수첩 service worker: 앱 파일을 저장해 두고 인터넷 없이도 열리게 한다.
    앱을 고칠 때마다 VERSION을 올리면 새 버전이 깔린다. */
-const VERSION = 'haru-v3';
+const VERSION = 'haru-v5';
 const SHELL = [
   './',
   './index.html',
@@ -70,13 +70,18 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || '하루 수첩', {
-    body: d.body || '',
-    icon: 'icons/icon-192.png',
-    badge: 'icons/icon-192.png',
-    tag: d.tag || undefined,
-    data: { url: d.url || './' }
-  }));
+  e.waitUntil((async () => {
+    // 앱이 열려 있으면 앱 안에도 한 줄 띄운다 (폰이 열린 앱 위로는 배너를 안 내려줄 수 있어서)
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    all.forEach(c => c.postMessage({ type: 'haru-push', title: d.title || '', body: d.body || '', url: d.url || '' }));
+    await self.registration.showNotification(d.title || '하루 수첩', {
+      body: d.body || '',
+      icon: 'icons/icon-192.png',
+      badge: 'icons/icon-192.png',
+      tag: d.tag || undefined,
+      data: { url: d.url || './' }
+    });
+  })());
 });
 
 // 알림을 누르면 앱을 열고, 그날 화면으로 간다.
