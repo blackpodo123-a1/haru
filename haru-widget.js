@@ -6,7 +6,8 @@
 // 4) 위젯 편집의 Parameter 칸에 글자를 넣으면 모양이 바뀌어요. 띄어쓰기로 여러 개 같이 써도 돼요.
 //    색: 밝게, 어둡게, 노랑, 하늘, 분홍, 초록, 보라 (비우면 폰 설정 따라)
 //    모양: 달력 (한 달 달력. 큰 위젯에서 날마다 일정 제목까지 보여요)
-//    누르면 열 곳: 사파리 (홈 화면 앱 대신 Safari로 열기)
+//    위젯을 누르면 Safari로 하루 수첩이 열려요. (아이폰은 홈 화면 앱을 바로 여는 주소를 허락하지 않아요)
+//    Safari에서 처음 한 번은 로그인해야 해요. 기록은 서버에서 같이 보여요.
 
 const SUPABASE_URL = 'https://ytqnsqozqwwzouffchrx.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_eQLS3XyfRYuhuAbbzDdAdA_ibpdgcMf';
@@ -19,7 +20,7 @@ const HL = { 'hl-1': '#F2C81F', 'hl-2': '#3FC79A', 'hl-3': '#F27BA0', 'hl-4': '#
 const PARAM = String((typeof args !== 'undefined' && args && args.widgetParameter) || '').toLowerCase();
 const has = (...w) => w.some(x => PARAM.includes(x));
 const CAL = has('달력', '캘린더', 'calendar');
-const OPEN_URL = has('사파리', 'safari') ? APP_URL : APP_URL.replace(/^https:\/\//, 'webapp://');
+const OPEN_URL = APP_URL;
 const T = {
   light:  { bg: '#FCFCFA', ink: '#1E2040', ink2: '#585B78', ink3: '#9597AD', line: '#E4E4EC', accent: '#3A3ED6', onAccent: '#FFFFFF', red: '#D2384F' },
   dark:   { bg: '#14151D', ink: '#ECECF5', ink2: '#A9ABC4', ink3: '#6E7089', line: '#2B2C3B', accent: '#9497FF', onAccent: '#14151D', red: '#FF7A8A' },
@@ -44,6 +45,30 @@ const HOLIDAYS = {
   '2027-07-17':'제헌절','2027-07-19':'대체공휴일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석',
   '2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'
 };
+
+// 위젯 크기(포인트). Apple 안내 표의 값. 표에 없는 폰은 가장 가까운 폭으로 비례 계산.
+const SIZES = [
+  [440, 956, 170, 364, 382], [430, 932, 170, 364, 382], [428, 926, 170, 364, 382], [414, 896, 169, 360, 379], [414, 736, 159, 348, 357],
+  [402, 874, 158, 338, 354], [393, 852, 158, 338, 354], [390, 844, 158, 338, 354], [375, 812, 155, 329, 345], [375, 667, 148, 321, 324], [320, 568, 141, 292, 311]
+];
+function famKind(f) {
+  f = String(f || '').toLowerCase();
+  if (f.startsWith('accessory')) return 'lock';
+  if (f === 'small' || f === 'medium' || f === 'large') return f;
+  if (f.includes('extra') || f.includes('xl')) return 'xl';
+  return 'medium';
+}
+function widgetBox(kind) {
+  let sw = 390, sh = 844;
+  try { const z = Device.screenSize(); sw = Math.min(z.width, z.height) || 390; sh = Math.max(z.width, z.height) || 844; } catch (e) {}
+  let row = SIZES.find(r => r[0] === sw && r[1] === sh), k = 1;
+  if (!row) { row = SIZES.reduce((a, r) => Math.abs(r[0] - sw) < Math.abs(a[0] - sw) ? r : a, SIZES[0]); k = sw / row[0]; }
+  const sm = row[2] * k, mw = row[3] * k, lh = row[4] * k;
+  if (kind === 'small') return { w: sm, h: sm };
+  if (kind === 'large') return { w: mw, h: lh };
+  if (kind === 'xl') return { w: mw, h: (2 * lh - sm) * 0.96 }; // 큰 위젯 4칸 → 6칸 높이로 어림, 넉넉히 줄여 잡음
+  return { w: mw, h: sm };
+}
 
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -190,8 +215,10 @@ function buildCalendar(d, family) {
   const w = new ListWidget();
   w.backgroundColor = C.bg; w.url = OPEN_URL;
   w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
-  const large = family === 'large' || family === 'extraLarge', small = family === 'small';
-  w.setPadding(small ? 10 : 12, small ? 10 : 14, small ? 8 : 10, small ? 10 : 14);
+  const kind = famKind(family), box = widgetBox(kind);
+  const large = kind === 'large' || kind === 'xl', small = kind === 'small';
+  const P = small ? [10, 10, 8, 10] : large ? [12, 14, 10, 14] : [10, 14, 8, 14];
+  w.setPadding(P[0], P[1], P[2], P[3]);
   if (d.needLogin || d.error) {
     const t = w.addText(d.needLogin ? 'Scriptable 앱에서 이 스크립트를 한 번 실행해 로그인해 주세요' : '불러오지 못했어요\n' + d.error);
     t.font = Font.systemFont(13); t.textColor = C.ink2; return w;
@@ -208,26 +235,31 @@ function buildCalendar(d, family) {
   Object.values(byDate).forEach(l => l.sort((a, b) => (a.kind === 'event' ? 0 : 1) - (b.kind === 'event' ? 0 : 1) || ((a.time || '') < (b.time || '') ? -1 : 1)));
 
   const head = w.addStack(); head.layoutHorizontally(); head.centerAlignContent();
-  const ht = head.addText((g.month + 1) + '월'); ht.font = Font.boldSystemFont(small ? 14 : 17); ht.textColor = C.ink;
+  const hSize = large ? 17 : small ? 12 : 13, headH = Math.ceil(hSize * 1.3), headGap = large ? 6 : 3;
+  head.size = new Size(0, headH);
+  const ht = head.addText((g.month + 1) + '월'); ht.font = Font.boldSystemFont(hSize); ht.textColor = C.ink;
   head.addSpacer(6);
-  const hy = head.addText(String(g.year)); hy.font = Font.systemFont(small ? 10 : 12); hy.textColor = C.ink3;
+  const hy = head.addText(String(g.year)); hy.font = Font.systemFont(small ? 9 : large ? 12 : 10); hy.textColor = C.ink3;
   head.addSpacer();
-  w.addSpacer(small ? 4 : 6);
+  w.addSpacer(headGap);
 
-  let SW = 390; try { SW = Device.screenSize().width || 390; } catch (e) {}
-  const wideW = Math.max(34, Math.min(48, Math.floor((SW - 54 - 28 - 12) / 7)));
-  const cellW = small ? 18 : wideW;
-  const titles = large ? (g.weeks > 5 ? 2 : 3) : 0;
-  const cellH = small ? 15 : large ? (g.weeks > 5 ? 46 : 56) : (g.weeks > 5 ? 15 : 18);
-  const gap = small ? 1 : 2;
+  // 위젯 높이에서 거꾸로 칸 높이를 계산해서 아래가 잘리지 않게 한다
+  const gap = small ? 1 : 2, wdH = small ? 10 : large ? 13 : 11;
+  const avail = box.h - P[0] - P[2] - headH - headGap - wdH - 2 - 6;
+  const cellH = Math.max(9, Math.floor((avail - gap * (g.weeks - 1)) / g.weeks));
+  const cellW = Math.max(14, Math.floor((box.w - P[1] - P[3] - gap * 6) / 7));
+  const tFont = large && cellH >= 72 ? 9 : 8, tLine = tFont + 3;
+  const numH = Math.min(small ? 12 : 16, cellH);
+  const titles = large ? Math.max(0, Math.floor((cellH - numH - 4 - 9) / tLine)) : 0;
 
-  const wr = w.addStack(); wr.layoutHorizontally(); wr.spacing = gap;
-  WD.forEach((x, i) => { const c = wr.addStack(); c.size = new Size(cellW, small ? 11 : 13); c.centerAlignContent();
+  const wr = w.addStack(); wr.layoutHorizontally(); wr.spacing = gap; wr.size = new Size(0, wdH);
+  WD.forEach((x, i) => { const c = wr.addStack(); c.size = new Size(cellW, wdH); c.centerAlignContent();
     const t = c.addText(x); t.font = Font.mediumSystemFont(small ? 7 : 9); t.textColor = i === 0 ? C.red : C.ink3; });
   w.addSpacer(2);
 
   for (let r = 0; r < g.weeks; r++) {
-    const row = w.addStack(); row.layoutHorizontally(); row.spacing = gap;
+    if (r) w.addSpacer(gap);
+    const row = w.addStack(); row.layoutHorizontally(); row.spacing = gap; row.size = new Size(0, cellH);
     for (let c = 0; c < 7; c++) {
       const day = g.days[r * 7 + c], key = ymd(day), out = day.getMonth() !== g.month;
       const items = byDate[key] || [];
@@ -238,7 +270,7 @@ function buildCalendar(d, family) {
       if (!large) nr.addSpacer();
       const ns = nr.addStack(); ns.centerAlignContent();
       const isToday = key === today;
-      if (isToday) { ns.backgroundColor = C.accent; ns.cornerRadius = small ? 6 : 8; ns.size = new Size(small ? 13 : 17, small ? 12 : 16); }
+      if (isToday) { ns.backgroundColor = C.accent; ns.cornerRadius = numH / 2; ns.size = new Size(small ? 13 : 17, numH); }
       const nt = ns.addText(String(day.getDate()));
       nt.font = isToday ? Font.boldSystemFont(small ? 8 : 10) : Font.mediumSystemFont(small ? 8 : 10);
       nt.textColor = isToday ? C.onAccent : red ? C.red : C.ink;
@@ -247,13 +279,13 @@ function buildCalendar(d, family) {
       if (large) {
         items.slice(0, titles).forEach(i => {
           const lr = cell.addStack(); lr.layoutHorizontally(); lr.centerAlignContent(); lr.spacing = 2;
-          const bar = lr.addStack(); bar.size = new Size(2, 8); bar.cornerRadius = 1;
+          const bar = lr.addStack(); bar.size = new Size(2, tFont); bar.cornerRadius = 1;
           bar.backgroundColor = cats[i.cat] ? new Color(cats[i.cat]) : (i.kind === 'event' ? C.accent : C.ink3);
-          const tt = lr.addText(i.title); tt.font = i.kind === 'event' ? Font.mediumSystemFont(8) : Font.systemFont(8);
+          const tt = lr.addText(i.title); tt.font = i.kind === 'event' ? Font.mediumSystemFont(tFont) : Font.systemFont(tFont);
           tt.textColor = C.ink; tt.lineLimit = 1; if (out) tt.textOpacity = 0.4;
         });
         if (items.length > titles) { const m = cell.addText('+' + (items.length - titles)); m.font = Font.systemFont(7); m.textColor = C.ink3; }
-      } else if (items.length) {
+      } else if (items.length && cellH - numH >= 4) {
         const dr = cell.addStack(); dr.layoutHorizontally(); dr.addSpacer();
         const dot = dr.addStack(); dot.size = new Size(small ? 3 : 4, small ? 3 : 4); dot.cornerRadius = 2;
         dot.backgroundColor = items.some(i => i.kind === 'event') ? C.accent : C.ink3;
@@ -273,7 +305,7 @@ function build(d, family) {
   w.backgroundColor = C.bg;
   w.url = OPEN_URL;
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
-  const small = family === 'small', large = family === 'large' || family === 'extraLarge', lock = String(family || '').startsWith('accessory');
+  const kind = famKind(family), small = kind === 'small', large = kind === 'large' || kind === 'xl', lock = kind === 'lock';
   if (!lock) w.setPadding(small ? 14 : 16, small ? 14 : 18, small ? 12 : 14, small ? 14 : 18);
 
   if (d.needLogin || d.error) {
@@ -307,7 +339,7 @@ function build(d, family) {
   head.addSpacer();
   w.addSpacer(small ? 8 : 10);
 
-  const max = small ? 3 : large ? 12 : 4;
+  const max = small ? 3 : large ? Math.max(4, Math.floor((widgetBox(kind).h - 30 - 58 - 18) / 21)) : 4;
   if (!ls.length) {
     const t = w.addText(sum.doneCount ? '오늘 할 일을 다 끝냈어요 🎉' : '오늘은 잡힌 일정이 없어요');
     t.font = Font.systemFont(small ? 12 : 13); t.textColor = C.ink2;
