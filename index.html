@@ -282,9 +282,24 @@ body[data-tab="cal"] #main{max-width:1120px}
 .chip{padding:6px 13px;border-radius:999px;font-size:14px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
 .chip[aria-pressed="true"]{border-color:transparent;color:var(--ink);background:color-mix(in srgb,var(--c,var(--ink-3)) var(--mark-a),transparent);font-weight:600}
 .chip.all[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.chip,.mini-btn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.chip.add,.mini-btn.add{border-style:dashed;color:var(--ink-3);font-weight:500}
+.chip.add{padding:6px 12px}
+.ar-name{width:100%;border:0;border-bottom:1.5px solid var(--line);background:transparent;font-size:20px;font-weight:600;padding:10px 2px;outline:none;border-radius:0;margin-top:6px}
+.ar-name:focus{border-color:var(--ink)}
+.ar-colors{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ar-col{width:32px;height:32px;border-radius:50%;background:var(--cc);display:grid;place-items:center;color:#fff;transition:transform .15s}
+.ar-col svg{width:16px;height:16px;opacity:0}
+.ar-col[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--sheet),0 0 0 4.5px var(--cc)}
+.ar-col[aria-pressed="true"] svg{opacity:1}
+.ar-col:active{transform:scale(.9)}
+.ar-hint{font-size:12.5px;color:var(--ink-3);margin:10px 0 0}
 
 /* records */
 .rec-seg{margin:20px 0 4px}
+.rec-tools{display:flex;justify-content:flex-end;margin:4px 0 -6px}
+.rec-tools .link{display:inline-flex;align-items:center;gap:4px}
+.rec-tools .link svg{width:15px;height:15px}
 .rec{padding:20px 0;border-bottom:1px solid var(--line)}
 .rec-h{display:flex;align-items:center;gap:10px}
 .rec-d{font-family:var(--f-display);font-size:18px;font-weight:700;text-align:left}
@@ -352,6 +367,8 @@ body[data-tab="rec"] #fab{display:none}
 .sheet-acts{display:flex;align-items:center;gap:12px;margin-top:24px}
 .btn{background:var(--accent);color:var(--accent-ink);font-weight:600;border-radius:12px;padding:13px 22px;font-size:15px}
 .btn.wide{flex:1}
+.btn:disabled{opacity:.35}
+.btn.danger-fill{background:var(--red);color:#fff}
 .btn-ghost{color:var(--ink);font-size:14.5px;font-weight:500;padding:10px 14px;border-radius:10px;border:1px solid var(--line);display:inline-flex;align-items:center;cursor:pointer}
 .del{color:var(--red);font-size:14.5px;padding:10px 6px}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -1157,7 +1174,7 @@ function sec(key, title, inner, opt){
   opt = opt || {};
   const f = !!S.settings.folded[key];
   return '<section class="sec' + (f ? ' folded' : '') + '"><div class="sec-h"><button class="sec-t" data-act="fold" data-key="' + key + '" aria-expanded="' + !f + '"><span>' + title + '</span>' +
-    (opt.count ? '<span class="cnt">' + opt.count + '</span>' : '') + '<span class="chev">' + ICON.down + '</span></button>' + (!f && opt.extra ? opt.extra : '') + '</div>' +
+    (opt.count ? '<span class="cnt">' + opt.count + '</span>' : '') + '<span class="chev">' + ICON.down + '</span></button>' + (opt.extra && (!f || opt.keep) ? opt.extra : '') + '</div>' +
     (f ? '' : '<div class="sec-b">' + inner + '</div>') + '</section>';
 }
 function actionBar(i){
@@ -1169,7 +1186,7 @@ function actionBar(i){
     h += '<div class="act-l"><span class="lb">중요도</span>' + ['high','normal','low'].map(v => '<button class="mini-btn' + (v === 'high' ? ' hi' : '') + '" data-act="set-pri" data-id="' + id + '" data-v="' + v + '" aria-pressed="' + (pr(i) === v) + '">' + PRI[v] + '</button>').join('') + '</div>';
   }
   if (i.kind === 'event') h += '<div class="act-l"><span class="lb">날짜</span><button class="mini-btn" data-act="pp" data-id="' + id + '">하루 뒤로</button><button class="mini-btn" data-act="move" data-id="' + id + '">날짜 고르기</button></div>';
-  if (cats.length) h += '<div class="act-l"><span class="lb">영역</span>' + cats.map(c => '<button class="mini-btn hl" style="--c:' + colorVar(c.color) + '" data-act="set-cat" data-id="' + id + '" data-c="' + esc(c.id) + '" aria-pressed="' + (i.cat === c.id) + '">' + cdot(c) + esc(c.name || '이름 없음') + '</button>').join('') + '</div>';
+  h += '<div class="act-l"><span class="lb">영역</span>' + cats.map(c => '<button class="mini-btn hl" style="--c:' + colorVar(c.color) + '" data-act="set-cat" data-id="' + id + '" data-c="' + esc(c.id) + '" aria-pressed="' + (i.cat === c.id) + '">' + cdot(c) + esc(c.name || '이름 없음') + '</button>').join('') + '<button class="mini-btn add" data-act="area-new-row" data-id="' + id + '" aria-label="영역 추가">+</button></div>';
   h += '<div class="act-foot"><button data-act="edit" data-id="' + id + '">자세히 수정</button><button class="del" data-act="row-del" data-id="' + id + '">삭제</button></div></div>';
   return h;
 }
@@ -1187,6 +1204,60 @@ function todoRow(i, opt){
     '<div class="meta">' + priTag(i) + ddTag(i) + extra + (opt.sub || '') + noteTag(i) + '</div>' + (opt.acts || '') + (UI.openRow === i.id ? actionBar(i) : '') + '</div>' + tail + '</li>';
 }
 
+/* ---------- area quick edit ---------- */
+const addChip = (act, extra) => '<button class="chip add" data-act="' + act + '"' + (extra || '') + ' aria-label="영역 추가">+ 영역</button>';
+function nextColor(){ const used = S.settings.cats.map(c => c.color); return PALETTE.find(p => !used.includes(p)) || PALETTE[S.settings.cats.length % PALETTE.length]; }
+function openArea(id, opt){
+  opt = opt || {};
+  const c = id ? S.settings.cats.find(x => x.id === id) : null;
+  if (id && !c) return;
+  UI.sheet = { type: 'area', id: c ? c.id : null, name: c ? c.name : '', color: c ? c.color : nextColor(), confirm: false, ret: opt.ret || null, assign: opt.assign || null };
+  renderSheet();
+  setTimeout(() => { const el = $('.sheet .ar-name'); if (el && !c) el.focus(); }, 60);
+}
+function areaHTML(){
+  const a = UI.sheet, isNew = !a.id;
+  if (a.confirm) {
+    const n = catCount(a.id);
+    return '<div class="sheet-h"><h2>영역 지우기</h2><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
+      '<p style="margin:10px 0 0;font-size:16px">' + (a.name ? '‘' + esc(a.name) + '’' : '이름 없는') + ' 영역을 지울까요?</p>' +
+      (n ? '<p class="ar-hint">이 영역에 든 ' + n + '개는 지워지지 않고 영역 없이 남아요.</p>' : '') +
+      '<div class="sheet-acts"><button class="btn wide danger-fill" data-act="ar-del-yes">지우기</button><button class="del" style="color:var(--ink-2)" data-act="ar-del-no">취소</button></div>';
+  }
+  return '<div class="sheet-h"><h2>' + (isNew ? '새 영역' : '영역') + '</h2><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
+    '<input class="ar-name" data-ar="name" value="' + esc(a.name) + '" placeholder="이름 (예: 운동, 알바)" maxlength="20" enterkeyhint="done" autocomplete="off" aria-label="영역 이름">' +
+    '<div class="ar-colors" role="group" aria-label="색">' + PALETTE.map((p, i) => '<button class="ar-col" style="--cc:' + strongVar(p) + '" data-act="ar-color" data-v="' + p + '" aria-pressed="' + (a.color === p) + '" aria-label="색 ' + (i + 1) + '">' + ICON.check + '</button>').join('') + '</div>' +
+    (a.assign || (a.ret && a.ret.type === 'edit') ? '<p class="ar-hint">만들면 지금 고르던 항목에 바로 들어가요.</p>' : '') +
+    '<div class="sheet-acts"><button class="btn wide" data-act="ar-save"' + (a.name.trim() ? '' : ' disabled') + '>' + (isNew ? '추가하기' : '저장하기') + '</button>' + (isNew ? '' : '<button class="del" data-act="ar-del">영역 지우기</button>') + '</div>';
+}
+function saveArea(){
+  const a = UI.sheet; if (!a || a.type !== 'area') return;
+  const name = a.name.trim(); if (!name) { const el = $('.sheet .ar-name'); if (el) el.focus(); return; }
+  let id = a.id;
+  if (id) { const c = S.settings.cats.find(x => x.id === id); if (c) { c.name = name; c.color = a.color; } }
+  else { id = uid(); S.settings.cats.push({ id, name, color: a.color }); }
+  putSettings();
+  if (!a.id && a.assign && S.items[a.assign]) putItem(Object.assign({}, S.items[a.assign], { cat: id }));
+  if (!a.id && a.ret && a.ret.type === 'edit') a.ret.draft.cat = id;
+  UI.sheet = a.ret; renderSheet(); render(true);
+  if (!a.id && !a.ret && !a.assign) toast('‘' + name + '’ 영역을 만들었어요');
+}
+function deleteCat(id){
+  const idx = S.settings.cats.findIndex(x => x.id === id), cat = S.settings.cats[idx];
+  if (!cat) return false;
+  const wasFilter = S.settings.areaFilter === id, wasInbox = UI.inboxCat === id;
+  S.settings.cats = S.settings.cats.filter(x => x.id !== id);
+  if (wasFilter) S.settings.areaFilter = 'all';
+  if (wasInbox) UI.inboxCat = 'all';
+  putSettings();
+  toast('‘' + (cat.name || '이름 없는') + '’ 영역을 지웠어요', { label: '되돌리기', fn: () => {
+    if (!S.settings.cats.some(x => x.id === cat.id)) S.settings.cats.splice(Math.min(idx, S.settings.cats.length), 0, cat);
+    if (wasFilter) S.settings.areaFilter = cat.id; if (wasInbox) UI.inboxCat = cat.id;
+    putSettings(); if (UI.sheet) renderSheet(); render();
+  } });
+  return true;
+}
+
 /* ---------- today / day ---------- */
 function vacBtn(date){ const v = isVac(date); return '<button class="vac-btn' + (v ? ' on' : '') + '" data-act="vac" data-date="' + date + '">' + (v ? '휴일 풀기' : '휴일로 정하기') + '</button>'; }
 function viewToday(){
@@ -1201,8 +1272,8 @@ function viewToday(){
     '<button class="icon-btn" data-act="settings" aria-label="설정">' + ICON.gear + '</button></div>' + vacBtn(sel) + '</div></header>';
   h += UI.weekOpen ? monthMini() : weekStrip();
   const cats = S.settings.cats;
-  if (cats.length) h += '<div class="area" role="group" aria-label="영역">' + '<button class="chip all" data-act="area" data-c="all" aria-pressed="' + (S.settings.areaFilter === 'all') + '">전체</button>' +
-    cats.map(c => '<button class="chip" style="--c:' + colorVar(c.color) + '" data-act="area" data-c="' + esc(c.id) + '" aria-pressed="' + (S.settings.areaFilter === c.id) + '">' + cdot(c) + esc(c.name || '이름 없음') + '</button>').join('') + '</div>';
+  h += '<div class="area" role="group" aria-label="영역">' + (cats.length ? '<button class="chip all" data-act="area" data-c="all" aria-pressed="' + (S.settings.areaFilter === 'all') + '">전체</button>' : '') +
+    cats.map(c => '<button class="chip" style="--c:' + colorVar(c.color) + '" data-act="area" data-c="' + esc(c.id) + '" data-catpress="' + esc(c.id) + '" aria-pressed="' + (S.settings.areaFilter === c.id) + '">' + cdot(c) + esc(c.name || '이름 없음') + '</button>').join('') + addChip('area-new') + '</div>';
   const notes = all().filter(i => i.kind === 'todo' && i.postit && !i.done);
   if (notes.length) h += '<button class="pinline" data-act="go-postits"><span class="stack">' + notes.slice(0, 3).map(i => '<i style="--pc:' + pcol(i.postit) + ';--r:' + tilt(i.id) + 'deg"></i>').join('') + '</span>붙여둔 메모 ' + notes.length + '개<b>정리하기</b></button>';
   areaOn = true;
@@ -1272,8 +1343,8 @@ function secTodos(date){
     if (!shut) inner += '<ul class="list">' + low.map(i => todoRow(i, { carry: true })).join('') + '</ul>';
   }
   if (done.length) {
-    inner += '<button class="fold-done" data-act="show-done">완료한 일 ' + done.length + '개 ' + (UI.showDone ? '접기' : '보기') + '</button>';
-    if (UI.showDone) inner += '<ul class="list">' + done.map(i => todoRow(i)).join('') + '</ul>';
+    inner += '<button class="fold-done" data-act="show-done" aria-expanded="' + !UI.hideDone + '">완료한 일 ' + done.length + '개 ' + (UI.hideDone ? '보기' : '접기') + '</button>';
+    if (!UI.hideDone) inner += '<ul class="list">' + done.map(i => todoRow(i)).join('') + '</ul>';
   }
   const extra = act.length > 1 ? '<button class="link" data-act="reorder">' + (UI.reorder ? '순서 정하기 끝' : '순서 바꾸기') + '</button>' : '';
   return sec('todos', '할 일', inner, { count: act.length, extra });
@@ -1284,11 +1355,12 @@ function pillHTML(h, date, st, opt){
   return '<span class="pillw ' + (st || '') + (opt.met ? ' met' : '') + '" style="--c:' + colorVar(h.color) + '"><button class="pill" data-act="habit" data-id="' + esc(h.id) + '" data-date="' + date + '" aria-pressed="' + (st === 'done') + '"><span class="em">' + esc(h.emoji) + '</span><span>' + esc(h.name) + '</span>' + label + (opt.wk || '') + (opt.carried ? '<span class="from">어제에서</span>' : '') + '</button>' +
     '<button class="pmore" data-act="habit-more" data-id="' + esc(h.id) + '" data-date="' + date + '" aria-label="' + esc(h.name) + ' 쉬기, 미루기">' + ICON.more + '</button></span>';
 }
+const habitAdd = '<button class="icon-btn sm" data-act="settings" data-focus="habits" aria-label="습관 추가">' + ICON.plus + '</button>';
 function secHabits(date){
   const defined = S.settings.habits.filter(h => !h.archived && h.name.trim());
-  if (!defined.length) return sec('habits', '습관', '<p class="empty">매일, 정한 요일, 또는 일주일에 몇 번 챙길 습관을 추가하면 여기서 체크할 수 있어요. <button class="link" data-act="settings" data-focus="habits">습관 추가</button></p>');
+  if (!defined.length) return sec('habits', '습관', '<p class="empty">매일, 정한 요일, 또는 일주일에 몇 번 챙길 습관을 추가하면 여기서 체크할 수 있어요. <button class="link" data-act="settings" data-focus="habits">습관 추가</button></p>', { extra: habitAdd, keep: true });
   const daily = dailyHabits(date), weekly = weeklyHabits(date);
-  if (!daily.length && !weekly.length) return '';
+  if (!daily.length && !weekly.length) return sec('habits', '습관', '<p class="empty">' + (date === today() ? '오늘은' : '이날은') + ' 챙길 습관이 없어요.</p>', { extra: habitAdd, keep: true });
   let inner = '';
   if (daily.length) {
     const sts = daily.map(x => hstate(date, x.h.id));
@@ -1305,7 +1377,7 @@ function secHabits(date){
     const c = weekCount(h, date), n = h.freq.n;
     return pillHTML(h, date, hstate(date, h.id), { wk: '<span class="wk">' + c + '/' + n + '</span>', met: c >= n });
   }).join('') + '</div></div>';
-  return sec('habits', '습관', inner);
+  return sec('habits', '습관', inner, { extra: habitAdd, keep: true });
 }
 /* ---------- photos ---------- */
 let idbP = null;
@@ -1582,7 +1654,7 @@ function viewInbox(){
   const act = list.filter(i => !i.done).sort((a, b) => (RANK[pr(a)] - RANK[pr(b)]) || ((b.createdAt || 0) - (a.createdAt || 0)));
   const done = list.filter(i => i.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
   const chips = '<div class="chips"><button class="chip all" data-act="inbox-cat" data-id="all" aria-pressed="' + (UI.inboxCat === 'all') + '">전체</button>' +
-    cats.map(c => '<button class="chip" style="--c:' + colorVar(c.color) + '" data-act="inbox-cat" data-id="' + esc(c.id) + '" aria-pressed="' + (UI.inboxCat === c.id) + '">' + cdot(c) + esc(c.name || '이름 없음') + '</button>').join('') + '</div>';
+    cats.map(c => '<button class="chip" style="--c:' + colorVar(c.color) + '" data-act="inbox-cat" data-id="' + esc(c.id) + '" data-catpress="' + esc(c.id) + '" aria-pressed="' + (UI.inboxCat === c.id) + '">' + cdot(c) + esc(c.name || '이름 없음') + '</button>').join('') + addChip('area-new') + '</div>';
   const row = i => todoRow(i, { sub: i.createdAt ? '<span>' + fmtMD(ds(new Date(i.createdAt))) + '에 담음</span>' : '',
     acts: i.done || UI.openRow === i.id ? '' : '<div class="row-acts"><button data-act="move" data-id="' + esc(i.id) + '">날짜 정하기</button></div>' });
   let body = act.length ? '<ul class="list">' + act.map(row).join('') + '</ul>' : '<p class="empty">' + (UI.inboxCat === 'all' ? '아직 담긴 게 없어요. 언젠가 하고 싶은 것을 위에 적어 보세요.' : '이 영역에는 담긴 게 없어요.') + '</p>';
@@ -1660,6 +1732,7 @@ function viewRecords(){
   } else {
     const hs = S.settings.habits.filter(x => !x.archived && x.name.trim());
     if (!hs.length) h += '<p class="empty" style="margin-top:20px">습관을 추가하면 실천 기록이 여기에 쌓여요. <button class="link" data-act="settings" data-focus="habits">습관 추가</button></p>';
+    else h += '<div class="rec-tools"><button class="link" data-act="settings" data-focus="habits">' + ICON.plus + '습관 추가</button></div>';
     const start = addDays(weekStartMon(t), -28), wkStart = weekStartMon(t);
     hs.forEach(hb => {
       let cells = ['월','화','수','목','금','토','일'].map(w => '<span class="hw">' + w + '</span>').join(''), wkTotal = 0, wkDone = 0;
@@ -1724,13 +1797,14 @@ function renderSheet(){
   if (!sh) { w.innerHTML = '<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"></div>'; sh = w.querySelector('.sheet'); }
   const ty = UI.sheet.type;
   sh.className = 'sheet' + (ty === 'diary' ? ' full' : '');
-  sh.innerHTML = ty === 'edit' ? editorHTML() : ty === 'move' ? moveHTML() : ty === 'habit' ? habitMenuHTML() : ty === 'diary' ? diaryHTML() : settingsHTML();
-  sh.setAttribute('aria-label', ty === 'edit' ? '항목 편집' : ty === 'move' ? '날짜 정하기' : ty === 'habit' ? '습관' : ty === 'diary' ? '일기' : '설정');
+  sh.innerHTML = ty === 'area' ? areaHTML() : ty === 'edit' ? editorHTML() : ty === 'move' ? moveHTML() : ty === 'habit' ? habitMenuHTML() : ty === 'diary' ? diaryHTML() : settingsHTML();
+  sh.setAttribute('aria-label', ty === 'area' ? '영역' : ty === 'edit' ? '항목 편집' : ty === 'move' ? '날짜 정하기' : ty === 'habit' ? '습관' : ty === 'diary' ? '일기' : '설정');
   w.classList.add('open'); document.body.classList.add('locked');
   sh.querySelectorAll('textarea.diary').forEach(autosize);
   hydrate(sh);
 }
 function closeSheet(){
+  if (UI.sheet && UI.sheet.type === 'area' && UI.sheet.ret) { UI.sheet = UI.sheet.ret; renderSheet(); return; }
   if (UI.sheet && UI.sheet.type === 'diary') { const dt = UI.sheet.date; if (diaryTimers[dt]) { flushDiary(dt); putDay(dt); } }
   if (UI.sheet && UI.sheet.type === 'settings') {
     const before = S.settings.habits.length;
@@ -1779,7 +1853,7 @@ function editorHTML(){
     (UI.sheet.postit ? '<p class="note" style="margin:4px 0 0">' + (UI.sheet.prefilled ? '메모 내용을 읽고 미리 채워뒀어요. 확인하고 저장하면 보관함 메모에서 정리돼요.' : '종류, 날짜, 영역을 정하고 저장하면 보관함 메모에서 정리돼요.') + '</p>' : '') +
     '<input class="f-title" data-ed="title" value="' + esc(d.title) + '" placeholder="' + ph + '" enterkeyhint="done" autocomplete="off" aria-label="제목">' + f +
     (d.mode !== 'event' ? '<div class="lbl">중요도</div><div class="seg" role="group">' + ['high','normal','low'].map(v => '<button data-act="ed-pri" data-v="' + v + '" aria-pressed="' + (d.priority === v) + '">' + PRI[v] + '</button>').join('') + '</div>' : '') +
-    (S.settings.cats.length ? '<div class="lbl">영역</div><div class="chips">' + S.settings.cats.map(c => '<button class="chip" style="--c:' + colorVar(c.color) + '" data-act="ed-cat" data-id="' + esc(c.id) + '" aria-pressed="' + (d.cat === c.id) + '">' + esc(c.name || '이름 없음') + '</button>').join('') + '</div>' : '') +
+    '<div class="lbl">영역</div><div class="chips">' + S.settings.cats.map(c => '<button class="chip" style="--c:' + colorVar(c.color) + '" data-act="ed-cat" data-id="' + esc(c.id) + '" aria-pressed="' + (d.cat === c.id) + '">' + cdot(c) + esc(c.name || '이름 없음') + '</button>').join('') + addChip('area-new-ed') + '</div>' +
     '<label class="field" style="margin-top:18px">메모<textarea data-ed="note" placeholder="장소, 연락처, 준비물 같은 것">' + esc(d.note || '') + '</textarea></label>' +
     '<div class="sheet-acts"><button class="btn wide" data-act="ed-save">' + (UI.sheet.isNew ? '추가하기' : '저장하기') + '</button>' + (UI.sheet.isNew ? '' : '<button class="del" data-act="ed-del">삭제</button>') + '</div>';
 }
@@ -2112,7 +2186,15 @@ document.addEventListener('click', e => {
     case 'mini-prev': UI.sel = shiftMonth(UI.sel, -1); render(true); break;
     case 'mini-next': UI.sel = shiftMonth(UI.sel, 1); render(true); break;
     case 'week-toggle': UI.weekOpen = !UI.weekOpen; render(true); break;
-    case 'area': S.settings.areaFilter = b.dataset.c; putSettings(); render(true); break;
+    case 'area': if (b.dataset.c !== 'all' && S.settings.areaFilter === b.dataset.c) { openArea(b.dataset.c); break; } S.settings.areaFilter = b.dataset.c; putSettings(); render(true); break;
+    case 'area-new': openArea(null); break;
+    case 'area-new-ed': openArea(null, { ret: UI.sheet }); break;
+    case 'area-new-row': openArea(null, { assign: id }); break;
+    case 'ar-color': UI.sheet.color = b.dataset.v; renderSheet(); break;
+    case 'ar-save': saveArea(); break;
+    case 'ar-del': UI.sheet.confirm = true; renderSheet(); break;
+    case 'ar-del-no': UI.sheet.confirm = false; renderSheet(); break;
+    case 'ar-del-yes': { const a = UI.sheet; deleteCat(a.id); UI.sheet = a.ret; renderSheet(); render(true); break; }
     case 'fold': S.settings.folded[b.dataset.key] = !S.settings.folded[b.dataset.key]; putSettings(); render(true); break;
     case 'tip-done': S.settings.tipDone = true; putSettings(); render(true); break;
     case 'vac': { const date = b.dataset.date, d = S.days[date] || (S.days[date] = {}); d.vac = !d.vac; if (!d.vac) delete d.vac; putDay(date); render(true); toast(fmtShort(date) + (d.vac ? ', 휴일로 정했어요' : ', 휴일을 풀었어요')); break; }
@@ -2148,7 +2230,7 @@ document.addEventListener('click', e => {
       if (a.order === c.order) a.order += act === 'up' ? -1 : 1;
       putItem(a); putItem(c); render(true); break;
     }
-    case 'show-done': UI.showDone = !UI.showDone; render(true); break;
+    case 'show-done': UI.hideDone = !UI.hideDone; render(true); break;
     case 'show-inbox-done': UI.showInboxDone = !UI.showInboxDone; render(true); break;
     case 'od-today': { const sn = snap([id]); setDate(id, today()); render(true); undoToast('오늘 하기로 했어요', sn); break; }
     case 'od-all': { areaOn = true; const ids = overdue().map(i => i.id); areaOn = false; const sn = snap(ids); ids.forEach(x => setDate(x, today())); render(true); undoToast('밀린 일을 모두 오늘로 옮겼어요', sn); break; }
@@ -2189,7 +2271,7 @@ document.addEventListener('click', e => {
       if (window.innerWidth < 900) { const el = $('#cal-day'); if (el) el.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); }
       break;
     }
-    case 'inbox-cat': UI.inboxCat = id; render(true); break;
+    case 'inbox-cat': if (id !== 'all' && UI.inboxCat === id) { openArea(id); break; } UI.inboxCat = id; render(true); break;
     case 'rec-tab': UI.recTab = b.dataset.v; render(true); break;
     case 'goto': UI.sel = b.dataset.date; UI.tab = 'today'; UI.tabTouched = true; render(true); window.scrollTo(0, 0); break;
     case 'ed-mode': { const d = UI.sheet.draft; d.mode = b.dataset.v; if (d.mode !== 'inbox' && !d.date) d.date = UI.sel; renderSheet(); break; }
@@ -2204,21 +2286,14 @@ document.addEventListener('click', e => {
     case 'set-theme': { try { localStorage.setItem(THEME_KEY, b.dataset.v); } catch (e) {} applyTheme(b.dataset.v); renderSheet(); break; }
     case 'set-start': S.settings.startTab = b.dataset.v; putSettings(); renderSheet(); break;
     case 'cat-add': {
-      const n = S.settings.cats.length;
-      S.settings.cats.push({ id: uid(), name: '', color: PALETTE[n % PALETTE.length] }); putSettings(); renderSheet();
+      S.settings.cats.push({ id: uid(), name: '', color: nextColor() }); putSettings(); renderSheet();
       setTimeout(() => { const ins = document.querySelectorAll('[data-cat]'); if (ins.length) ins[ins.length - 1].focus(); }, 30);
       break;
     }
     case 'cat-color': { const c = S.settings.cats.find(x => x.id === id); if (!c) break; c.color = PALETTE[(PALETTE.indexOf(c.color) + 1) % PALETTE.length]; putSettings(); renderSheet(); render(); break; }
     case 'cat-del': UI.catConfirm = id; renderSheet(); break;
     case 'cat-cancel': UI.catConfirm = null; renderSheet(); break;
-    case 'cat-del-yes': {
-      const idx = S.settings.cats.findIndex(x => x.id === id), cat = S.settings.cats[idx]; UI.catConfirm = null;
-      if (!cat) { renderSheet(); break; }
-      const wasFilter = S.settings.areaFilter === id;
-      toast('‘' + (cat.name || '이름 없는') + '’ 영역을 지웠어요', { label: '되돌리기', fn: () => { if (!S.settings.cats.some(x => x.id === cat.id)) S.settings.cats.splice(Math.min(idx, S.settings.cats.length), 0, cat); if (wasFilter) S.settings.areaFilter = cat.id; putSettings(); if (UI.sheet) renderSheet(); render(); } });
-    }
-    // falls through
+    case 'cat-del-yes': UI.catConfirm = null; deleteCat(id); renderSheet(); render(); break;
     case 'cat-del-now': S.settings.cats = S.settings.cats.filter(x => x.id !== id); if (S.settings.areaFilter === id) S.settings.areaFilter = 'all'; putSettings(); renderSheet(); render(); break;
     case 'hb-add': addHabit(); putSettings(); break;
     case 'hb-del': {
@@ -2313,6 +2388,10 @@ document.addEventListener('click', e => {
 
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.dataset.ar === 'name' && UI.sheet && UI.sheet.type === 'area') {
+    UI.sheet.name = t.value; const sb = $('.sheet [data-act="ar-save"]'); if (sb) sb.disabled = !t.value.trim();
+    return;
+  }
   if (t.matches('[data-moodin]')) {
     const m = firstEmoji(t.value);
     if (m) setCustomMood(t.dataset.moodin, m);
@@ -2369,6 +2448,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && P) { e.preventDefault(); closePostit('stick'); return; }
   if (e.key !== 'Enter' || e.isComposing || !e.target.matches) return;
   if (e.target.matches('[data-ed="title"]')) { e.preventDefault(); saveDraft(); }
+  else if (e.target.dataset && e.target.dataset.ar === 'name') { e.preventDefault(); saveArea(); }
   else if (e.target.matches('.qin')) { e.preventDefault(); quickSubmit(e.target, true); }
 });
 function quickSubmit(inp, keep){
@@ -2380,6 +2460,19 @@ function quickSubmit(inp, keep){
   const q = $('.qin'); if (q && keep) q.focus();
   land(it, from);
 }
+// 영역 칩을 길게 누르면 고치기·지우기
+let lp = null;
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('[data-catpress]'); if (!b) return;
+  const x = e.clientX, y = e.clientY;
+  lp = { x, y, t: setTimeout(() => { lp && (lp.fired = true); suppressClick = Date.now(); if (navigator.vibrate) try { navigator.vibrate(10); } catch (er) {} openArea(b.dataset.catpress); }, 480) };
+});
+const lpCancel = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
+document.addEventListener('pointerup', lpCancel); document.addEventListener('pointercancel', lpCancel);
+document.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 8) lpCancel(); });
+document.addEventListener('contextmenu', e => { const b = e.target.closest && e.target.closest('[data-catpress]'); if (b) { e.preventDefault(); lpCancel(); suppressClick = Date.now(); openArea(b.dataset.catpress); } });
+let suppressClick = 0;
+document.addEventListener('click', e => { if (Date.now() - suppressClick < 600 && e.target.closest && e.target.closest('[data-catpress]')) { e.stopPropagation(); e.preventDefault(); } }, true);
 // 체크 버튼을 눌러도 키보드가 내려가지 않게
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.qadd'); if (b && document.activeElement && document.activeElement.matches('.qin')) e.preventDefault(); });
 document.addEventListener('focusout', e => {
