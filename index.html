@@ -497,6 +497,17 @@ body[data-tab="rec"] #fab{display:none}
 .pinline .stack i{width:14px;height:14px;background:var(--pc);box-shadow:0 1px 2px rgba(0,0,0,.18);display:inline-block;margin-right:-5px;transform:rotate(var(--r))}
 .pinline b{color:var(--accent);font-weight:500;margin-left:4px}
 
+/* keep phone layout from sliding sideways */
+html{overflow-x:hidden}
+body.locked{overflow:hidden}
+.sheet{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.sheet *{max-width:100%}
+.field input[type=date],.field input[type=time],.fields input{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;box-sizing:border-box;text-align:left}
+.field input::-webkit-date-and-time-value{text-align:left}
+.field input::-webkit-datetime-edit{padding:0}
+.fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fields.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hb-opts select{max-width:42%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -552,6 +563,19 @@ const pr = it => PRI[it.priority] ? it.priority : 'normal';
 const PCOL = [['yellow','#FFE97A','노랑'],['blue','#CFE4F9','파랑'],['green','#D1EFDA','초록'],['pink','#FAD6E1','분홍']];
 const pcol = k => (PCOL.find(x => x[0] === k) || PCOL[0])[1];
 const tilt = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) | 0; return ((Math.abs(h) % 50) / 10 - 2.5).toFixed(1); };
+const THEME_KEY = 'haru-theme';
+function getTheme(){ try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } }
+function applyTheme(t){
+  const r = document.documentElement;
+  if (t === 'light' || t === 'dark') r.dataset.theme = t; else delete r.dataset.theme;
+  const forced = t === 'dark' ? '#14151D' : t === 'light' ? '#FCFCFA' : null;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+    if (m.dataset.c == null) { m.dataset.c = m.getAttribute('content') || ''; m.dataset.m = m.getAttribute('media') || ''; }
+    if (forced) { m.setAttribute('content', forced); m.removeAttribute('media'); }
+    else { m.setAttribute('content', m.dataset.c); if (m.dataset.m) m.setAttribute('media', m.dataset.m); }
+  });
+}
+applyTheme(getTheme());
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* 공휴일: 2026·2027년. 근거는 인사혁신처 발표(노동절·제헌절 공휴일 지정)와 2027년 월력요항 보도. 그 밖의 해는 넣지 않았다. */
@@ -1562,14 +1586,14 @@ function setDate(id, date){
 /* ---------- sheets ---------- */
 function renderSheet(){
   const w = $('#sheet-wrap');
-  if (!UI.sheet) { w.classList.remove('open'); w.innerHTML = ''; return; }
+  if (!UI.sheet) { w.classList.remove('open'); w.innerHTML = ''; document.body.classList.remove('locked'); return; }
   let sh = w.querySelector('.sheet');
   if (!sh) { w.innerHTML = '<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"></div>'; sh = w.querySelector('.sheet'); }
   const ty = UI.sheet.type;
   sh.className = 'sheet' + (ty === 'diary' ? ' full' : '');
   sh.innerHTML = ty === 'edit' ? editorHTML() : ty === 'move' ? moveHTML() : ty === 'habit' ? habitMenuHTML() : ty === 'diary' ? diaryHTML() : settingsHTML();
   sh.setAttribute('aria-label', ty === 'edit' ? '항목 편집' : ty === 'move' ? '날짜 정하기' : ty === 'habit' ? '습관' : ty === 'diary' ? '일기' : '설정');
-  w.classList.add('open');
+  w.classList.add('open'); document.body.classList.add('locked');
   sh.querySelectorAll('textarea.diary').forEach(autosize);
   hydrate(sh);
 }
@@ -1714,6 +1738,7 @@ function settingsHTML(){
   return '<div class="sheet-h"><h2>설정</h2><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
     accountHTML() +
     '<div class="set-sec"><h3>앱을 열면 먼저 보일 화면</h3><div class="seg" role="group">' + [['today','오늘'],['cal','달력']].map(([v, l]) => '<button data-act="set-start" data-v="' + v + '" aria-pressed="' + (s.startTab === v) + '">' + l + '</button>').join('') + '</div></div>' +
+    '<div class="set-sec"><h3>화면 모드</h3><div class="seg" role="group" aria-label="화면 모드">' + [['auto','폰 설정 따라'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button data-act="set-theme" data-v="' + v + '" aria-pressed="' + (getTheme() === v) + '">' + l + '</button>').join('') + '</div><p class="note" style="margin:8px 0 0">이 기기에만 적용돼요.</p></div>' +
     '<div class="set-sec"><h3>빠른 메모 (실험 중)</h3><label class="sw"><span>오른쪽 아래 버튼으로 포스트잇 열기</span><input type="checkbox" data-pm' + (s.postit ? ' checked' : '') + '></label><p class="note" style="margin:4px 0 0">끄면 그 버튼이 자세히 추가하는 창을 열어요.</p></div>' +
     '<div class="set-sec"><h3>오늘 화면에 보일 것</h3>' + toggles + '<label class="sw"><span>달력에 공휴일 이름</span><input type="checkbox" data-hn' + (s.showHolidayNames ? ' checked' : '') + '></label></div>' +
     '<div class="set-sec"><h3>영역</h3><p class="note">할 일과 일정을 나누는 큰 묶음이에요. 색을 누르면 바뀌어요.</p>' + cats + '<button class="link" data-act="cat-add">영역 추가</button></div>' +
@@ -2036,6 +2061,7 @@ document.addEventListener('click', e => {
       const sn = snap([iid]); delItem(iid); UI.sheet = null; UI.openRow = null; renderSheet(); render(true); undoToast('삭제했어요', sn); break;
     }
     case 'toast-act': { const fn = toastFn; toastFn = null; $('#toast').classList.remove('show'); if (fn) fn(); break; }
+    case 'set-theme': { try { localStorage.setItem(THEME_KEY, b.dataset.v); } catch (e) {} applyTheme(b.dataset.v); renderSheet(); break; }
     case 'set-start': S.settings.startTab = b.dataset.v; putSettings(); renderSheet(); break;
     case 'cat-add': {
       const n = S.settings.cats.length;
