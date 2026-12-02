@@ -463,6 +463,12 @@ body[data-tab="rec"] #fab{display:none}
 .auth-msg{color:var(--red)!important;font-size:14px!important}
 .auth-skip{align-self:center;margin-top:18px}
 
+/* notifications */
+.nf-row{display:flex;flex-direction:column;gap:8px;padding:10px 0;font-size:15px}
+.nf-time{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:0 0 8px}
+.nf-time input{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 10px;font-size:16px;min-width:0}
+.nf-time small{color:var(--ink-3);font-size:12px}
+
 /* post-it quick note */
 #fab.pmode{background:#FFE97A;color:#2A2410;border-radius:18px 18px 18px 6px;transform:rotate(-4deg);box-shadow:0 2px 3px rgba(0,0,0,.12),0 10px 22px rgba(0,0,0,.18)}
 #fab.pmode svg{width:24px;height:24px}
@@ -598,6 +604,15 @@ const ICON = {
 };
 
 /* ---------- state ---------- */
+function normNotify(n){
+  n = n && typeof n === 'object' ? n : {};
+  const hm = v => typeof v === 'string' && (v === '' || /^\d{2}:\d{2}$/.test(v));
+  return {
+    morning: hm(n.morning) ? n.morning : '08:00',
+    eventMin: [-1, 0, 10, 30, 60].includes(n.eventMin) ? n.eventMin : 10,
+    diary: hm(n.diary) ? n.diary : ''
+  };
+}
 function defaultSettings(){
   return {
     v: 2, startTab: 'today',
@@ -605,7 +620,7 @@ function defaultSettings(){
     folded: {},
     cats: [ {id:'c1', name:'업무', color:'hl-4'}, {id:'c2', name:'공부', color:'hl-2'}, {id:'c3', name:'개인', color:'hl-1'} ],
     habits: [],
-    areaFilter: 'all', calView: 'month', calFilter: 'all', showHolidayNames: false, tipDone: false, postit: true
+    areaFilter: 'all', calView: 'month', calFilter: 'all', showHolidayNames: false, tipDone: false, postit: true, notify: { morning: '08:00', eventMin: 10, diary: '' }
   };
 }
 function normSettings(s){
@@ -635,7 +650,8 @@ function normSettings(s){
     calFilter: ['all','event','todo'].includes(s.calFilter) ? s.calFilter : 'all',
     showHolidayNames: !!s.showHolidayNames,
     tipDone: !!s.tipDone,
-    postit: s.postit !== false
+    postit: s.postit !== false,
+    notify: normNotify(s.notify)
   };
 }
 
@@ -812,6 +828,91 @@ function syncText(){
 }
 function refreshSyncUI(){ const el = document.getElementById('sync-st'); if (el) el.textContent = syncText(); }
 
+/* ---------- push notifications ---------- */
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const fnURL = () => CFG.supabaseUrl.replace(/\/+$/, '') + '/functions/v1/notify';
+const PUSH = { on: null, busy: false };
+function unb64u(str){ str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; const b = atob(str), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }
+async function refreshPushState(){
+  let on = false;
+  try {
+    if (pushSupported() && Notification.permission === 'granted') {
+      const reg = await navigator.serviceWorker.getRegistration();
+      on = !!(reg && await reg.pushManager.getSubscription());
+    }
+  } catch (e) {}
+  if (PUSH.on !== on) { PUSH.on = on; if (UI.sheet && UI.sheet.type === 'settings') renderSheet(); }
+}
+function enablePush(){
+  if (!pushSupported() || PUSH.busy || !store.user) return;
+  const perm = Notification.requestPermission(); // must run directly inside the tap
+  PUSH.busy = true; renderSheet();
+  (async () => {
+    try {
+      if ((await perm) !== 'granted') { toast('알림이 허용되지 않았어요'); return; }
+      const reg = await navigator.serviceWorker.ready;
+      const r = await fetch(fnURL() + '?vapid', { headers: { apikey: CFG.supabaseKey } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.publicKey) throw new Error('알림 서버 응답 ' + r.status);
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(j.publicKey) });
+      const k = sub.toJSON();
+      const { error } = await store.sb.from('push_subs').upsert({
+        endpoint: k.endpoint, user_id: store.user.id, p256dh: k.keys.p256dh, auth: k.keys.auth,
+        tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul'),
+        app_url: location.origin + location.pathname, ua: navigator.userAgent.slice(0, 200)
+      }, { onConflict: 'endpoint' });
+      if (error) throw error;
+      PUSH.on = true; toast('이 기기에서 알림을 켰어요');
+    } catch (e) {
+      toast('알림을 켜지 못했어요' + (e && e.message ? ' (' + String(e.message).slice(0, 60) + ')' : ''));
+    } finally { PUSH.busy = false; if (UI.sheet && UI.sheet.type === 'settings') renderSheet(); }
+  })();
+}
+async function disablePush(quiet){
+  try {
+    const reg = pushSupported() ? await navigator.serviceWorker.getRegistration() : null;
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (sub) {
+      if (store.user) { try { await store.sb.from('push_subs').delete().eq('endpoint', sub.endpoint); } catch (e) {} }
+      await sub.unsubscribe();
+    }
+    PUSH.on = false;
+    if (!quiet) toast('이 기기 알림을 껐어요');
+  } catch (e) { if (!quiet) toast('알림을 끄지 못했어요'); }
+  if (!quiet && UI.sheet && UI.sheet.type === 'settings') renderSheet();
+}
+async function pushTest(){
+  try {
+    const ses = (await store.sb.auth.getSession()).data.session;
+    const r = await fetch(fnURL(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: 'Bearer ' + (ses ? ses.access_token : '') }, body: JSON.stringify({ action: 'test' }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('응답 ' + r.status));
+    toast(j.devices ? '테스트 알림을 보냈어요. 몇 초 안에 와요' : '알림이 켜진 기기가 없어요');
+  } catch (e) { toast('테스트 알림을 보내지 못했어요 (' + String(e && e.message || e).slice(0, 60) + ')'); }
+}
+function notifyHTML(){
+  if (!hasServer) return '';
+  const n = normNotify(S.settings.notify);
+  let h = '<div class="set-sec" id="set-push"><h3>알림</h3>';
+  if (!store.user) return h + '<p class="note">로그인하면 알림을 켤 수 있어요.</p></div>';
+  if (isIOS && !standalone()) h += '<p class="note">아이폰은 Safari에서 공유 → 홈 화면에 추가로 설치한 다음, 홈 화면 아이콘으로 연 앱에서만 알림을 켤 수 있어요.</p>';
+  else if (!pushSupported()) h += '<p class="note">이 브라우저에서는 알림을 받을 수 없어요.</p>';
+  else if (Notification.permission === 'denied') h += '<p class="note">이 기기에서 하루 수첩 알림이 막혀 있어요. 휴대폰 설정 → 알림에서 허용한 뒤 다시 켜 주세요.</p>';
+  else if (PUSH.on) h += '<p class="note">이 기기로 알림이 와요.</p><div class="row-btns"><button class="btn-ghost" data-act="push-test">테스트 알림 보내기</button><button class="btn-ghost" data-act="push-off">이 기기 알림 끄기</button></div>';
+  else h += '<button class="btn" data-act="push-on"' + (PUSH.busy ? ' disabled' : '') + '>' + (PUSH.busy ? '켜는 중' : '이 기기에서 알림 켜기') + '</button>';
+  h += '<p class="note" style="margin:16px 0 0">받을 알림 종류는 모든 기기에 똑같이 적용돼요.</p>';
+  h += '<label class="sw"><span>아침 요약</span><input type="checkbox" data-nft="morning"' + (n.morning ? ' checked' : '') + '></label>' +
+    (n.morning ? '<div class="nf-time"><input type="time" data-nf="morning" value="' + esc(n.morning) + '" aria-label="아침 요약 시간"><small>오늘 일정, 할 일, 마감을 한 번에 알려줘요</small></div>' : '');
+  h += '<div class="nf-row"><span>일정 알림</span><div class="seg sm" role="group" aria-label="일정 알림">' + [[-1, '끄기'], [0, '정각'], [10, '10분 전'], [30, '30분 전'], [60, '1시간 전']].map(([v, l]) => '<button data-act="nf-ev" data-v="' + v + '" aria-pressed="' + (n.eventMin === v) + '">' + l + '</button>').join('') + '</div></div>';
+  h += '<label class="sw"><span>일기 알림</span><input type="checkbox" data-nft="diary"' + (n.diary ? ' checked' : '') + '></label>' +
+    (n.diary ? '<div class="nf-time"><input type="time" data-nf="diary" value="' + esc(n.diary) + '" aria-label="일기 알림 시간"><small>그날 일기를 아직 안 썼을 때만 와요</small></div>' : '');
+  h += '<p class="note" style="margin-top:10px">서버가 5분마다 확인해서 보내서 몇 분 늦게 올 수 있어요.</p>';
+  return h + '</div>';
+}
+
 /* ---------- login ---------- */
 const AUTH = { open: false, mode: 'in', email: '', busy: false, msg: '' };
 function showAuth(){ AUTH.open = true; AUTH.msg = ''; AUTH.email = AUTH.email || meta.email || ''; renderAuth(); }
@@ -862,6 +963,7 @@ async function submitAuth(email, pw, pw2){
   AUTH.busy = false; renderAuth();
 }
 async function signOut(){
+  try { await disablePush(true); } catch (e) {}
   try { if (store.ch) store.sb.removeChannel(store.ch); } catch (e) {}
   store.ch = null;
   try { await store.sb.auth.signOut(); } catch (e) {}
@@ -1736,7 +1838,7 @@ function settingsHTML(){
           '<select data-hb="slot" data-id="' + id + '" aria-label="언제">' + SLOTS.map(([v, l]) => '<option value="' + v + '"' + (h.slot === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>') + '</div>';
   }).join('');
   return '<div class="sheet-h"><h2>설정</h2><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
-    accountHTML() +
+    accountHTML() + notifyHTML() +
     '<div class="set-sec"><h3>앱을 열면 먼저 보일 화면</h3><div class="seg" role="group">' + [['today','오늘'],['cal','달력']].map(([v, l]) => '<button data-act="set-start" data-v="' + v + '" aria-pressed="' + (s.startTab === v) + '">' + l + '</button>').join('') + '</div></div>' +
     '<div class="set-sec"><h3>화면 모드</h3><div class="seg" role="group" aria-label="화면 모드">' + [['auto','폰 설정 따라'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button data-act="set-theme" data-v="' + v + '" aria-pressed="' + (getTheme() === v) + '">' + l + '</button>').join('') + '</div><p class="note" style="margin:8px 0 0">이 기기에만 적용돼요.</p></div>' +
     '<div class="set-sec"><h3>빠른 메모 (실험 중)</h3><label class="sw"><span>오른쪽 아래 버튼으로 포스트잇 열기</span><input type="checkbox" data-pm' + (s.postit ? ' checked' : '') + '></label><p class="note" style="margin:4px 0 0">끄면 그 버튼이 자세히 추가하는 창을 열어요.</p></div>' +
@@ -1749,6 +1851,7 @@ function settingsHTML(){
 }
 function openSettings(focus){
   UI.catConfirm = null; UI.hbConfirm = null; UI.logoutConfirm = false;
+  refreshPushState();
   UI.sheet = { type: 'settings' }; renderSheet();
   if (focus === 'habits') setTimeout(() => {
     if (!S.settings.habits.some(h => !h.name.trim())) addHabit();
@@ -2126,6 +2229,10 @@ document.addEventListener('click', e => {
     case 'logout': UI.logoutConfirm = true; renderSheet(); break;
     case 'logout-cancel': UI.logoutConfirm = false; renderSheet(); break;
     case 'logout-yes': signOut(); break;
+    case 'push-on': enablePush(); break;
+    case 'push-off': disablePush(false); break;
+    case 'push-test': pushTest(); break;
+    case 'nf-ev': S.settings.notify = Object.assign(normNotify(S.settings.notify), { eventMin: Number(b.dataset.v) }); putSettings(); renderSheet(); break;
     case 'diary-open': openDiary(b.dataset.date); break;
     case 'diary-done': {
       const date = b.dataset.date; flushDiary(date);
@@ -2191,6 +2298,8 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.show) { S.settings.show[t.dataset.show] = t.checked; putSettings(); render(); }
   else if (t.hasAttribute('data-pm')) { S.settings.postit = t.checked; putSettings(); render(); }
+  else if (t.dataset.nft) { const n = normNotify(S.settings.notify); n[t.dataset.nft] = t.checked ? (t.dataset.nft === 'morning' ? '08:00' : '22:00') : ''; S.settings.notify = n; putSettings(); renderSheet(); }
+  else if (t.dataset.nf) { if (/^\d{2}:\d{2}$/.test(t.value)) { const n = normNotify(S.settings.notify); n[t.dataset.nf] = t.value; S.settings.notify = n; putSettings(); } }
   else if (t.hasAttribute('data-hn')) { S.settings.showHolidayNames = t.checked; putSettings(); render(); }
   else if (t.dataset.hb === 'slot') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.slot = t.value; putSettings(); } }
   else if (t.hasAttribute('data-import') && t.files && t.files[0]) { const fl = t.files[0]; t.value = ''; doImport(fl); }
@@ -2234,6 +2343,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) retur
 /* ---------- start ---------- */
 loadLocal();
 UI.tab = S.settings.startTab;
+try {
+  const qd = new URLSearchParams(location.search).get('d');
+  if (isDate(qd)) { UI.sel = qd; UI.tab = 'today'; UI.tabTouched = true; history.replaceState(null, '', location.pathname); }
+} catch (e) {}
 render(true);
 boot();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
