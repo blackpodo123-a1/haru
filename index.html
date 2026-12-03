@@ -289,6 +289,22 @@ body[data-tab="cal"] #main{max-width:1120px}
 .more{font-size:10.5px;color:var(--ink-3);padding-left:5px}
 .more.m-narrow{display:none}
 .cal-day{margin-top:28px}
+.cdots{display:none;gap:3px;justify-content:center;margin-top:3px;min-height:5px}
+.cdots i{width:5px;height:5px;border-radius:50%;background:var(--c)}
+.cdots i.td{background:transparent;box-shadow:inset 0 0 0 1.2px var(--ink-3)}
+.cd-h{display:flex;align-items:center;gap:10px}
+.cd-h .cal-day-t{margin-right:auto}
+.cd-wx{font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+.cd-wx .lo{color:var(--ink-3)}
+.cd-sec{margin-top:18px}
+.cd-sec h3{font-size:13px;font-weight:600;color:var(--ink-3);margin:0 0 2px;display:flex;align-items:center;gap:6px}
+.cd-sec h3 .icon-btn{margin-left:auto}
+.qrow.ev .ring{border-style:solid;border-color:var(--line);display:grid;place-items:center;color:var(--ink-3)}
+.qrow.ev .ring svg{width:13px;height:13px}
+.qin-ev{flex:1;min-width:0;border:0;background:transparent;font-size:16px;padding:7px 0;outline:none}
+.qin-ev::placeholder{color:var(--ink-3)}
+.cd-more{display:block;margin:22px 0 0;font-size:13.5px;color:var(--ink-3)}
+.cd-empty{color:var(--ink-3);font-size:14px;margin:10px 0 4px}
 .cal-day-t{font-family:var(--f-display);font-size:22px;margin:0;font-weight:700}
 .cal-day-t .hol{font-family:var(--f-ui);font-size:14px;margin-left:8px}
 .ag-d{font-family:var(--f-display);font-size:17px;font-weight:700;margin:26px 0 2px;display:flex;align-items:baseline;gap:8px}
@@ -301,6 +317,18 @@ body[data-tab="cal"] #main{max-width:1120px}
   .cc{min-height:110px;padding:6px 5px}
   .cl{font-size:12px}
 }
+@media (max-width:600px){
+  .cal-grid .cc{min-height:0;padding:6px 0 8px;align-items:center;gap:0;border-top:0}
+  .cal-grid .cc.sel{background:transparent}
+  .cal-grid .cc .cn{width:34px;height:34px;font-size:17px;margin:0}
+  .cal-grid .cc.sel:not(.today) .cn{background:var(--ink);color:var(--paper);font-weight:700}
+  .cal-grid .cc .cl,.cal-grid .cc .more,.cal-grid .cc .ch{display:none}
+  .cal-grid .cc .cdots{display:flex}
+  .cal-wd span{padding-left:0;text-align:center}
+  .cal-grid{border-bottom:1px solid var(--line);padding-bottom:4px}
+  .cal-foot{display:none}
+  .cal-day{margin-top:18px}
+}
 @media (max-width:430px){
   .cc{min-height:66px}
   .cl{font-size:10px;padding-left:3px}
@@ -308,7 +336,7 @@ body[data-tab="cal"] #main{max-width:1120px}
   .cl.l3{display:none}
   .more.m-wide{display:none}
   .more.m-narrow{display:block}
-  .cl .pfx{display:none}
+  .cl .cl-pfx{display:none}
 }
 
 /* page headers (inbox, records) */
@@ -1752,6 +1780,46 @@ function calItems(s, byDate, byDl){
   const dls = f === 'event' ? [] : (byDl[s] || []);
   return { evs, tds, dls, list: evs.map(i => ({ i, k: 'event' })).concat(dls.map(i => ({ i, k: 'dl' })), tds.map(i => ({ i, k: 'todo' }))) };
 }
+function dotsHTML(list){
+  const evs = list.filter(x => x.k === 'event'), rest = list.filter(x => x.k !== 'event' && !x.i.done);
+  let h = evs.slice(0, 3).map(x => { const c = catOf(x.i); return '<i style="--c:' + (c ? strongVar(c.color) : 'var(--accent)') + '"></i>'; }).join('');
+  if (rest.length && evs.length < 4) h += rest.some(x => x.k === 'dl') ? '<i style="--c:var(--red)"></i>' : '<i class="td"></i>';
+  return '<span class="cdots" aria-hidden="true">' + h + '</span>';
+}
+// 달력 탭 아래: 그날 일정이 먼저, 그 밑에 할 일
+function calDay(date){
+  const t = today(), ev = eventsOn(date), td = todosOn(date).sort((a, b) => (a.done - b.done) || byRank(a, b));
+  const dl = all().filter(i => i.kind === 'todo' && !i.done && i.deadline === date && i.date !== date && areaOk(i));
+  const hol = holiday(date), w = typeof wxDay === 'function' && S.settings.show.weather ? wxDay(date) : null;
+  let h = '<div class="cd-h"><h2 class="cal-day-t">' + fmtLong(date) + (hol ? '<span class="hol">' + esc(hol) + '</span>' : '') + (isVac(date) ? '<span class="hol">휴일</span>' : '') + '</h2>' +
+    (w ? '<button class="cd-wx" data-act="wx-open" aria-label="날씨 자세히">' + wxInfo(w.code)[0] + ' ' + w.hi + '°<span class="lo">/' + w.lo + '°</span></button>' : '') +
+    '<button class="icon-btn sm" data-act="ev-new" data-date="' + date + '" aria-label="일정 자세히 추가">' + ICON.plus + '</button></div>';
+  h += '<div class="qrow ev"><span class="ring" aria-hidden="true">' + ICON.plus + '</span><input class="qin-ev" data-date="' + date + '" value="' + esc(UI.evDraft || '') + '" placeholder="일정 추가  예: 3시 팀 회의" enterkeyhint="done" autocomplete="off" aria-label="일정 빠르게 추가"><button class="qadd' + ((UI.evDraft || '').trim() ? ' on' : '') + '" data-act="qev-add" aria-label="일정으로 넣기">' + ICON.check + '</button></div>';
+  h += ev.length ? '<ul class="list">' + ev.map(evRow).join('') + '</ul>' : '<p class="cd-empty">' + (date === t ? '오늘' : '이날') + ' 일정이 없어요</p>';
+  if (td.length || dl.length) {
+    h += '<div class="cd-sec"><h3>할 일 ' + (td.filter(i => !i.done).length + dl.length) + '<button class="icon-btn sm" data-act="td-new" data-date="' + date + '" aria-label="할 일 추가">' + ICON.plus + '</button></h3><ul class="list">' +
+      dl.map(i => todoRow(i)).join('') + td.map(i => todoRow(i)).join('') + '</ul></div>';
+  } else {
+    h += '<div class="cd-sec"><h3>할 일<button class="icon-btn sm" data-act="td-new" data-date="' + date + '" aria-label="할 일 추가">' + ICON.plus + '</button></h3></div>';
+  }
+  h += '<button class="link cd-more" data-act="goto" data-date="' + date + '">습관·일기까지 이날 전체 보기 →</button>';
+  return h;
+}
+function quickEvent(inp){
+  const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+  const p = parseQuick(v), now = Date.now(), base = inp.dataset.date;
+  const time = p.time || null;
+  const it = { id: uid(), kind: 'event', title: p.title || v, date: p.date || base, time, endTime: time ? (p.endTime || addMin(time, 60)) : null, deadline: null,
+    priority: 'normal', cat: p.cat || null, note: null, done: false, doneAt: null, order: now, createdAt: now, firstDate: null };
+  it.firstDate = it.date;
+  putItem(it);
+  UI.evDraft = '';
+  if (it.date !== base) { UI.sel = it.date; UI.calMonth = it.date.slice(0, 7); }
+  render(true);
+  const q = $('.qin-ev'); if (q) q.focus();
+  toast(fmtMD(it.date) + ' ' + (it.time ? fmtTime(it.time) : '종일') + ' 일정으로 넣었어요', { label: '되돌리기', fn: () => { delItem(it.id); render(true); } });
+}
+
 function viewCal(){
   const st = S.settings, t = today();
   const byDate = {}, byDl = {};
@@ -1776,16 +1844,16 @@ function viewCal(){
     const { list } = calItems(s, byDate, byDl);
     const lines = list.slice(0, 3).map((x, j) => {
       const c = catOf(x.i), col = c ? colorVar(c.color) : x.k === 'event' ? 'var(--accent)' : 'var(--line)';
-      return '<span class="cl ' + x.k + (x.i.done ? ' done' : '') + ' l' + (j + 1) + '" style="--c:' + col + '">' + (x.k === 'dl' ? '<span class="pfx">마감 </span>' : '') + esc(x.i.title) + '</span>';
+      return '<span class="cl ' + x.k + (x.i.done ? ' done' : '') + ' l' + (j + 1) + '" style="--c:' + col + '">' + (x.k === 'dl' ? '<span class="cl-pfx">마감 </span>' : '') + esc(x.i.title) + '</span>';
     }).join('');
     const tag = isVac(s) ? '휴일' : st.showHolidayNames && holiday(s) ? holiday(s) : '';
     cells += '<button class="cc' + (inM ? '' : ' out') + (s === UI.sel ? ' sel' : '') + (s === t ? ' today' : '') + '" data-act="cal-pick" data-date="' + s + '" aria-label="' + fmtLong(s) + (holiday(s) ? ', ' + holiday(s) : '') + (list.length ? ', ' + list.length + '개' : '') + '">' +
       '<span class="cn' + (isRed(s) ? ' red' : '') + '">' + sd.getDate() + '</span>' + (tag ? '<span class="ch">' + esc(tag) + '</span>' : '') + lines +
-      (list.length > 3 ? '<span class="more m-wide">+' + (list.length - 3) + '</span>' : '') + (list.length > 2 ? '<span class="more m-narrow">+' + (list.length - 2) + '</span>' : '') + '</button>';
+      (list.length > 3 ? '<span class="more m-wide">+' + (list.length - 3) + '</span>' : '') + (list.length > 2 ? '<span class="more m-narrow">+' + (list.length - 2) + '</span>' : '') + dotsHTML(list) + '</button>';
   }
   const wdRow = '<div class="cal-wd">' + WD.map((w, i) => '<span class="wd-l' + (i === 0 ? ' sun' : '') + '">' + w + '</span>').join('') + '</div>';
   const hol = holiday(UI.sel);
-  return '<div class="cal-wrap"><div>' + head + ctl + wdRow + '<div class="cal-grid">' + cells + '</div><div class="cal-foot"><button class="link' + (st.showHolidayNames ? '' : ' off') + '" data-act="hol-names" aria-pressed="' + st.showHolidayNames + '">' + (st.showHolidayNames ? '공휴일 이름 숨기기' : '공휴일 이름 보기') + '</button></div></div><div class="cal-day" id="cal-day"><div class="cal-day-h"><h2 class="cal-day-t">' + fmtLong(UI.sel) + (hol ? '<span class="hol">' + esc(hol) + '</span>' : '') + (isVac(UI.sel) ? '<span class="hol">휴일</span>' : '') + '</h2>' + vacBtn(UI.sel) + '</div>' + dayBody(UI.sel) + '</div></div>';
+  return '<div class="cal-wrap"><div>' + head + ctl + wdRow + '<div class="cal-grid">' + cells + '</div><div class="cal-foot"><button class="link' + (st.showHolidayNames ? '' : ' off') + '" data-act="hol-names" aria-pressed="' + st.showHolidayNames + '">' + (st.showHolidayNames ? '공휴일 이름 숨기기' : '공휴일 이름 보기') + '</button></div></div><div class="cal-day" id="cal-day">' + calDay(UI.sel) + '</div></div>';
 }
 function viewAgenda(byDate, byDl){
   const t = today();
@@ -2506,6 +2574,8 @@ document.addEventListener('click', e => {
     case 'rec-tab': UI.recTab = b.dataset.v; render(true); break;
     case 'goto': UI.sel = b.dataset.date; UI.tab = 'today'; UI.tabTouched = true; render(true); window.scrollTo(0, 0); break;
     case 'ev-new': openEvent(b.dataset.date); break;
+    case 'td-new': openEditor(null, { mode: 'todo', date: b.dataset.date }); break;
+    case 'qev-add': { const inp = b.parentNode.querySelector('.qin-ev'); if (inp) quickEvent(inp); break; }
     case 'wx-open': openWeather(false); loadWeather(false); break;
     case 'wx-locate': wxLocate(); break;
     case 'wx-pick': UI.sheet.pick = true; renderSheet(); break;
@@ -2656,6 +2726,7 @@ document.addEventListener('input', e => {
     if (m) setCustomMood(t.dataset.moodin, m);
     return;
   }
+  if (t.matches('.qin-ev')) { UI.evDraft = t.value; const qa = t.parentNode.querySelector('.qadd'); if (qa) qa.classList.toggle('on', !!t.value.trim()); return; }
   if (t.matches('.qin')) {
     UI.qdraft = t.value;
     const qa = t.parentNode.querySelector('.qadd'); if (qa) qa.classList.toggle('on', !!t.value.trim());
@@ -2716,6 +2787,7 @@ document.addEventListener('keydown', e => {
   if (e.target.matches('[data-ed="title"]')) { e.preventDefault(); saveDraft(); }
   else if (e.target.dataset && e.target.dataset.ar === 'name') { e.preventDefault(); saveArea(); }
   else if (e.target.matches('.qin')) { e.preventDefault(); quickSubmit(e.target, true); }
+  else if (e.target.matches('.qin-ev')) { e.preventDefault(); quickEvent(e.target); }
 });
 function quickSubmit(inp, keep){
   const v = inp.value.trim(); if (!v) { inp.focus(); return; }
@@ -2740,7 +2812,7 @@ document.addEventListener('contextmenu', e => { const b = e.target.closest && e.
 let suppressClick = 0;
 document.addEventListener('click', e => { if (Date.now() - suppressClick < 600 && e.target.closest && e.target.closest('[data-catpress]')) { e.stopPropagation(); e.preventDefault(); } }, true);
 // 체크 버튼을 눌러도 키보드가 내려가지 않게
-document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.qadd'); if (b && document.activeElement && document.activeElement.matches('.qin')) e.preventDefault(); });
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.qadd'); if (b && document.activeElement && document.activeElement.matches('.qin, .qin-ev')) e.preventDefault(); });
 document.addEventListener('focusout', e => {
   if (e.target && e.target.matches && e.target.matches('[data-moodin]')) setTimeout(() => { if (UI.moodAdd && !document.activeElement.matches('[data-moodin]')) { UI.moodAdd = null; render(); refreshDiary(); } }, 200);
 });
