@@ -1980,8 +1980,8 @@ function shareNote(mode){
 }
 function doShareLink(){
   const sh = UI.sheet; if (!sh || !sh.link) return;
-  const title = (lsGet('haru-share-name') ? lsGet('haru-share-name') + '의 ' : '') + rangeLabel(sh.a, sh.b) + ' 일정';
-  if (navigator.share) navigator.share({ title, text: title, url: sh.link }).catch(e => { if (e && e.name !== 'AbortError') copyText(sh.link, '링크를 복사했어요. 카톡에 붙여넣으면 돼요'); });
+  // 링크만 보낸다: 카톡에서 미리보기 카드 하나만 가고, 따로 글 말풍선이 붙지 않게
+  if (navigator.share) navigator.share({ url: sh.link }).catch(e => { if (e && e.name !== 'AbortError') copyText(sh.link, '링크를 복사했어요. 카톡에 붙여넣으면 돼요'); });
   else copyText(sh.link, '링크를 복사했어요. 카톡에 붙여넣으면 돼요');
 }
 function copyText(t, msg){
