@@ -1,6 +1,6 @@
 /* 하루 수첩 service worker: 앱 파일을 저장해 두고 인터넷 없이도 열리게 한다.
    앱을 고칠 때마다 VERSION을 올리면 새 버전이 깔린다. */
-const VERSION = 'haru-v32';
+const VERSION = 'haru-v33';
 const SHELL = [
   './',
   './index.html',

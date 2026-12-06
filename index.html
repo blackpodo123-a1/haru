@@ -1974,7 +1974,7 @@ function saveFile(f){
   setTimeout(() => URL.revokeObjectURL(u), 4000); toast('사진을 저장했어요');
 }
 function shareNote(mode){
-  if (mode === 'server') return '링크 보내기를 누르면 카드가 가고, \'' + shareMsg(UI.sheet.a, UI.sheet.b) + '\' 문구가 복사돼요. 일정을 바꾸면 보낸 링크에서도 바뀌어 보여요. 링크는 마지막 날부터 30일 뒤에 닫혀요.';
+  if (mode === 'server') return '받는 사람은 이 기간의 일정만 볼 수 있어요. 일정을 바꾸면 보낸 링크에서도 바뀌어 보여요. 링크는 마지막 날부터 30일 뒤에 닫혀요.';
   if (mode === 'hash') return '링크에 보내는 순간의 일정이 담겨요. 일정이 바뀌면 다시 보내 주세요.';
   return '링크 만드는 중이에요.';
 }
@@ -1986,16 +1986,11 @@ function shareMsg(a, b){
 }
 function doShareLink(){
   const sh = UI.sheet; if (!sh || !sh.link) return;
-  const text = shareMsg(sh.a, sh.b);
   if (navigator.share) {
-    // 카톡에는 링크 카드만 보내고, 문구는 복사해 둔다 → 카드를 보낸 뒤 붙여넣으면 '카드 → 글' 순서로 간다
-    let cp = null;
-    try { cp = navigator.clipboard ? navigator.clipboard.writeText(text) : null; } catch (e) { cp = null; }
-    if (cp) cp.catch(() => {});
+    // 카톡에는 링크 카드만 보낸다
     navigator.share({ url: sh.link })
-      .then(() => cp ? cp.then(() => toast('문구를 복사해 뒀어요. 카톡 입력창에 붙여넣어 보내면 돼요'), () => toast('링크를 보냈어요')) : toast('링크를 보냈어요'))
-      .catch(e => { if (e && e.name !== 'AbortError') copyText(text + '\n' + sh.link, '링크를 복사했어요. 카톡에 붙여넣으면 돼요'); });
-  } else copyText(text + '\n' + sh.link, '링크를 복사했어요. 카톡에 붙여넣으면 돼요');
+      .catch(e => { if (e && e.name !== 'AbortError') copyText(sh.link, '링크를 복사했어요. 카톡에 붙여넣으면 돼요'); });
+  } else copyText(sh.link, '링크를 복사했어요. 카톡에 붙여넣으면 돼요');
 }
 function copyText(t, msg){
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(msg || '글을 복사했어요. 카톡에 붙여넣으면 돼요')).catch(() => toast('복사하지 못했어요'));
