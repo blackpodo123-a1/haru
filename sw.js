@@ -1,6 +1,6 @@
 /* 하루 수첩 service worker: 앱 파일을 저장해 두고 인터넷 없이도 열리게 한다.
    앱을 고칠 때마다 VERSION을 올리면 새 버전이 깔린다. */
-const VERSION = 'haru-v23';
+const VERSION = 'haru-v25';
 const SHELL = [
   './',
   './index.html',
@@ -48,6 +48,9 @@ self.addEventListener('fetch', e => {
 
   // 서버(Supabase) 요청은 건드리지 않는다.
   if (url.origin !== self.location.origin) return;
+
+  // 일정 공유 페이지는 늘 인터넷에서 바로 연다.
+  if (url.pathname.endsWith('/share.html')) return;
 
   // 화면 이동은 저장된 index.html로 바로 열고, 뒤에서 새 파일을 받아 둔다.
   if (req.mode === 'navigate') {

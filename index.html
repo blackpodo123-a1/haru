@@ -315,7 +315,11 @@ body.sharing .cal-wrap{padding-bottom:90px}
 .sh-prev{display:block;width:100%;max-height:52vh;object-fit:contain;object-position:top;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:12px}
 .sh-wait{height:220px;display:grid;place-items:center;color:var(--ink-3);font-size:14px;border:1px dashed var(--line);border-radius:14px;margin-top:12px}
 .sh-acts{display:flex;gap:8px;margin-top:14px}
-.sh-acts .btn{flex:1}
+.sh-acts .btn,.sh-acts .btn-ghost{flex:1;padding-left:8px;padding-right:8px;white-space:nowrap}
+.sh-name{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13px;color:var(--ink-2)}
+.sh-name span{flex:none}
+.sh-name input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:transparent;padding:6px 2px;font-size:16px;outline:none;border-radius:0}
+.sh-name input:focus{border-color:var(--ink)}
 .cdots{display:none;gap:3px;justify-content:center;margin-top:3px;min-height:5px}
 .cdots i{width:5px;height:5px;border-radius:50%;background:var(--c)}
 .cdots i.td{background:transparent;box-shadow:inset 0 0 0 1.2px var(--ink-3)}
@@ -1829,78 +1833,77 @@ function rangeLabel(a, b){
   return (A.getMonth() + 1) + '월 ' + A.getDate() + '일 – ' + (A.getMonth() === B.getMonth() && A.getFullYear() === B.getFullYear() ? '' : (B.getMonth() + 1) + '월 ') + B.getDate() + '일';
 }
 const evTimeText = i => i.time ? i.time + (i.endTime ? '–' + i.endTime : '') : '종일';
-function shareText(a, b, busy){
-  const ev = shareEvents(a, b);
-  let t = rangeLabel(a, b) + ' 일정\n';
-  const keys = Object.keys(ev).sort();
-  if (!keys.length) return t + '이 기간에는 일정이 없어요.';
-  keys.forEach(d => { const D = pd(d); ev[d].forEach(i => { t += '\n' + (D.getMonth() + 1) + '/' + D.getDate() + '(' + WD[D.getDay()] + ') ' + evTimeText(i) + (busy ? ' 일정 있음' : ' ' + i.title); }); });
-  return t + '\n\n적히지 않은 날은 비어 있어요.';
-}
+const shortHM = hm => { const [h, m] = hm.split(':').map(Number); return m ? h + ':' + pad(m) : String(h); };
+const busyText = i => !i.time ? '종일' : i.endTime ? shortHM(i.time) + '–' + shortHM(i.endTime) + (/:/.test(shortHM(i.endTime)) ? '' : '시') : shortHM(i.time) + (/:/.test(shortHM(i.time)) ? '' : '시') + '~';
+// 사진: PC 달력처럼 칸 안에 일정 이름을 넣는다
+const HL_HEX = { 'hl-1': '#FFE45E', 'hl-2': '#9FE8CB', 'hl-3': '#FFBCD0', 'hl-4': '#AFD6FF', 'hl-5': '#D6C8FF', 'hl-6': '#FFCB96', 'hl-7': '#CDEB8B', 'hl-8': '#E6CFB4' };
 async function drawShare(a, b, busy){
-  try { await Promise.all(['700 40px "Hahmlet"', '400 18px "IBM Plex Sans KR"', '600 18px "IBM Plex Sans KR"'].map(f => document.fonts.load(f))); } catch (e) {}
+  try { await Promise.all(['700 40px "Hahmlet"', '400 18px "IBM Plex Sans KR"', '500 18px "IBM Plex Sans KR"', '600 18px "IBM Plex Sans KR"'].map(f => document.fonts.load(f))); } catch (e) {}
   const UIF = '"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif', DF = '"Hahmlet","AppleMyungjo",serif';
-  const W = 1080, P = 60, cw = (W - P * 2) / 7, ev = shareEvents(a, b), days = Object.keys(ev).sort();
+  const W = 1080, P = 40, cw = (W - P * 2) / 7, ev = shareEvents(a, b);
   const s0 = addDays(a, -pd(a).getDay()), s1 = addDays(b, 6 - pd(b).getDay()), weeks = (daysBetween(s0, s1) + 1) / 7;
-  const ink = '#1E2040', ink2 = '#585B78', ink3 = '#9597AD', line = '#E7E7EE', red = '#D2384F', accent = '#3A3ED6';
-  const RH = 104, LH = 50, gridTop = 236, gridH = weeks * RH;
-  const listTop = gridTop + gridH + 70;
-  const listH = days.length ? days.reduce((x, d) => x + ev[d].length * LH + 30, 0) : 70;
-  const H = listTop + 40 + listH + 90;
+  const ink = '#1E2040', ink3 = '#9597AD', line = '#E4E4EC', red = '#D2384F', out = '#D3D3DC';
+  const MAXL = 4, LH = 38, CH = 32, rows = [];
+  for (let w = 0; w < weeks; w++) {
+    let mx = 0;
+    for (let k = 0; k < 7; k++) { const d = addDays(s0, w * 7 + k); if (d >= a && d <= b) mx = Math.max(mx, Math.min((ev[d] || []).length, MAXL + 1)); }
+    rows.push(Math.max(132, 58 + mx * LH + 14));
+  }
+  const top = 210, H = top + rows.reduce((x, y) => x + y, 0) + 80;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.fillStyle = '#FCFCFA'; g.fillRect(0, 0, W, H);
-  const colOf = i => { if (busy) return '#8E90A6'; const cat = catOf(i); return cat ? (CS_HEX[cat.color] || accent) : accent; };
   const fit = (txt, maxw) => { if (g.measureText(txt).width <= maxw) return txt; let t = txt; while (t.length > 1 && g.measureText(t + '…').width > maxw) t = t.slice(0, -1); return t + '…'; };
-  // 제목
-  g.fillStyle = ink; g.font = '700 58px ' + DF; g.fillText(rangeLabel(a, b), P, 110);
-  g.fillStyle = ink3; g.font = '400 28px ' + UIF;
-  g.fillText(busy ? '일정이 있는 시간만 적었어요. 점 없는 날은 비어 있어요' : '점이 없는 날은 일정이 없는 날이에요', P, 160);
-  // 달력: 날짜와 점만 (폰에서도 한눈에)
-  g.font = '600 26px ' + UIF; g.textAlign = 'center';
-  WD.forEach((w, k) => { g.fillStyle = k === 0 ? red : ink3; g.fillText(w, P + k * cw + cw / 2, gridTop - 22); });
-  for (let w = 0; w < weeks; w++) {
-    const y = gridTop + w * RH;
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.fillStyle = ink; g.font = '700 56px ' + DF; g.fillText(rangeLabel(a, b), P + 6, 96);
+  g.fillStyle = ink3; g.font = '400 26px ' + UIF;
+  const who = lsGet('haru-share-name');
+  g.fillText((who ? who + '의 일정 · ' : '') + (busy ? '바쁜 시간만 적었어요 · ' : '') + '빈 칸은 비어 있는 날', P + 6, 142);
+  g.font = '500 24px ' + UIF;
+  WD.forEach((w, k) => { g.fillStyle = k === 0 ? red : ink3; g.fillText(w, P + k * cw + 12, top - 18); });
+  let y = top;
+  rows.forEach((rh, w) => {
     g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.moveTo(P, y); g.lineTo(W - P, y); g.stroke();
     for (let k = 0; k < 7; k++) {
-      const d = addDays(s0, w * 7 + k), D = pd(d), cx = P + k * cw + cw / 2, inR = d >= a && d <= b, list = ev[d] || [];
+      const d = addDays(s0, w * 7 + k), D = pd(d), x = P + k * cw, inR = d >= a && d <= b;
       const lab = (D.getDate() === 1 || d === a) ? (D.getMonth() + 1) + '/' + D.getDate() : String(D.getDate());
-      g.font = (list.length ? '700 ' : '400 ') + '34px ' + UIF;
-      g.fillStyle = !inR ? '#D6D6DE' : isRed(d) ? red : ink;
-      g.fillText(lab, cx, y + 50);
-      if (!inR || !list.length) continue;
-      const n = Math.min(list.length, 4), gap = 18, x0 = cx - (n - 1) * gap / 2;
-      list.slice(0, n).forEach((i, j) => { g.fillStyle = colOf(i); g.beginPath(); g.arc(x0 + j * gap, y + 78, 6.5, 0, Math.PI * 2); g.fill(); });
+      g.font = '600 26px ' + UIF; g.fillStyle = !inR ? out : isRed(d) ? red : ink;
+      g.fillText(lab, x + 10, y + 40);
+      if (!inR) continue;
+      const hn = HOLIDAYS[d] || (isVac(d) ? '휴일' : '');
+      if (hn) { const lw = g.measureText(lab).width; g.font = '500 17px ' + UIF; g.fillStyle = red; g.fillText(fit(hn, cw - lw - 26), x + 18 + lw, y + 39); }
+      const list = ev[d] || [], show = list.length > MAXL + 1 ? MAXL : MAXL + 1;
+      list.slice(0, show).forEach((i, j) => {
+        const cat = catOf(i), yy = y + 56 + j * LH, bw = cw - 10;
+        g.fillStyle = busy ? '#E4E4EC' : cat ? (HL_HEX[cat.color] || '#C9CBF5') : '#C9CBF5';
+        rr(x + 5, yy, bw, CH, 7); g.fill();
+        g.font = (busy ? '500 20px ' : '500 22px ') + UIF; g.fillStyle = ink;
+        g.fillText(fit(busy ? busyText(i) : i.title, bw - 14), x + 12, yy + 23);
+      });
+      if (list.length > show) { g.font = '500 19px ' + UIF; g.fillStyle = ink3; g.fillText('+' + (list.length - show) + '개 더', x + 12, y + 56 + show * LH + 20); }
     }
-  }
-  g.strokeStyle = line; g.beginPath(); g.moveTo(P, gridTop + gridH); g.lineTo(W - P, gridTop + gridH); g.stroke();
-  g.textAlign = 'left';
-  // 일정 목록
-  let y = listTop;
-  g.fillStyle = ink; g.font = '700 34px ' + UIF; g.fillText(busy ? '바쁜 시간' : '일정', P, y); y += 40;
-  if (!days.length) { g.fillStyle = ink3; g.font = '400 30px ' + UIF; g.fillText('이 기간에는 일정이 없어요', P, y + 40); }
-  const tx = P + 214, timeW = busy ? 0 : 216;
-  days.forEach(d => {
-    const D = pd(d);
-    y += 22;
-    g.strokeStyle = line; g.beginPath(); g.moveTo(P, y - 22 + 8); g.lineTo(W - P, y - 22 + 8); g.stroke();
-    const dl = (D.getMonth() + 1) + '/' + D.getDate();
-    g.fillStyle = isRed(d) ? red : ink; g.font = '700 32px ' + UIF; g.fillText(dl, P, y + 34);
-    const dw = g.measureText(dl).width;
-    g.fillStyle = isRed(d) ? red : ink3; g.font = '400 28px ' + UIF; g.fillText(WD[D.getDay()], P + dw + 10, y + 34);
-    ev[d].forEach((i, j) => {
-      const yy = y + 34 + j * LH;
-      g.fillStyle = colOf(i); g.beginPath(); g.arc(tx - 18, yy - 10, 6, 0, Math.PI * 2); g.fill();
-      g.font = '500 30px ' + UIF; g.fillStyle = ink2;
-      const tt = evTimeText(i);
-      if (busy) g.fillText(tt, tx, yy);
-      else { g.fillText(fit(tt, timeW - 16), tx, yy); g.fillStyle = ink; g.font = '600 30px ' + UIF; g.fillText(fit(i.title, W - P - tx - timeW), tx + timeW, yy); }
-    });
-    y += ev[d].length * LH + 8;
+    y += rh;
   });
-  g.font = '400 22px ' + UIF; g.fillStyle = ink3; g.textAlign = 'right'; g.fillText('하루 수첩', W - P, H - 40); g.textAlign = 'left';
+  g.strokeStyle = line; g.beginPath(); g.moveTo(P, y); g.lineTo(W - P, y); g.stroke();
+  g.font = '400 20px ' + UIF; g.fillStyle = ink3; g.textAlign = 'right'; g.fillText('하루 수첩', W - P, H - 30); g.textAlign = 'left';
   return c;
 }
+// 링크: 일정을 주소 뒤(#)에 줄여 담는다. 서버에 아무것도 남지 않는다.
+const SHARE_PAGE = (location.protocol === 'https:' && /github\.io$/.test(location.hostname)) || location.hostname === '127.0.0.1' || location.hostname === 'localhost'
+  ? new URL('share.html', location.href).href.split('#')[0].split('?')[0] : 'https://blackpodo123-a1.github.io/haru/share.html';
+const b64u = u8 => { let b = ''; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+async function shareLink(a, b, busy){
+  const ev = shareEvents(a, b), e = [];
+  Object.keys(ev).sort().forEach(d => ev[d].forEach(i => { const c = catOf(i); e.push([d, i.time || '', i.time ? (i.endTime || '') : '', busy ? '' : i.title, busy ? 9 : c ? PALETTE.indexOf(c.color) + 1 : 0]); }));
+  const h = []; for (let d = a; d <= b; d = addDays(d, 1)) if (HOLIDAYS[d] || isVac(d)) h.push(d);
+  const name = lsGet('haru-share-name') || '';
+  const raw = new TextEncoder().encode(JSON.stringify({ v: 1, a, b, busy: busy ? 1 : 0, at: today(), n: name, h, e }));
+  if (typeof CompressionStream !== 'undefined') {
+    try { const st = new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw')); return SHARE_PAGE + '#z' + b64u(new Uint8Array(await new Response(st).arrayBuffer())); } catch (er) {}
+  }
+  return SHARE_PAGE + '#j' + b64u(raw);
+}
+
 function shareBar(){
   const r = shareRange(), sh = UI.share;
   let msg;
@@ -1914,8 +1917,14 @@ function openShareSheet(){
   UI.sheet = { type: 'share', a: r[0], b: r[1], busy: !!UI.shareBusy, url: null, file: null, gen: (UI.sheet && UI.sheet.gen || 0) + 1 };
   renderSheet(); makeShareImage();
 }
+function makeShareLink(){
+  const sh = UI.sheet; if (!sh || sh.type !== 'share') return;
+  const lg = sh.lgen = (sh.lgen || 0) + 1; sh.link = null;
+  shareLink(sh.a, sh.b, sh.busy).then(u => { if (UI.sheet === sh && sh.lgen === lg) { sh.link = u; const bt = $('.sheet [data-act="share-link"]'); if (bt) bt.disabled = false; } });
+}
 function makeShareImage(){
   const sh = UI.sheet; if (!sh || sh.type !== 'share') return;
+  makeShareLink();
   const gen = ++sh.gen; sh.file = null; if (sh.url) { try { URL.revokeObjectURL(sh.url); } catch (e) {} sh.url = null; }
   drawShare(sh.a, sh.b, sh.busy).then(c => c.toBlob(bl => {
     if (!UI.sheet || UI.sheet !== sh || sh.gen !== gen || !bl) return;
@@ -1929,7 +1938,9 @@ function shareSheetHTML(){
     '<p class="sheet-sub">' + rangeLabel(sh.a, sh.b) + ' · 일정만 보내요. 할 일과 일기는 안 들어가요.</p>' +
     '<div class="seg sm" role="group" aria-label="보여줄 내용" style="margin-top:6px">' + [[0, '제목까지'], [1, '바쁜 시간만']].map(([v, l]) => '<button data-act="share-busy" data-v="' + v + '" aria-pressed="' + (+sh.busy === v) + '">' + l + '</button>').join('') + '</div>' +
     (sh.url ? '<img class="sh-prev" src="' + sh.url + '" alt="보낼 사진 미리보기">' : '<div class="sh-wait">사진 만드는 중</div>') +
-    '<div class="sh-acts"><button class="btn" data-act="share-img"' + (sh.file ? '' : ' disabled') + '>사진으로 보내기</button><button class="btn-ghost" data-act="share-txt">글로 보내기</button></div>';
+    '<div class="sh-acts"><button class="btn" data-act="share-img"' + (sh.file ? '' : ' disabled') + '>사진 보내기</button><button class="btn" data-act="share-link"' + (sh.link ? '' : ' disabled') + '>링크 보내기</button></div>' +
+    '<label class="sh-name"><span>보낼 때 보일 내 이름</span><input data-sharename value="' + esc(lsGet('haru-share-name') || '') + '" placeholder="예: 영환 (안 적어도 돼요)" maxlength="20" autocomplete="off"></label>' +
+    '<p class="note" style="margin:8px 0 0">링크는 보내는 순간의 일정이 담겨요. 일정이 바뀌면 다시 보내 주세요. 일정은 링크 안에만 들어 있고 서버에 따로 올라가지 않아요.</p>';
 }
 function doShareImage(){
   const sh = UI.sheet; if (!sh || !sh.file) return;
@@ -1943,14 +1954,14 @@ function saveFile(f){
   el.href = u; el.download = f.name; document.body.appendChild(el); el.click(); el.remove();
   setTimeout(() => URL.revokeObjectURL(u), 4000); toast('사진을 저장했어요');
 }
-function doShareText(){
-  const sh = UI.sheet; if (!sh) return;
-  const t = shareText(sh.a, sh.b, sh.busy);
-  if (navigator.share) { navigator.share({ text: t }).catch(e => { if (e && e.name !== 'AbortError') copyText(t); }); }
-  else copyText(t);
+function doShareLink(){
+  const sh = UI.sheet; if (!sh || !sh.link) return;
+  const title = (lsGet('haru-share-name') ? lsGet('haru-share-name') + '의 ' : '') + rangeLabel(sh.a, sh.b) + ' 일정';
+  if (navigator.share) navigator.share({ title, text: title, url: sh.link }).catch(e => { if (e && e.name !== 'AbortError') copyText(sh.link, '링크를 복사했어요. 카톡에 붙여넣으면 돼요'); });
+  else copyText(sh.link, '링크를 복사했어요. 카톡에 붙여넣으면 돼요');
 }
-function copyText(t){
-  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('글을 복사했어요. 카톡에 붙여넣으면 돼요')).catch(() => toast('복사하지 못했어요'));
+function copyText(t, msg){
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(msg || '글을 복사했어요. 카톡에 붙여넣으면 돼요')).catch(() => toast('복사하지 못했어요'));
 }
 
 function dotsHTML(list){
@@ -2759,7 +2770,7 @@ document.addEventListener('click', e => {
     case 'share-next': openShareSheet(); break;
     case 'share-busy': UI.shareBusy = b.dataset.v === '1'; UI.sheet.busy = UI.shareBusy; renderSheet(); makeShareImage(); break;
     case 'share-img': doShareImage(); break;
-    case 'share-txt': doShareText(); break;
+    case 'share-link': doShareLink(); break;
     case 'rt-allday': { const it = S.items[id]; if (!it) break; if (it.time) putItem(Object.assign({}, it, { time: null, endTime: null })); else { const st = startSuggest(it.date)[0] || '09:00'; putItem(Object.assign({}, it, { time: st, endTime: addMin(st, 60) })); } render(true); break; }
     case 'td-new': openEditor(null, { mode: 'todo', date: b.dataset.date }); break;
     case 'qev-add': { const inp = b.parentNode.querySelector('.qin-ev'); if (inp) quickEvent(inp); break; }
@@ -2913,6 +2924,7 @@ document.addEventListener('input', e => {
     if (m) setCustomMood(t.dataset.moodin, m);
     return;
   }
+  if (t.hasAttribute('data-sharename')) { lsSet('haru-share-name', t.value.trim() || null); clearTimeout(UI.snT); UI.snT = setTimeout(makeShareImage, 400); const bt = $('.sheet [data-act="share-link"]'); if (bt) bt.disabled = true; return; }
   if (t.matches('.qin-ev')) { UI.evDraft = t.value; const qa = t.parentNode.querySelector('.qadd'); if (qa) qa.classList.toggle('on', !!t.value.trim()); return; }
   if (t.matches('.qin')) {
     UI.qdraft = t.value;
