@@ -1986,9 +1986,9 @@ function shareMsg(a, b){
 }
 function doShareLink(){
   const sh = UI.sheet; if (!sh || !sh.link) return;
-  // 글 한 줄 + 링크를 한 메시지로 보낸다 (링크를 따로 넘기면 카톡에서 빈 줄이 생김)
-  const msg = shareMsg(sh.a, sh.b) + '\n' + sh.link;
-  if (navigator.share) navigator.share({ text: msg }).catch(e => { if (e && e.name !== 'AbortError') copyText(msg, '링크를 복사했어요. 카톡에 붙여넣으면 돼요'); });
+  // 카톡: 링크 카드가 먼저 가고, 그다음 글 한 줄이 말풍선으로 간다. title은 넘기지 않는다(빈 줄 원인으로 보임)
+  const text = shareMsg(sh.a, sh.b), msg = text + '\n' + sh.link;
+  if (navigator.share) navigator.share({ url: sh.link, text }).catch(e => { if (e && e.name !== 'AbortError') copyText(msg, '링크를 복사했어요. 카톡에 붙여넣으면 돼요'); });
   else copyText(msg, '링크를 복사했어요. 카톡에 붙여넣으면 돼요');
 }
 function copyText(t, msg){
