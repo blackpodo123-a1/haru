@@ -1978,11 +1978,18 @@ function shareNote(mode){
   if (mode === 'hash') return '링크에 보내는 순간의 일정이 담겨요. 일정이 바뀌면 다시 보내 주세요.';
   return '링크 만드는 중이에요.';
 }
+function shareMsg(a, b){
+  const A = pd(a), B = pd(b), who = lsGet('haru-share-name');
+  const md = D => (D.getMonth() + 1) + '월 ' + D.getDate() + '일';
+  const span = a === b ? md(A) : md(A) + '부터 ' + (A.getMonth() === B.getMonth() && A.getFullYear() === B.getFullYear() ? B.getDate() + '일' : md(B)) + '까지';
+  return (who ? who + '의 ' : '') + span + ' 일정이에요';
+}
 function doShareLink(){
   const sh = UI.sheet; if (!sh || !sh.link) return;
-  // 링크만 보낸다: 카톡에서 미리보기 카드 하나만 가고, 따로 글 말풍선이 붙지 않게
-  if (navigator.share) navigator.share({ url: sh.link }).catch(e => { if (e && e.name !== 'AbortError') copyText(sh.link, '링크를 복사했어요. 카톡에 붙여넣으면 돼요'); });
-  else copyText(sh.link, '링크를 복사했어요. 카톡에 붙여넣으면 돼요');
+  // 글 한 줄 + 링크를 한 메시지로 보낸다 (링크를 따로 넘기면 카톡에서 빈 줄이 생김)
+  const msg = shareMsg(sh.a, sh.b) + '\n' + sh.link;
+  if (navigator.share) navigator.share({ text: msg }).catch(e => { if (e && e.name !== 'AbortError') copyText(msg, '링크를 복사했어요. 카톡에 붙여넣으면 돼요'); });
+  else copyText(msg, '링크를 복사했어요. 카톡에 붙여넣으면 돼요');
 }
 function copyText(t, msg){
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(msg || '글을 복사했어요. 카톡에 붙여넣으면 돼요')).catch(() => toast('복사하지 못했어요'));
