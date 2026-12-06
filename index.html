@@ -89,6 +89,7 @@ body[data-tab="cal"] #main{max-width:1120px}
 .wh::-webkit-scrollbar{display:none}
 .wh-c{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px}
 .wh-c.now{background:var(--line)}
+.wh-c.past{opacity:.5}
 .wh-h{font-size:12px;color:var(--ink-3)}
 .wh-c.now .wh-h{color:var(--ink);font-weight:600}
 .wh-i{font-size:19px;line-height:1.2}
@@ -1397,11 +1398,10 @@ function hoursHTML(date){
   if (!W || !W.hours) return '<p class="hr-none">시간별 날씨를 불러오는 중이에요.</p>';
   const now = new Date(), nowKey = today() + 'T' + pad(now.getHours()) + ':00';
   let list = W.hours.filter(h => h[0].slice(0, 10) === date);
-  if (date === today()) list = list.filter(h => h[0] >= nowKey);
   if (!list.length) return '<p class="hr-none">시간별 날씨가 없어요.</p>';
   return '<div class="wh" data-hr="' + date + '">' + list.map(h => {
-    const hr = Number(h[0].slice(11, 13)), isNow = h[0] === nowKey;
-    return '<span class="wh-c' + (isNow ? ' now' : '') + '" data-h="' + hr + '"><span class="wh-h">' + (isNow ? '지금' : hr + '시') + '</span><span class="wh-i">' + wxInfo(h[3], h[4] !== 0)[0] + '</span><span class="wh-t">' + h[1] + '°</span><span class="wh-p">' + (h[2] >= 10 ? h[2] + '%' : '') + '</span></span>';
+    const hr = Number(h[0].slice(11, 13)), isNow = h[0] === nowKey, past = h[0] < nowKey;
+    return '<span class="wh-c' + (isNow ? ' now' : '') + (past ? ' past' : '') + '" data-h="' + hr + '"><span class="wh-h">' + (isNow ? '지금' : hr + '시') + '</span><span class="wh-i">' + wxInfo(h[3], h[4] !== 0)[0] + '</span><span class="wh-t">' + h[1] + '°</span><span class="wh-p">' + (h[2] >= 10 ? h[2] + '%' : '') + '</span></span>';
   }).join('') + '</div>';
 }
 function weatherHTML(){
@@ -2779,7 +2779,7 @@ document.addEventListener('click', e => {
     case 'wx-pick': UI.sheet.pick = true; renderSheet(); break;
     case 'wx-day': {
       const dt = b.dataset.date; UI.sheet.open = UI.sheet.open === dt ? null : dt; renderSheet();
-      const hr = $('.sheet .wh'); if (hr && dt !== today()) { const c6 = hr.querySelector('[data-h="6"]'); if (c6) hr.scrollLeft = c6.offsetLeft - hr.offsetLeft - 4; }
+      const hr = $('.sheet .wh'); if (hr) { const tg = hr.querySelector(dt === today() ? '.wh-c.now' : '[data-h="6"]'); if (tg) hr.scrollLeft = tg.offsetLeft - hr.offsetLeft - 4; }
       if (WX.data && !WX.data.hours) loadWeather(true);
       break;
     }
