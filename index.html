@@ -15,7 +15,7 @@
 <title>하루 수첩</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#FCFCFA; --paper-2:#F1F1F6; --sheet:#FFFFFF;
@@ -533,6 +533,46 @@ body[data-tab="rec"] #fab{display:none}
 .fr-line{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:14px;padding:12px 0 0;border-top:1px dashed var(--line);font-size:14px;color:var(--ink-2);text-align:left}
 .fr-line svg{width:16px;height:16px;color:var(--ink-3);transition:transform .2s}.fr-line.open svg{transform:rotate(180deg)}
 .fr-in{margin-top:4px}
+.sh-r{display:flex;align-items:center;gap:6px}
+.sec-h .mini-btn.pub{margin-left:auto;margin-right:4px}
+.dv-who{margin:16px 0 0}.dv-who + .dv-top{margin-top:12px}
+.fd-list{margin-top:14px}
+.fd{display:block;width:100%;text-align:left;padding:14px 0;border-top:1px solid var(--line)}.fd:first-child{border-top:0}
+.fd-h{display:flex;align-items:baseline;gap:8px}.fd-h b{font-size:15px}.fd-h span{font-size:13px;color:var(--ink-3)}.fd-h .m{font-size:16px;color:inherit}
+.fd-t{margin:6px 0 0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink-2)}
+.fd-ph{display:flex;gap:6px;margin-top:10px;align-items:center}.fd-ph img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--paper-2)}.fd-ph b{font-size:13px;color:var(--ink-3);margin-left:2px}
+.fd-c{display:block;margin-top:8px;font-size:12.5px;color:var(--ink-3)}
+.fd-cn{margin-left:auto;font-size:12.5px;color:var(--ink-3)}
+/* 서랍 탭 */
+.dz{margin-top:26px}
+.dz-t{margin:0 0 4px;font-family:"Gowun Dodum",var(--f-ui);font-size:19px;font-weight:400;letter-spacing:-.01em}
+.dz-t span{position:relative;z-index:0;padding:0 4px}
+.dz-t span::before{content:'';position:absolute;z-index:-1;left:-2px;right:-6px;bottom:1px;height:10px;border-radius:3px;background:color-mix(in srgb,var(--hl-3) 45%,transparent);transform:rotate(-1.5deg)}
+.dz + .dz .dz-t span::before{background:color-mix(in srgb,var(--hl-2) 50%,transparent)}
+.board{margin:12px 0 4px;padding:2px 14px 12px;border-radius:20px;background:radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1.3px) 0 0/14px 14px,var(--paper-2)}
+.board .p-head{margin-top:14px}.board .p-head h2{white-space:nowrap}
+.board .pgrid{margin-bottom:0}
+.cab-empty{margin-top:12px;padding:26px 18px;border-radius:20px;background:var(--paper-2);text-align:center}
+.cab-empty p{margin:0 0 14px;color:var(--ink-2);line-height:1.6;font-size:14.5px}
+.cab{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:16px;padding:10px;border-radius:22px;background:var(--paper-2)}
+.drawer{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:112px;padding:15px 15px 28px;border-radius:15px;text-align:left;
+  background:color-mix(in srgb,var(--dc) 34%,var(--paper));box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--dc) 45%,transparent),0 1px 0 rgba(0,0,0,.03);transition:transform .15s}
+.drawer:active{transform:translateY(1px)}
+.drawer::after{content:'';position:absolute;left:50%;bottom:11px;width:30px;height:6px;border-radius:4px;transform:translateX(-50%);background:color-mix(in srgb,var(--dc) 70%,var(--ink) 30%);opacity:.55}
+.dw-n{font-size:16.5px;font-weight:700;color:var(--ink)}
+.dw-s{font-size:12.5px;color:var(--ink-2)}
+.dw-d{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.dw-d i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--ink) 45%,transparent)}.dw-d i.on{background:var(--ink);box-shadow:none}.dw-d i.off{opacity:.35}
+.fp-h{display:flex;align-items:flex-start;justify-content:space-between;margin:-4px -4px 4px;padding:16px 16px 20px;border-radius:18px;background:color-mix(in srgb,var(--dc) 34%,var(--paper));position:relative}
+.fp-h::after{content:'';position:absolute;left:50%;bottom:9px;width:34px;height:6px;border-radius:4px;transform:translateX(-50%);background:color-mix(in srgb,var(--dc) 70%,var(--ink) 30%);opacity:.5}
+.fp-h small{font-size:12px;color:var(--ink-2)}.fp-h h2{margin:2px 0 0;font-family:var(--f-display);font-size:26px}
+.fp-sec{padding:18px 0 4px}.fp-sec + .fp-sec{border-top:1px solid var(--line);margin-top:10px}
+.fp-sec h3{font-size:14px;font-weight:600;margin:0 0 6px}.fp-sec h3 small{color:var(--ink-3);font-weight:500;margin-left:3px}
+.fp-t{display:flex;align-items:center;justify-content:space-between}.fp-t h3{margin:0}
+.fp-sec .hrec{padding:12px 0}.fp-sec .hrec:last-child{border-bottom:0}
+.fp-sec .hgrid{grid-template-columns:repeat(7,16px);gap:4px;margin-top:9px}.fp-sec .hc{width:16px;height:16px;border-radius:5px}.fp-sec .hgrid .hw{font-size:10px}
+.cm-sec{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}.cm-sec h3{font-size:14px;font-weight:600;margin:0 0 8px}.cm-sec h3 small{color:var(--ink-3);font-weight:500;margin-left:3px}
+.cm{display:flex;align-items:flex-start;gap:8px;padding:7px 0}.cm > div{flex:1;min-width:0}.cm b{font-size:13px}.cm p{margin:2px 0 0;font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm-add{display:flex;gap:8px;align-items:center;margin-top:8px}.cm-add .in-text{flex:1;min-width:0}
 .fr-card{padding:14px 0;border-top:1px dashed var(--line)}.fr-card:first-of-type{border-top:0}
 .fr-top{display:flex;align-items:center;gap:8px}.fr-top b{font-size:15.5px}.fr-sum{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}.fr-top .mini-btn{margin-left:auto}
 .fr-hs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -702,7 +742,7 @@ body.locked{overflow:hidden}
 <nav id="tabs" aria-label="화면 전환"><div class="in">
   <button data-act="tab" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg><span>오늘</span></button>
   <button data-act="tab" data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>달력</span></button>
-  <button data-act="tab" data-tab="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13.5l2.6-7.2A2 2 0 0 1 8 5h8a2 2 0 0 1 1.9 1.3l2.6 7.2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 13.5H8l1.5 2.5h5l1.5-2.5h4.5"/></svg><span>보관함</span></button>
+  <button data-act="tab" data-tab="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M4 12h16M10.5 7.8h3M10.5 16.2h3"/></svg><span>서랍</span></button>
   <button data-act="tab" data-tab="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7.5h6"/></svg><span>일기</span></button>
 </div></nav>
 <button id="fab" data-act="add" aria-label="자세히 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1373,7 +1413,7 @@ function actionBar(i){
   if (i.kind === 'todo' && !i.done) {
     h += '<div class="act-l"><span class="lb">시간</span><input type="time" class="rt" data-rt="time" data-id="' + id + '" value="' + esc(i.time || '') + '" aria-label="할 시간">' + (i.time ? '<button class="mini-btn" data-act="rt-notime" data-id="' + id + '">없애기</button>' : '') + '</div>';
     const ppLabel = !i.date || i.date <= t ? '내일로' : '하루 뒤로';
-    h += '<div class="act-l"><span class="lb">미루기</span><button class="mini-btn" data-act="pp" data-id="' + id + '">' + ppLabel + '</button><button class="mini-btn" data-act="move" data-id="' + id + '">날짜 고르기</button>' + (i.date ? '<button class="mini-btn" data-act="od-inbox" data-id="' + id + '">보관함으로</button>' : '') + '</div>';
+    h += '<div class="act-l"><span class="lb">미루기</span><button class="mini-btn" data-act="pp" data-id="' + id + '">' + ppLabel + '</button><button class="mini-btn" data-act="move" data-id="' + id + '">날짜 고르기</button>' + (i.date ? '<button class="mini-btn" data-act="od-inbox" data-id="' + id + '">서랍으로</button>' : '') + '</div>';
     h += '<div class="act-l"><span class="lb">중요도</span>' + ['high','normal','low'].map(v => '<button class="mini-btn' + (v === 'high' ? ' hi' : '') + '" data-act="set-pri" data-id="' + id + '" data-v="' + v + '" aria-pressed="' + (pr(i) === v) + '">' + PRI[v] + '</button>').join('') + '</div>';
   }
   if (i.kind === 'event' && isMulti(i)) {
@@ -1617,7 +1657,7 @@ function dayBody(date){
 function secOverdue(list){
   const t = today();
   const rows = list.map(i => todoRow(i, { sub: '<span class="late">' + diffDays(t, i.date) + '일째 밀림</span>',
-    acts: UI.openRow === i.id ? '' : '<div class="row-acts"><button data-act="od-today" data-id="' + esc(i.id) + '">오늘 하기</button><button data-act="move" data-id="' + esc(i.id) + '">다른 날로</button><button data-act="od-inbox" data-id="' + esc(i.id) + '">보관함으로</button></div>' })).join('');
+    acts: UI.openRow === i.id ? '' : '<div class="row-acts"><button data-act="od-today" data-id="' + esc(i.id) + '">오늘 하기</button><button data-act="move" data-id="' + esc(i.id) + '">다른 날로</button><button data-act="od-inbox" data-id="' + esc(i.id) + '">서랍으로</button></div>' })).join('');
   return sec('overdue', '밀린 일', '<ul class="list">' + rows + '</ul>', { count: list.length, extra: list.length > 1 ? '<button class="link" data-act="od-all">전부 오늘로</button>' : '' });
 }
 function quickRow(date){
@@ -1662,16 +1702,25 @@ const FRAPI = hasServer ? {
   uid: () => store.user ? store.user.id : null,
   rpc: async (fn, args) => { const { data, error } = await store.sb.rpc(fn, args || {}); if (error) throw new Error(error.message || String(error)); return data; },
   link: code => location.origin + location.pathname + '?friend=' + encodeURIComponent(code || ''),
-  poke: async (to, msg) => {
+  fn: async body => {
     const ses = (await store.sb.auth.getSession()).data.session;
-    const r = await fetch(fnURL(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: 'Bearer ' + (ses ? ses.access_token : '') }, body: JSON.stringify({ action: 'poke', to, msg }) });
+    const r = await fetch(fnURL(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: 'Bearer ' + (ses ? ses.access_token : '') }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(j.error || ('응답 ' + r.status)); e.code = j.error; throw e; }
     return j;
+  },
+  poke: (to, msg) => FRAPI.fn({ action: 'poke', to, msg }),
+  comment: id => FRAPI.fn({ action: 'comment', id }),
+  // 친구의 공개 일기 사진 (서버가 공개한 날의 사진만 내려준다)
+  _ph: {},
+  photo: async path => {
+    if (FRAPI._ph[path]) return FRAPI._ph[path];
+    try { const { data, error } = await store.sb.storage.from('photos').download(path); if (error || !data) return null; return (FRAPI._ph[path] = URL.createObjectURL(data)); }
+    catch (e) { return null; }
   }
 } : null;
-const FR = { uid: null, ov: null, hb: null, at: 0, busy: false, err: null, poke: null, sending: false, del: null };
-const frOn = () => { if (!FRAPI || !FRAPI.ready()) return false; const u = FRAPI.uid(); if (FR.uid !== u) Object.assign(FR, { uid: u, ov: null, hb: null, at: 0, err: null, poke: null }); return true; };
+const FR = { uid: null, ov: null, hb: null, at: 0, busy: false, err: null, poke: null, sending: false, del: null, dia: null, diaAt: 0, diaBusy: false, cm: null, cmMsg: '', hb35: null, hb35At: 0, fdia: {}, dmap: {} };
+const frOn = () => { if (!FRAPI || !FRAPI.ready()) return false; const u = FRAPI.uid(); if (FR.uid !== u) Object.assign(FR, { uid: u, ov: null, hb: null, at: 0, err: null, poke: null, dia: null, diaAt: 0, cm: null, hb35: null, hb35At: 0, fdia: {}, dmap: {} }); return true; };
 const frList = () => FR.ov && Array.isArray(FR.ov.friends) ? FR.ov.friends : [];
 async function loadFriends(force){
   if (!frOn() || FR.busy) return;
@@ -1728,7 +1777,148 @@ function frCardsHTML(){
       (open ? '<div class="fr-poke"><input class="in-text" data-fr="msg" maxlength="40" value="' + esc(FR.msg || '') + '" placeholder="오늘 습관 챙기셨나요?" enterkeyhint="send" autocomplete="off" aria-label="보낼 말"><button class="btn-ghost" data-act="fr-send" data-id="' + esc(f.id) + '"' + (FR.sending ? ' disabled' : '') + '>보내기</button></div><p class="note" style="margin:6px 0 0">비워 두면 ‘오늘 습관 챙기셨나요?’로 가요. <button class="link" data-act="fr-poke-x">취소</button></p>' : '') + '</div>';
   }).join('');
 }
-const frRedraw = () => { render(); if (UI.sheet && UI.sheet.type === 'friends') renderSheet(); };
+const frRedraw = () => { render(); if (UI.sheet && (UI.sheet.type === 'friends' || UI.sheet.type === 'fpage')) renderSheet(); };
+/* 친구 서랍장: 친구마다 서랍 하나. 열면 그 친구의 오늘 습관, 습관 기록, 공유한 일기 */
+const frColor = uid => { const L = frList(), i = Math.max(0, L.findIndex(f => f.id === uid)); return 'var(--' + PALETTE[(i * 3 + 1) % PALETTE.length] + ')'; };
+const frEntry = (L, uid) => (L || []).find(f => f.id === uid) || null;
+function friendCabinetHTML(){
+  if (!FRAPI) return '<p class="note">친구 기능은 로그인해서 쓰는 하루 수첩 앱에서만 돼요.</p>';
+  if (!frOn()) return '<p class="note">로그인하면 친구와 서랍을 나눌 수 있어요.</p>';
+  loadFriends();
+  if (!FR.ov) return '<p class="note">불러오는 중이에요</p>';
+  if (!frList().length) return '<div class="cab-empty"><p>아직 비어 있어요.<br>친구 코드를 주고받으면 친구 서랍이 생겨요.</p><button class="btn-ghost" data-act="settings" data-focus="friends">친구 추가하기</button></div>';
+  return drawersHTML();
+}
+function drawersHTML(){
+  loadFriendDiaries();
+  const fs = frList();
+  if (!fs.length) return '<p class="empty" style="margin-top:20px">아직 친구가 없어요. 설정 → 친구에서 코드로 신청할 수 있어요.</p>';
+  return '<div class="cab">' + fs.map(f => {
+    const e = frEntry(FR.hb, f.id), L = e ? frToday(e) : [], ds = (FR.dia || []).filter(x => x.uid === f.id), last = ds[0];
+    const dots = L.filter(x => !x.wk).map(x => '<i class="' + (x.st === 'done' ? 'on' : x.st ? 'off' : '') + '"></i>').join('');
+    return '<button class="drawer" style="--dc:' + frColor(f.id) + '" data-act="fp-open" data-uid="' + esc(f.id) + '"><span class="dw-n">' + esc(f.name || '이름 없음') + '</span>' +
+      '<span class="dw-s">' + (last && last.mood ? esc(last.mood) + ' ' : '') + (ds.length ? '일기 ' + ds.length + (ds.length >= 40 ? '+' : '') : '공유한 일기 없음') + '</span>' +
+      (dots ? '<span class="dw-d">' + dots + '</span>' : '') + '</button>';
+  }).join('') + '</div>';
+}
+async function loadFriendPage(uid, force){
+  if (!frOn()) return;
+  const t = today(), start = addDays(weekStartOf(t), -28);
+  const jobs = [];
+  if (force || !FR.hb35 || Date.now() - FR.hb35At > 60000) jobs.push(FRAPI.rpc('friend_habits', { p_from: addDays(start, -1), p_to: t }).then(r => { FR.hb35 = r || []; FR.hb35At = Date.now(); }));
+  if (force || !FR.fdia[uid]) jobs.push(FRAPI.rpc('friend_diaries', { p_before: null, p_limit: 50, p_uid: uid }).then(r => { FR.fdia[uid] = r || []; }));
+  if (!jobs.length) return;
+  try { await Promise.all(jobs); } catch (e) { if (!FR.fdia[uid]) FR.fdia[uid] = []; if (!FR.hb35) FR.hb35 = []; }
+  const a = document.activeElement;
+  if (UI.sheet && UI.sheet.type === 'fpage' && UI.sheet.uid === uid && !(a && a.closest && a.closest('[data-fr]'))) renderSheet();
+}
+function frTracker(e){
+  const t = today(), start = addDays(weekStartOf(t), -28), wkStart = weekStartOf(t), day = d => (e.days && e.days[d]) || {};
+  return (e.habits || []).map(h => {
+    const wk = h.freq && h.freq.type === 'weekly';
+    let cells = wdOrder().map(i => '<span class="hw">' + WD[i] + '</span>').join(''), tot = 0, dn = 0, wn = 0;
+    for (let k = 0; k < 35; k++) {
+      const s = addDays(start, k);
+      if (s > t) { cells += '<span class="hc fut"></span>'; continue; }
+      const st = day(s)[h.id] || null, live = !h.since || h.since <= s;
+      const sched = live && (wk || !(h.days && h.days.length) || h.days.includes(pd(s).getDay()) || day(addDays(s, -1))[h.id] === 'moved');
+      let cls = 'na';
+      if (st === 'done') cls = 'done'; else if (st === 'rest' || st === 'moved') cls = 'rest'; else if (sched && !wk) cls = s === t ? 'open' : 'miss';
+      if (s >= wkStart) { if (wk) { if (st === 'done') wn++; } else if (sched && st !== 'rest' && st !== 'moved') { tot++; if (st === 'done') dn++; } }
+      cells += '<span class="hc ' + cls + '" style="--c:var(--hl-2)"></span>';
+    }
+    const stat = wk ? '이번 주 ' + wn + '/' + (Number(h.freq.n) || 3) + '회' : '이번 주 ' + tot + '번 중 ' + dn + '번';
+    return '<div class="hrec"><div class="hrec-h"><span class="hrec-n">' + esc(h.emoji || '') + ' ' + esc(h.name) + '</span><span class="hrec-s">' + stat + '</span></div><div class="hgrid">' + cells + '</div></div>';
+  }).join('');
+}
+function fpageHTML(){
+  const uid = UI.sheet.uid, f = frList().find(x => x.id === uid) || { name: '' };
+  const e = frEntry(FR.hb35, uid) || frEntry(FR.hb, uid), L = e ? frToday(e) : [], dia = FR.fdia[uid], open = FR.poke === uid;
+  const daily = L.filter(x => !x.wk), done = daily.filter(x => x.st === 'done').length;
+  let h = '<div class="fp-h" style="--dc:' + frColor(uid) + '"><div><small>친구</small><h2>' + esc(f.name || '이름 없음') + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>';
+  h += '<div class="fp-sec"><div class="fp-t"><h3>오늘 습관' + (daily.length ? ' <small>' + done + '/' + daily.length + '</small>' : '') + '</h3>' + (open ? '' : '<button class="mini-btn" data-act="fr-poke" data-id="' + esc(uid) + '">콕 찌르기</button>') + '</div>' +
+    '<div class="fr-hs">' + (L.length ? L.map(x => { const on = x.st === 'done' || (x.wk && x.wk.n >= x.wk.of); return '<span class="fr-h' + (on ? ' on' : x.st === 'rest' || x.st === 'moved' ? ' off' : '') + '">' + esc(x.h.emoji || '') + ' ' + esc(x.h.name) + (x.wk ? '<small>' + x.wk.n + '/' + x.wk.of + '</small>' : x.st === 'rest' ? '<small>쉼</small>' : x.st === 'moved' ? '<small>미룸</small>' : '') + '</span>'; }).join('') : '<span class="note">' + (e ? '오늘 챙길 습관이 없어요' : '불러오는 중이에요') + '</span>') + '</div>' +
+    (open ? '<div class="fr-poke"><input class="in-text" data-fr="msg" maxlength="40" value="' + esc(FR.msg || '') + '" placeholder="오늘 습관 챙기셨나요?" enterkeyhint="send" autocomplete="off" aria-label="보낼 말"><button class="btn-ghost" data-act="fr-send" data-id="' + esc(uid) + '"' + (FR.sending ? ' disabled' : '') + '>보내기</button></div><p class="note" style="margin:6px 0 0">비워 두면 ‘오늘 습관 챙기셨나요?’로 가요. <button class="link" data-act="fr-poke-x">취소</button></p>' : '') + '</div>';
+  h += '<div class="fp-sec"><h3>공유한 일기' + (dia && dia.length ? ' <small>' + dia.length + '</small>' : '') + '</h3>' + (!dia ? '<p class="note">불러오는 중이에요</p>' : !dia.length ? '<p class="note">아직 공유한 일기가 없어요</p>' :
+    '<div class="fd-list">' + dia.map(x => { FR.dmap[x.uid + '|' + x.day] = x; const ph = x.photos || [], txt = (x.diary || '').trim();
+      return '<button class="fd" data-act="fd-open" data-k="' + esc(x.uid + '|' + x.day) + '"><div class="fd-h"><b>' + fmtShort(x.day) + '</b>' + (x.mood ? '<span class="m">' + esc(x.mood) + '</span>' : '') + (x.nc ? '<span class="fd-cn">댓글 ' + x.nc + '</span>' : '') + '</div>' +
+        (txt ? '<p class="fd-t">' + esc(txt) + '</p>' : '') +
+        (ph.length ? '<div class="fd-ph">' + ph.slice(0, 3).map(p => '<img data-fph="' + esc(x.uid + '/' + (p.t || p.id) + '.jpg') + '" alt="">').join('') + (ph.length > 3 ? '<b>+' + (ph.length - 3) + '</b>' : '') + '</div>' : '') + '</button>'; }).join('') + '</div>') + '</div>';
+  const hb = FR.hb35 && frEntry(FR.hb35, uid);
+  h += '<div class="fp-sec"><h3>습관 기록 <small>최근 5주</small></h3>' + (hb ? (hb.habits && hb.habits.length ? frTracker(hb) : '<p class="note">공개한 습관이 없어요</p>') : '<p class="note">불러오는 중이에요</p>') + '</div>';
+  return h;
+}
+/* 공개 일기와 댓글 */
+const frHas = () => frOn() && frList().length > 0;
+function pubBtn(date){
+  if (!frHas()) return '';
+  const d = S.days[date] || {};
+  return '<button class="mini-btn pub" data-act="diary-pub" data-date="' + date + '" aria-pressed="' + !!d.pub + '" title="친구에게 보일지">' + (d.pub ? '친구 공개' : '나만 보기') + '</button>';
+}
+function fhydrate(root){
+  if (!FRAPI) return;
+  (root || document).querySelectorAll('img[data-fph]:not([src])').forEach(im => { FRAPI.photo(im.dataset.fph).then(u => { if (u) im.src = u; }); });
+}
+async function loadFriendDiaries(force){
+  if (!frOn() || FR.diaBusy) return;
+  if (!force && FR.dia && Date.now() - FR.diaAt < 60000) return;
+  FR.diaBusy = true;
+  try { FR.dia = (await FRAPI.rpc('friend_diaries', { p_before: null, p_limit: 40 })) || []; } catch (e) { if (!FR.dia) FR.dia = []; }
+  FR.diaBusy = false; FR.diaAt = Date.now();
+  if (UI.tab === 'rec' || UI.tab === 'inbox') render();
+}
+function friendFeedHTML(){
+  loadFriendDiaries();
+  if (!FR.dia) return '<p class="empty" style="margin-top:20px">불러오는 중이에요</p>';
+  if (!FR.dia.length) return '<p class="empty" style="margin-top:20px">친구가 공개한 일기가 아직 없어요.</p>';
+  return '<div class="fd-list">' + FR.dia.map((x, i) => {
+    const ph = x.photos || [], txt = (x.diary || '').trim();
+    FR.dmap[x.uid + '|' + x.day] = x;
+    return '<button class="fd" data-act="fd-open" data-k="' + esc(x.uid + '|' + x.day) + '"><div class="fd-h"><b>' + esc(x.name || '이름 없음') + '</b><span>' + fmtShort(x.day) + '</span>' + (x.mood ? '<span class="m">' + esc(x.mood) + '</span>' : '') + '</div>' +
+      (txt ? '<p class="fd-t">' + esc(txt) + '</p>' : '') +
+      (ph.length ? '<div class="fd-ph">' + ph.slice(0, 3).map(p => '<img data-fph="' + esc(x.uid + '/' + (p.t || p.id) + '.jpg') + '" alt="">').join('') + (ph.length > 3 ? '<b>+' + (ph.length - 3) + '</b>' : '') + '</div>' : '') +
+      (x.nc ? '<span class="fd-c">댓글 ' + x.nc + '</span>' : '') + '</button>';
+  }).join('') + '</div>';
+}
+function fdiaryHTML(){
+  const x = UI.sheet.x; if (!x) return '';
+  const ph = x.photos || [], txt = (x.diary || '').trim();
+  return '<div class="sheet-h"><div><div class="dz-y">' + esc(x.name || '이름 없음') + '</div><div class="dz-d">' + fmtLong(x.day) + '</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
+    (x.mood ? '<div class="dl-mood" style="margin:6px 0 4px">' + esc(x.mood) + '</div>' : '') + (txt ? '<p class="diary-view big">' + esc(txt) + '</p>' : '') +
+    (ph.length ? '<div class="pg">' + ph.map(p => '<div class="pt-t"><button class="pv" data-act="fph-view" data-path="' + esc(x.uid + '/' + p.id + '.jpg') + '" aria-label="크게 보기"><img data-fph="' + esc(x.uid + '/' + (p.t || p.id) + '.jpg') + '" alt=""></button></div>').join('') + '</div>' : '') +
+    commentsHTML(x.uid, x.day);
+}
+function cmListHTML(){
+  const L = FR.cm && FR.cm.list;
+  if (!L) return '<p class="note">불러오는 중이에요</p>';
+  if (!L.length) return '<p class="note">첫 댓글을 남겨 보세요.</p>';
+  return L.map(c => '<div class="cm"><div><b>' + esc(c.name || '이름 없음') + '</b><p>' + esc(c.body) + '</p></div>' + (c.del ? '<button class="icon-btn sm" data-act="cm-del" data-id="' + c.id + '" aria-label="댓글 지우기">' + ICON.x + '</button>' : '') + '</div>').join('');
+}
+function commentsHTML(owner, day){
+  if (!frOn()) return '';
+  const key = owner + '|' + day;
+  if (!FR.cm || FR.cm.key !== key) { FR.cm = { key, owner, day, list: null }; FR.cmMsg = ''; loadComments(); }
+  return '<div class="cm-sec"><h3>댓글' + (FR.cm.list && FR.cm.list.length ? ' <small>' + FR.cm.list.length + '</small>' : '') + '</h3><div id="cm-list">' + cmListHTML() + '</div>' +
+    '<div class="cm-add"><input class="in-text" data-cm="1" maxlength="300" value="' + esc(FR.cmMsg || '') + '" placeholder="댓글 달기" enterkeyhint="send" autocomplete="off" aria-label="댓글"><button class="btn-ghost" data-act="cm-send">등록</button></div></div>';
+}
+async function loadComments(){
+  const cm = FR.cm; if (!cm || !FRAPI) return;
+  try { cm.list = (await FRAPI.rpc('diary_comments_list', { p_owner: cm.owner, p_day: cm.day })) || []; } catch (e) { cm.list = []; }
+  if (FR.cm !== cm) return;
+  const box = $('#cm-list'); if (box) box.innerHTML = cmListHTML();
+  const h = $('.cm-sec h3'); if (h) h.innerHTML = '댓글' + (cm.list.length ? ' <small>' + cm.list.length + '</small>' : '');
+  [FR.dia, FR.fdia[cm.owner]].forEach(L => { const f = L && L.find(x => x.uid === cm.owner && x.day === cm.day); if (f) f.nc = cm.list.length; });
+}
+async function sendComment(){
+  const cm = FR.cm, body = (FR.cmMsg || '').trim(); if (!cm || !body || !FRAPI) return;
+  try {
+    const id = await FRAPI.rpc('add_comment', { p_owner: cm.owner, p_day: cm.day, p_body: body });
+    if (!id) { toast('댓글을 달 수 없어요. 일기가 비공개로 바뀌었을 수 있어요'); return; }
+    FR.cmMsg = ''; const i = $('[data-cm]'); if (i) i.value = '';
+    FRAPI.comment(id).catch(() => {});
+    await loadComments();
+  } catch (e) { toast('댓글을 달지 못했어요'); }
+}
 function friendsTabHTML(){
   if (!FRAPI) return '<div class="set-sec first"><p class="note">친구 기능은 로그인해서 쓰는 하루 수첩 앱에서만 돼요.</p></div>';
   if (!frOn()) return '<div class="set-sec first"><p class="note">로그인하면 친구와 습관을 함께 볼 수 있어요.</p><button class="btn-ghost" data-act="auth-open">로그인하기</button></div>';
@@ -1957,7 +2147,7 @@ function secDiary(date){
       '<div class="diary-acts"><button class="txt-btn" data-act="diary-open" data-date="' + date + '">' + ICON.cam + (ph.length ? '사진 ' + ph.length + '장 · 크게 쓰기' : '사진 넣고 크게 쓰기') + '</button>' +
       '<button class="btn-sm" data-act="diary-done" data-date="' + date + '"' + (hasDiary(d) ? '' : ' disabled') + '>마치기</button></div><div class="saved"></div>';
   }
-  return sec('diary', '일기', inner);
+  return sec('diary', '일기', inner, { extra: pubBtn(date), keep: true });
 }
 function photosHTML(date, d){
   const ph = d.photos || [], up = UI.uploading[date] || 0, locked = !!d.locked;
@@ -1975,10 +2165,11 @@ function photosHTML(date, d){
 function diaryHTML(){
   const date = UI.sheet.date, d = S.days[date] || {}, locked = !!d.locked;
   const yr = pd(date).getFullYear() !== new Date().getFullYear() ? '<div class="dz-y">' + pd(date).getFullYear() + '년</div>' : '';
-  return '<div class="sheet-h"><div>' + yr + '<div class="dz-d">' + fmtLong(date) + '</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
+  return '<div class="sheet-h"><div>' + yr + '<div class="dz-d">' + fmtLong(date) + '</div></div><div class="sh-r">' + pubBtn(date) + '<button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div></div>' +
     (locked ? (d.mood ? '<div class="dl-mood" style="margin:6px 0 4px">' + esc(d.mood) + '</div>' : '') + (d.diary && d.diary.trim() ? '<p class="diary-view big">' + esc(d.diary.trim()) + '</p>' : '')
       : '<div class="moods" id="dz-moods" role="group" aria-label="기분">' + moodsHTML(date, d) + '</div><textarea class="diary big" data-min="220" data-date="' + date + '" placeholder="오늘 있었던 일, 마음에 남은 것">' + esc(d.diary || '') + '</textarea><div class="saved"></div>') +
     '<div id="dz-photos">' + photosHTML(date, d) + '</div>' +
+    (d.pub && frHas() ? commentsHTML(FRAPI.uid(), date) : '') +
     '<div class="sheet-acts">' + (locked ? '<button class="btn-ghost" style="flex:1;justify-content:center;padding:13px" data-act="diary-unlock" data-date="' + date + '">수정하기</button>'
       : '<button class="btn wide" data-act="diary-done" data-date="' + date + '"' + (hasDiary(d) ? '' : ' disabled') + '>마치기</button>') + '</div>';
 }
@@ -2314,14 +2505,17 @@ function viewInbox(){
     body += '<button class="fold-done" data-act="show-inbox-done">이룬 것 ' + done.length + '개 ' + (UI.showInboxDone ? '접기' : '보기') + '</button>';
     if (UI.showInboxDone) body += '<ul class="list">' + done.map(row).join('') + '</ul>';
   }
-  return '<header class="page-h"><div><h1>보관함</h1><p>날짜를 아직 정하지 않은 일과 언젠가 하고 싶은 것</p></div><button class="icon-btn" data-act="settings" aria-label="설정">' + ICON.gear + '</button></header>' +
-    (notes.length ? '<div class="p-head"><h2>붙여둔 메모 ' + notes.length + '</h2><span>누르면 할 일, 일정, 날짜, 영역으로 정리해요</span></div><div class="pgrid">' + notes.map(i => '<button class="pnote" style="--pc:' + pcol(i.postit) + ';--r:' + tilt(i.id) + 'deg" data-act="edit" data-id="' + esc(i.id) + '"><span class="pt">' + esc(i.title) + (i.note ? '\n' + esc(i.note) : '') + '</span><small>' + fmtMD(ds(new Date(i.createdAt || Date.now()))) + '</small></button>').join('') + '</div>' : '') +
-    '<form class="qa" data-form="inbox-add"><input name="t" placeholder="하고 싶은 것, 언젠가 할 일" autocomplete="off" enterkeyhint="done" aria-label="보관함에 담을 것"><button class="btn" type="submit">담기</button></form>' + chips +
-    '<div class="sec">' + body + '</div>';
+  return '<header class="page-h"><div><h1>서랍</h1><p>붙여둔 목표와 친구들의 서랍</p></div><button class="icon-btn" data-act="settings" aria-label="설정">' + ICON.gear + '</button></header>' +
+    '<section class="dz"><h2 class="dz-t"><span>내 서랍</span></h2>' +
+    (notes.length ? '<div class="board"><div class="p-head"><h2>붙여둔 메모 ' + notes.length + '</h2><span>누르면 정리할 수 있어요</span></div><div class="pgrid">' + notes.map(i => '<button class="pnote" style="--pc:' + pcol(i.postit) + ';--r:' + tilt(i.id) + 'deg" data-act="edit" data-id="' + esc(i.id) + '"><span class="pt">' + esc(i.title) + (i.note ? '\n' + esc(i.note) : '') + '</span><small>' + fmtMD(ds(new Date(i.createdAt || Date.now()))) + '</small></button>').join('') + '</div></div>' : '') +
+    '<form class="qa" data-form="inbox-add"><input name="t" placeholder="하고 싶은 것, 언젠가 할 일" autocomplete="off" enterkeyhint="done" aria-label="서랍에 담을 것"><button class="btn" type="submit">담기</button></form>' + chips +
+    '<div class="sec">' + body + '</div></section>' +
+    '<section class="dz"><h2 class="dz-t"><span>친구 서랍장</span></h2>' + friendCabinetHTML() + '</section>';
 }
 
 /* ---------- records ---------- */
-function viewDiaryList(){
+function viewDiaryList(){ return viewDiaryListMine(); }
+function viewDiaryListMine(){
   const t = today(), ents = Object.entries(S.days).filter(([, v]) => hasDiary(v)).sort((a, b) => a[0] < b[0] ? 1 : -1);
   let h = '<div class="dv-top"><div class="seg sm" role="group" aria-label="보기">' + [['list','목록'],['album','앨범']].map(([v, l]) => '<button data-act="diary-view" data-v="' + v + '" aria-pressed="' + (UI.diaryView === v) + '">' + l + '</button>').join('') + '</div>' +
     (hasDiary(S.days[t]) ? '' : '<button class="link" data-act="diary-open" data-date="' + t + '">오늘 일기 쓰기</button>') + '</div>';
@@ -2377,7 +2571,7 @@ function viewRecords(){
     done.forEach(i => {
       const d = ds(new Date(i.doneAt));
       if (d !== cur) { if (open) h += '</ul>'; h += '<h2 class="grp-h">' + fmtLong(d) + '</h2><ul class="list">'; cur = d; open = true; }
-      const note = i.firstDate && i.firstDate !== d ? '<span>처음 계획 ' + fmtMD(i.firstDate) + '</span>' : (!i.date ? '<span>보관함에서</span>' : '');
+      const note = i.firstDate && i.firstDate !== d ? '<span>처음 계획 ' + fmtMD(i.firstDate) + '</span>' : (!i.date ? '<span>서랍에서</span>' : '');
       h += todoRow(i, { sub: note });
     });
     if (open) h += '</ul>';
@@ -2387,7 +2581,7 @@ function viewRecords(){
     else h += '<div class="rec-tools"><button class="link" data-act="settings" data-focus="habits">' + ICON.plus + '습관 추가</button></div>';
     const start = addDays(weekStartOf(t), -28), wkStart = weekStartOf(t);
     hs.forEach(hb => {
-      let cells = ['월','화','수','목','금','토','일'].map(w => '<span class="hw">' + w + '</span>').join(''), wkTotal = 0, wkDone = 0;
+      let cells = wdOrder().map(i => '<span class="hw">' + WD[i] + '</span>').join(''), wkTotal = 0, wkDone = 0;
       for (let k = 0; k < 35; k++) {
         const s = addDays(start, k);
         if (s > t) { cells += '<span class="hc fut"></span>'; continue; }
@@ -2422,10 +2616,10 @@ function render(force){
   const fab = $('#fab'), pm = !!S.settings.postit && UI.tab !== 'cal';
   if (fab.dataset.pm !== String(pm) + UI.tab) { fab.dataset.pm = String(pm) + UI.tab; fab.classList.toggle('pmode', pm); fab.innerHTML = pm ? ICON.pen : ICON.plus; fab.setAttribute('aria-label', UI.tab === 'cal' ? '일정 추가' : pm ? '포스트잇 메모' : '자세히 추가'); }
   main.querySelectorAll('textarea.diary').forEach(autosize);
-  hydrate(main);
+  hydrate(main); fhydrate(main);
   const ib = document.querySelector('#tabs [data-tab="inbox"]'), pn = all().filter(i => i.kind === 'todo' && i.postit && !i.done).length;
   let bd = ib.querySelector('.tbadge');
-  if (pn) { if (!bd) { bd = document.createElement('span'); bd.className = 'tbadge'; ib.appendChild(bd); } bd.textContent = pn; ib.setAttribute('aria-label', '보관함, 붙여둔 메모 ' + pn + '개'); }
+  if (pn) { if (!bd) { bd = document.createElement('span'); bd.className = 'tbadge'; ib.appendChild(bd); } bd.textContent = pn; ib.setAttribute('aria-label', '서랍, 붙여둔 메모 ' + pn + '개'); }
   else if (bd) { bd.remove(); ib.removeAttribute('aria-label'); }
 }
 function autosize(t){ t.style.height = 'auto'; t.style.height = Math.max(Number(t.dataset.min) || 96, t.scrollHeight) + 'px'; }
@@ -2448,15 +2642,15 @@ function renderSheet(){
   let sh = w.querySelector('.sheet');
   if (!sh) { w.innerHTML = '<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"></div>'; sh = w.querySelector('.sheet'); }
   const ty = UI.sheet.type;
-  sh.className = 'sheet' + (ty === 'diary' ? ' full' : '');
-  sh.innerHTML = ty === 'share' ? shareSheetHTML() : ty === 'weather' ? weatherHTML() : ty === 'area' ? areaHTML() : ty === 'edit' ? editorHTML() : ty === 'move' ? moveHTML() : ty === 'habit' ? habitMenuHTML() : ty === 'diary' ? diaryHTML() : ty === 'friends' ? friendsSheetHTML() : settingsHTML();
-  sh.setAttribute('aria-label', ty === 'share' ? '일정 보내기' : ty === 'weather' ? '날씨' : ty === 'area' ? '영역' : ty === 'edit' ? '항목 편집' : ty === 'move' ? '날짜 정하기' : ty === 'habit' ? '습관' : ty === 'diary' ? '일기' : ty === 'friends' ? '친구 습관' : '설정');
+  sh.className = 'sheet' + (ty === 'diary' || ty === 'fdiary' || ty === 'fpage' ? ' full' : '');
+  sh.innerHTML = ty === 'share' ? shareSheetHTML() : ty === 'weather' ? weatherHTML() : ty === 'area' ? areaHTML() : ty === 'edit' ? editorHTML() : ty === 'move' ? moveHTML() : ty === 'habit' ? habitMenuHTML() : ty === 'diary' ? diaryHTML() : ty === 'friends' ? friendsSheetHTML() : ty === 'fdiary' ? fdiaryHTML() : ty === 'fpage' ? fpageHTML() : settingsHTML();
+  sh.setAttribute('aria-label', ty === 'share' ? '일정 보내기' : ty === 'weather' ? '날씨' : ty === 'area' ? '영역' : ty === 'edit' ? '항목 편집' : ty === 'move' ? '날짜 정하기' : ty === 'habit' ? '습관' : ty === 'diary' ? '일기' : ty === 'friends' ? '친구 습관' : ty === 'fdiary' ? '친구 일기' : ty === 'fpage' ? '친구 서랍' : '설정');
   w.classList.add('open'); document.body.classList.add('locked');
   sh.querySelectorAll('textarea.diary').forEach(autosize);
-  hydrate(sh);
+  hydrate(sh); fhydrate(sh);
 }
 function closeSheet(){
-  if (UI.sheet && UI.sheet.type === 'area' && UI.sheet.ret) { UI.sheet = UI.sheet.ret; renderSheet(); return; }
+  if (UI.sheet && (UI.sheet.type === 'area' || UI.sheet.type === 'fdiary') && UI.sheet.ret) { UI.sheet = UI.sheet.ret; renderSheet(); return; }
   if (UI.sheet && UI.sheet.type === 'diary') { const dt = UI.sheet.date; if (diaryTimers[dt]) { flushDiary(dt); putDay(dt); } }
   if (UI.sheet && UI.sheet.type === 'settings') {
     const before = S.settings.habits.length;
@@ -2561,7 +2755,7 @@ function openEditor(id, preset){
 }
 function editorHTML(){
   const d = UI.sheet.draft;
-  const modes = [['todo','할 일'],['event','일정'],['inbox','보관함']];
+  const modes = [['todo','할 일'],['event','일정'],['inbox','서랍']];
   const ph = d.mode === 'event' ? (UI.sheet.isNew ? '예: 내일 3시 팀 회의' : '어떤 일정인가요?') : d.mode === 'inbox' ? '언젠가 하고 싶은 것' : '무엇을 할까요?';
   let f = '';
   if (d.mode === 'event') {
@@ -2570,7 +2764,7 @@ function editorHTML(){
   }
   else f = '<div class="fields">' + (d.mode === 'todo' ? '<label class="field">할 날<input type="date" data-ed="date" value="' + esc(d.date || UI.sel) + '"></label><label class="field">시간<input type="time" data-ed="time" value="' + esc(d.time || '') + '"><small>정하면 그때 알려줘요</small></label>' : '') + '<label class="field">마감일<input type="date" data-ed="deadline" value="' + esc(d.deadline || '') + '"><small>없으면 비워두세요</small></label></div>';
   return '<div class="sheet-h"><div class="seg" role="group" aria-label="종류">' + modes.map(([v, l]) => '<button data-act="ed-mode" data-v="' + v + '" aria-pressed="' + (d.mode === v) + '">' + l + '</button>').join('') + '</div><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
-    (UI.sheet.postit ? '<p class="note" style="margin:4px 0 0">' + (UI.sheet.prefilled ? '메모 내용을 읽고 미리 채워뒀어요. 확인하고 저장하면 보관함 메모에서 정리돼요.' : '종류, 날짜, 영역을 정하고 저장하면 보관함 메모에서 정리돼요.') + '</p>' : '') +
+    (UI.sheet.postit ? '<p class="note" style="margin:4px 0 0">' + (UI.sheet.prefilled ? '메모 내용을 읽고 미리 채워뒀어요. 확인하고 저장하면 서랍 메모에서 정리돼요.' : '종류, 날짜, 영역을 정하고 저장하면 서랍 메모에서 정리돼요.') + '</p>' : '') +
     '<input class="f-title" data-ed="title" value="' + esc(d.title) + '" placeholder="' + ph + '" enterkeyhint="done" autocomplete="off" aria-label="제목">' + f +
     (d.mode !== 'event' ? '<div class="lbl">중요도</div><div class="seg" role="group">' + ['high','normal','low'].map(v => '<button data-act="ed-pri" data-v="' + v + '" aria-pressed="' + (d.priority === v) + '">' + PRI[v] + '</button>').join('') + '</div>' : '') +
     '<div class="lbl">영역</div><div class="chips">' + S.settings.cats.map(c => '<button class="chip" style="--c:' + colorVar(c.color) + '" data-act="ed-cat" data-id="' + esc(c.id) + '" aria-pressed="' + (d.cat === c.id) + '">' + cdot(c) + esc(c.name || '이름 없음') + '</button>').join('') + addChip('area-new-ed') + '</div>' +
@@ -2716,7 +2910,7 @@ function openPostit(){
     '<div class="p-top"><button class="p-x" data-act="p-discard" aria-label="버리기">' + ICON.x + '</button><div class="p-colors" role="group" aria-label="메모 색">' +
     PCOL.map(([k, c, l]) => '<button class="p-dot" data-act="p-color" data-c="' + k + '" style="--dc:' + c + '" aria-label="' + l + '" aria-pressed="' + (k === 'yellow') + '"></button>').join('') + '</div></div>' +
     '<textarea class="p-text" placeholder="급한 거 일단 적어두기" aria-label="메모 내용"></textarea>' +
-    '<div class="p-bot"><button class="p-more" data-act="p-more">자세히 쓰기</button><button class="p-stick" data-act="p-stick">보관함에 붙이기</button></div></div></div></div>';
+    '<div class="p-bot"><button class="p-more" data-act="p-more">자세히 쓰기</button><button class="p-stick" data-act="p-stick">서랍에 붙이기</button></div></div></div></div>';
   L.classList.add('open');
   const ta = L.querySelector('.p-text');
   try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
@@ -2745,7 +2939,7 @@ function closePostit(kind){
     putItem(item);
   }
   ta.blur();
-  const after = () => { finish(); render(true); if (item) { pulse(tabBtn('inbox')); pulse(document.querySelector('#tabs .tbadge')); toast('보관함에 붙였어요', { label: '되돌리기', fn: () => { delItem(item.id); render(true); } }); } };
+  const after = () => { finish(); render(true); if (item) { pulse(tabBtn('inbox')); pulse(document.querySelector('#tabs .tbadge')); toast('서랍에 붙였어요', { label: '되돌리기', fn: () => { delItem(item.id); render(true); } }); } };
   if (reduceMotion || !Element.prototype.animate) { after(); return; }
   const r = note.getBoundingClientRect();
   const tgt = (item ? document.querySelector('#tabs [data-tab="inbox"]') : $('#fab')).getBoundingClientRect();
@@ -2761,7 +2955,7 @@ function closePostit(kind){
 /* ---------- landing motion ---------- */
 const tabBtn = k => document.querySelector('#tabs [data-tab="' + k + '"]');
 function whereTxt(it){
-  if (!it.date) return '보관함에';
+  if (!it.date) return '서랍에';
   const r = diffDays(it.date, today());
   return (r === 0 ? '오늘' : r === 1 ? '내일' : r === 2 ? '모레' : fmtShort(it.date)) + (it.kind === 'event' ? ' 일정에' : ' 할 일에');
 }
@@ -2931,7 +3125,7 @@ document.addEventListener('click', e => {
     case 'fr-del-yes': FR.del = null; frDo(() => FRAPI.rpc('friend_remove', { p_friend: id })); break;
     case 'fr-share': {
       const me = FR.ov && FR.ov.me; if (!me || !me.code) break;
-      const txt = '하루 수첩 친구 코드: ' + me.code + '\n' + FRAPI.link(me.code);
+      const txt = '하루 수첩 친구 코드: ' + me.code + '\n설정 → 친구 탭에서 추가해 보세요';
       if (navigator.share) navigator.share({ text: txt }).catch(e => { if (e && e.name !== 'AbortError') copyText(txt, '복사했어요'); });
       else copyText(txt, '친구 코드를 복사했어요');
       break;
@@ -2992,7 +3186,7 @@ document.addEventListener('click', e => {
     case 'show-inbox-done': UI.showInboxDone = !UI.showInboxDone; render(true); break;
     case 'od-today': { const sn = snap([id]); setDate(id, today()); render(true); undoToast('오늘 하기로 했어요', sn); break; }
     case 'od-all': { areaOn = true; const ids = overdue().map(i => i.id); areaOn = false; const sn = snap(ids); ids.forEach(x => setDate(x, today())); render(true); undoToast('밀린 일을 모두 오늘로 옮겼어요', sn); break; }
-    case 'od-inbox': { const it = S.items[id]; if (!it) break; const sn = snap([id]); putItem(Object.assign({}, it, { date: null })); UI.openRow = null; render(true); undoToast('보관함으로 옮겼어요', sn); break; }
+    case 'od-inbox': { const it = S.items[id]; if (!it) break; const sn = snap([id]); putItem(Object.assign({}, it, { date: null })); UI.openRow = null; render(true); undoToast('서랍으로 옮겼어요', sn); break; }
     case 'move': UI.sheet = { type: 'move', id }; renderSheet(); break;
     case 'move-to': moveItem(UI.sheet.id, b.dataset.date); break;
     case 'move-pick': { const inp = $('[data-mv]'); moveItem(UI.sheet.id, inp && inp.value); break; }
@@ -3170,6 +3364,23 @@ document.addEventListener('click', e => {
       break;
     }
     case 'diary-view': UI.diaryView = b.dataset.v; render(true); break;
+    case 'diary-who': UI.diaryWho = b.dataset.v; if (UI.diaryWho === 'friends') { loadFriendDiaries(true); loadFriends(true); } render(true); break;
+    case 'diary-pub': {
+      const dt = b.dataset.date, d = S.days[dt] || (S.days[dt] = {});
+      d.pub = !d.pub; putDay(dt); render(true); if (UI.sheet && UI.sheet.type === 'diary') renderSheet();
+      toast(d.pub ? '이날 일기를 친구가 볼 수 있어요' : '이날 일기는 나만 봐요');
+      break;
+    }
+    case 'fd-open': { const x = FR.dmap[b.dataset.k]; if (!x) break; UI.sheet = { type: 'fdiary', x, ret: UI.sheet && UI.sheet.type === 'fpage' ? UI.sheet : null }; renderSheet(); break; }
+    case 'fp-open': FR.poke = null; UI.sheet = { type: 'fpage', uid: b.dataset.uid }; renderSheet(); loadFriendPage(b.dataset.uid); break;
+    case 'fph-view': {
+      if (!FRAPI) break;
+      const lb = $('#lb'), im = lb.querySelector('img'); lb.querySelector('button').innerHTML = ICON.x; im.removeAttribute('src');
+      FRAPI.photo(b.dataset.path).then(u => { if (u) im.src = u; else toast('사진을 불러오지 못했어요'); });
+      lb.classList.add('open'); break;
+    }
+    case 'cm-send': sendComment(); break;
+    case 'cm-del': { const cid = Number(b.dataset.id); FRAPI.rpc('del_comment', { p_id: cid }).then(loadComments).catch(() => toast('지우지 못했어요')); break; }
     case 'alb-prev': UI.albumMonth = shiftMonth(UI.albumMonth + '-01', -1).slice(0, 7); render(true); break;
     case 'alb-next': UI.albumMonth = shiftMonth(UI.albumMonth + '-01', 1).slice(0, 7); render(true); break;
     case 'ph-view': openLightbox(b.dataset.date, b.dataset.pid); break;
@@ -3208,6 +3419,7 @@ document.addEventListener('input', e => {
   }
   if (t.hasAttribute('data-sharename')) { lsSet('haru-share-name', t.value.trim() || null); clearTimeout(UI.snT); UI.snT = setTimeout(makeShareImage, 400); const bt = $('.sheet [data-act="share-link"]'); if (bt) bt.disabled = true; return; }
   if (t.dataset && t.dataset.fr === 'msg') { FR.msg = t.value; return; }
+  if (t.dataset && t.dataset.cm) { FR.cmMsg = t.value; return; }
   if (t.matches('.qin-ev')) { UI.evDraft = t.value; const qa = t.parentNode.querySelector('.qadd'); if (qa) qa.classList.toggle('on', !!t.value.trim()); return; }
   if (t.matches('.qin')) {
     UI.qdraft = t.value;
@@ -3291,6 +3503,7 @@ document.addEventListener('keydown', e => {
   else if (e.target.matches('.qin')) { e.preventDefault(); quickSubmit(e.target, true); }
   else if (e.target.matches('.qin-ev')) { e.preventDefault(); quickEvent(e.target); }
   else if (e.target.dataset && e.target.dataset.fr === 'msg' && FR.poke) { e.preventDefault(); sendPoke(FR.poke); }
+  else if (e.target.dataset && e.target.dataset.cm) { e.preventDefault(); sendComment(); }
   else if (e.target.dataset && e.target.dataset.fr === 'name') { e.preventDefault(); e.target.blur(); }
 });
 function quickSubmit(inp, keep){
