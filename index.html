@@ -762,6 +762,7 @@ body[data-tab="rec"] #fab{display:none}
 .auth-in input:focus{border-color:var(--ink)}
 .auth-in .btn:disabled{opacity:.5}
 .auth-msg{color:var(--red)!important;font-size:14px!important}
+.auth-msg.ok{color:var(--ink-2)!important}
 .auth-skip{align-self:center;margin-top:18px}
 
 /* notifications */
@@ -1239,6 +1240,20 @@ function showAuth(){ AUTH.open = true; AUTH.msg = ''; AUTH.email = AUTH.email ||
 function renderAuth(){
   const el = document.getElementById('auth');
   if (!AUTH.open) { el.classList.remove('open'); el.innerHTML = ''; return; }
+  if (AUTH.mode === 'forgot' || AUTH.mode === 'newpw') {
+    const nw = AUTH.mode === 'newpw';
+    el.innerHTML = '<div class="auth-in"><img class="auth-ic" src="icons/icon-192.png" alt=""><h1>' + (nw ? '새 비밀번호' : '비밀번호 찾기') + '</h1>' +
+      '<p>' + (nw ? '앞으로 쓸 새 비밀번호를 정해 주세요. 6자 이상이에요.' : '가입한 이메일을 넣으면, 비밀번호를 다시 정하는 링크를 메일로 보내 드려요.') + '</p>' +
+      '<form data-form="' + (nw ? 'newpw' : 'forgot') + '">' +
+        (nw ? '<input type="password" name="p" placeholder="새 비밀번호" autocomplete="new-password" minlength="6" required aria-label="새 비밀번호"><input type="password" name="p2" placeholder="새 비밀번호 한 번 더" autocomplete="new-password" minlength="6" required aria-label="새 비밀번호 확인">'
+          : '<input type="email" name="e" value="' + esc(AUTH.email) + '" placeholder="이메일 주소" autocomplete="username" inputmode="email" autocapitalize="off" required aria-label="이메일 주소">') +
+        '<button class="btn wide" type="submit"' + (AUTH.busy ? ' disabled' : '') + '>' + (AUTH.busy ? '잠시만요' : nw ? '이 비밀번호로 바꾸기' : '재설정 링크 보내기') + '</button></form>' +
+      (AUTH.msg ? '<p class="auth-msg' + (AUTH.ok ? ' ok' : '') + '" role="alert">' + esc(AUTH.msg) + '</p>' : '') +
+      (nw ? (store.user ? '<button class="link" data-act="auth-cancel" style="align-self:flex-start">취소</button>' : '') : '<button class="link" data-act="auth-back" style="align-self:flex-start">로그인으로 돌아가기</button>') + '</div>';
+    el.classList.add('open');
+    setTimeout(() => { const i = el.querySelector('input'); if (i && !AUTH.busy) i.focus(); }, 50);
+    return;
+  }
   const up = AUTH.mode === 'up';
   el.innerHTML = '<div class="auth-in"><img class="auth-ic" src="icons/icon-192.png" alt=""><h1>하루 수첩</h1>' +
     '<p>' + (up ? '처음 쓰는 이메일과 비밀번호를 정해 주세요. 비밀번호는 6자 이상이에요.' : '로그인하면 폰과 PC에서 같은 기록을 볼 수 있어요.') + '</p>' +
@@ -1249,6 +1264,7 @@ function renderAuth(){
       '<button class="btn wide" type="submit"' + (AUTH.busy ? ' disabled' : '') + '>' + (AUTH.busy ? '잠시만요' : up ? '가입하고 시작하기' : '로그인') + '</button></form>' +
     (AUTH.msg ? '<p class="auth-msg" role="alert">' + esc(AUTH.msg) + '</p>' : '') +
     '<button class="link" data-act="auth-mode" style="align-self:flex-start">' + (up ? '이미 계정이 있어요, 로그인할게요' : '처음이에요, 가입할게요') + '</button>' +
+    (up ? '' : '<button class="link off" data-act="auth-forgot" style="align-self:flex-start">비밀번호를 잊었어요</button>') +
     '<button class="link off auth-skip" data-act="auth-skip">로그인 없이 이 기기에서만 쓰기</button></div>';
   el.classList.add('open');
   setTimeout(() => { const i = el.querySelector(AUTH.email ? 'input[name=p]' : 'input[name=e]'); if (i && !AUTH.busy) i.focus(); }, 50);
@@ -1282,6 +1298,55 @@ async function submitAuth(email, pw, pw2){
   } catch (e) { AUTH.msg = authErr(e); }
   AUTH.busy = false; renderAuth();
 }
+// 비밀번호 찾기: 메일로 재설정 링크 → 링크를 누르면 앱이 열리고 새 비밀번호를 정한다
+const appHome = () => location.origin + location.pathname.replace(/index\.html$/, '');
+async function sendReset(email){
+  AUTH.email = email; AUTH.msg = ''; AUTH.ok = false; AUTH.busy = true; renderAuth();
+  try {
+    const { error } = await store.sb.auth.resetPasswordForEmail(email, { redirectTo: appHome() });
+    if (error) throw error;
+    AUTH.ok = true; AUTH.msg = '메일을 보냈어요. 메일의 링크를 누르면 새 비밀번호를 정할 수 있어요. 안 보이면 스팸함도 확인해 주세요.';
+  } catch (e) { AUTH.msg = e && e.status === 429 ? '메일을 너무 자주 보냈어요. 한 시간쯤 뒤에 다시 해 주세요.' : '메일을 보내지 못했어요. (' + String((e && e.message) || e).slice(0, 80) + ')'; }
+  AUTH.busy = false; renderAuth();
+}
+async function setNewPassword(pw, pw2){
+  AUTH.msg = ''; AUTH.ok = false;
+  if (pw !== pw2) { AUTH.msg = '두 비밀번호가 서로 달라요.'; renderAuth(); return; }
+  AUTH.busy = true; renderAuth();
+  try {
+    const { data, error } = await store.sb.auth.updateUser({ password: pw });
+    if (error) throw error;
+    AUTH.busy = false; AUTH.open = false; AUTH.mode = 'in'; renderAuth();
+    const was = store.user;
+    if (!was && data && data.user) await signedIn(data.user);
+    toast('비밀번호를 바꿨어요');
+    return;
+  } catch (e) { AUTH.msg = /same|different/i.test((e && e.message) || '') ? '지금 비밀번호와 다른 걸로 정해 주세요.' : /password/i.test((e && e.message) || '') ? '비밀번호는 6자 이상으로 정해 주세요.' : '바꾸지 못했어요. 링크가 만료됐을 수 있어요. 다시 요청해 주세요.'; }
+  AUTH.busy = false; renderAuth();
+}
+// 메일 링크로 들어왔을 때 (#access_token=...&type=recovery 또는 #error=...)
+async function handleAuthLink(){
+  const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if (!h.get('access_token') && !h.get('error') && !h.get('error_code')) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (h.get('error') || h.get('error_code')) {
+    AUTH.mode = 'forgot'; AUTH.open = true; AUTH.ok = false;
+    AUTH.msg = h.get('error_code') === 'otp_expired' ? '링크가 만료됐거나 이미 한 번 쓴 링크예요. 아래에서 다시 보내 주세요.' : '링크로 들어오지 못했어요. 아래에서 다시 보내 주세요.';
+    renderAuth(); return true;
+  }
+  try {
+    const { data, error } = await store.sb.auth.setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token') || '' });
+    if (error) throw error;
+    if (h.get('type') === 'recovery') {
+      if (data && data.session && data.session.user) await signedIn(data.session.user);
+      AUTH.mode = 'newpw'; AUTH.open = true; AUTH.msg = ''; AUTH.ok = false; renderAuth(); return true;
+    }
+    if (data && data.session && data.session.user) { await signedIn(data.session.user); return true; }
+  } catch (e) {
+    AUTH.mode = 'forgot'; AUTH.open = true; AUTH.ok = false; AUTH.msg = '링크가 만료됐어요. 아래에서 다시 보내 주세요.'; renderAuth(); return true;
+  }
+  return false;
+}
 async function signOut(){
   try { await disablePush(true); } catch (e) {}
   try { if (store.ch) store.sb.removeChannel(store.ch); } catch (e) {}
@@ -1297,8 +1362,9 @@ async function boot(){
   window.addEventListener('offline', () => { store.status = 'offline'; refreshSyncUI(); });
   if (!hasServer) { store.status = 'no-server'; return; }
   try {
-    store.sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'haru-auth' } });
+    store.sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'haru-auth', flowType: 'implicit' } });
   } catch (e) { store.status = 'no-server'; return; }
+  if (await handleAuthLink()) return;
   let session = null;
   try { session = (await store.sb.auth.getSession()).data.session; } catch (e) {}
   if (session && session.user) await signedIn(session.user);
@@ -3224,7 +3290,7 @@ function vacHTML(){
     '<div class="fields" style="margin-top:6px"><label class="field">시작<input type="date" data-vac="from" value="' + esc(UI.vacFrom) + '"></label><label class="field">끝<input type="date" data-vac="to" value="' + esc(UI.vacTo) + '"><small>하루면 비워두세요</small></label></div>' +
     '<button class="link" data-act="vac-add" style="margin-top:6px">기간 추가</button></div>';
 }
-const APP_VER = 'v56'; // sw.js VERSION과 같이 올린다
+const APP_VER = 'v57'; // sw.js VERSION과 같이 올린다
 function accountHTML(){
   if (!hasServer) return '<div class="set-sec first"><h3>저장과 동기화</h3><p class="note">아직 서버 설정이 없어서 이 기기에만 저장하고 있어요.</p></div>';
   if (!store.user) return '<div class="set-sec first"><h3>계정</h3><p class="note">지금은 이 기기에만 저장하고 있어요. 로그인하면 지금까지 쓴 기록과 사진을 그대로 올려서 다른 기기와 이어줘요.</p><button class="btn-ghost" data-act="auth-open">로그인하기</button></div>';
@@ -3232,7 +3298,7 @@ function accountHTML(){
   return '<div class="set-sec first" id="set-acct"><h3>계정</h3><p class="note"><b>' + esc(store.user.email || '') + '</b>로 로그인돼 있어요.</p><p class="note" id="sync-st">' + esc(syncText()) + '</p>' +
     (UI.logoutConfirm
       ? '<div class="cat-confirm"><p>로그아웃할까요?<small>이 기기에 저장된 기록과 사진이 지워져요. 서버에는 남아 있어서 다시 로그인하면 돌아와요.' + (pend ? ' 다만 아직 올라가지 않은 변경 ' + pend + '개는 사라져요.' : '') + '</small></p><div class="row-btns"><button class="btn-ghost" data-act="logout-cancel">취소</button><button class="btn-ghost danger" data-act="logout-yes">로그아웃</button></div></div>'
-      : '<div class="row-btns"><button class="btn-ghost" data-act="sync-now">지금 동기화</button><button class="btn-ghost" data-act="logout">로그아웃</button></div>') + '</div>';
+      : '<div class="row-btns"><button class="btn-ghost" data-act="sync-now">지금 동기화</button><button class="btn-ghost" data-act="pw-change">비밀번호 바꾸기</button><button class="btn-ghost" data-act="logout">로그아웃</button></div>') + '</div>';
 }
 function settingsHTML(){
   const s = S.settings;
@@ -3725,6 +3791,10 @@ document.addEventListener('click', e => {
     case 'p-stick': closePostit('stick'); break;
     case 'auth-open': UI.sheet = null; renderSheet(); showAuth(); break;
     case 'auth-skip': meta.skipAuth = true; metaWrite(); AUTH.open = false; renderAuth(); break;
+    case 'auth-forgot': { const f = document.querySelector('#auth input[name=e]'); if (f && f.value.trim()) AUTH.email = f.value.trim(); AUTH.mode = 'forgot'; AUTH.msg = ''; AUTH.ok = false; renderAuth(); break; }
+    case 'auth-back': AUTH.mode = 'in'; AUTH.msg = ''; AUTH.ok = false; renderAuth(); break;
+    case 'auth-cancel': AUTH.open = false; AUTH.mode = 'in'; renderAuth(); break;
+    case 'pw-change': UI.sheet = null; renderSheet(); AUTH.mode = 'newpw'; AUTH.msg = ''; AUTH.ok = false; AUTH.open = true; renderAuth(); break;
     case 'auth-mode': { const f = document.querySelector('#auth input[name=e]'); if (f) AUTH.email = f.value.trim(); AUTH.mode = AUTH.mode === 'up' ? 'in' : 'up'; AUTH.msg = ''; renderAuth(); break; }
     case 'sync-now': store.status = 'syncing'; refreshSyncUI(); pull(false).then(() => flush()).catch(e => { store.status = 'error'; store.err = e && e.message; refreshSyncUI(); }); break;
     case 'logout': UI.logoutConfirm = true; renderSheet(); break;
@@ -3929,6 +3999,8 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('submit', e => {
   const f = e.target;
+  if (f.dataset.form === 'forgot') { e.preventDefault(); if (AUTH.busy) return; const x = f.querySelector('input[name=e]'); sendReset((x ? x.value : '').trim()); return; }
+  if (f.dataset.form === 'newpw') { e.preventDefault(); if (AUTH.busy) return; const g = n => { const x = f.querySelector('input[name=' + n + ']'); return x ? x.value : ''; }; setNewPassword(g('p'), g('p2')); return; }
   if (f.dataset.form === 'auth') { e.preventDefault(); if (AUTH.busy) return; const g = n => { const x = f.querySelector('input[name=' + n + ']'); return x ? x.value : ''; }; submitAuth(g('e').trim(), g('p'), g('p2')); return; }
   if (f.dataset.form !== 'inbox-add') return;
   e.preventDefault();
