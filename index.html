@@ -512,6 +512,7 @@ body[data-tab="rec"] #fab{display:none}
 
 .set-sec{padding:16px 0;border-top:1px solid var(--line)}
 .set-sec.first{border-top:0;padding-top:4px}
+.set-tabs{display:flex;margin:2px 0 14px}.set-tabs button{flex:1}
 .set-sec h3{font-size:14px;font-weight:600;margin:0 0 8px}
 .sw{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:15px;cursor:pointer}
 .sw input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;flex:none;margin:0}
@@ -527,6 +528,18 @@ body[data-tab="rec"] #fab{display:none}
 .hb-emoji{width:46px;text-align:center;font-size:20px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:5px 0;flex:none}
 .hb-opts{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
 .hb-every{font-size:13.5px;color:var(--ink-3)}
+.fr-line{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:14px;padding:12px 0 0;border-top:1px dashed var(--line);font-size:14px;color:var(--ink-2);text-align:left}
+.fr-line svg{width:16px;height:16px;color:var(--ink-3)}
+.fr-card{padding:14px 0;border-top:1px dashed var(--line)}.fr-card:first-of-type{border-top:0}
+.fr-top{display:flex;align-items:center;gap:8px}.fr-top b{font-size:15.5px}.fr-sum{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}.fr-top .mini-btn{margin-left:auto}
+.fr-hs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.fr-h{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;color:var(--ink-2)}
+.fr-h small{font-size:11.5px;color:inherit;opacity:.75}
+.fr-h.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}.fr-h.off{opacity:.5}
+.fr-poke,.fr-add,.fr-code{display:flex;gap:8px;align-items:center;margin-top:10px}.fr-poke .in-text,.fr-add .in-text{flex:1;min-width:0}
+.fr-code{margin-top:0}.fr-code b{font-size:22px;letter-spacing:3px;font-variant-numeric:tabular-nums;flex:1}
+.fr-row{display:flex;align-items:center;gap:8px;padding:7px 0}.fr-row span{flex:1;font-size:15px}.fr-row small{display:block;font-size:12px;color:var(--ink-3)}
+.btn-ghost.strong{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .dchip{width:32px;height:32px;border-radius:50%;font-size:13px;color:var(--ink-2);border:1px solid var(--line)}
 .dchip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .hb-opts select{margin-left:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:6px 8px;font-size:14px}
@@ -816,6 +829,7 @@ function normSettings(s){
         since: isDate(h.since) ? h.since : null,
         remind: /^\d{2}:\d{2}$/.test(h.remind || '') ? h.remind : null,
         cat: typeof h.cat === 'string' && h.cat ? h.cat : null,
+        private: !!h.private,
         archived: !!h.archived
       };
     }) : [],
@@ -1347,7 +1361,7 @@ function sec(key, title, inner, opt){
   const f = !!S.settings.folded[key];
   return '<section class="sec' + (f ? ' folded' : '') + '"><div class="sec-h"><button class="sec-t" data-act="fold" data-key="' + key + '" aria-expanded="' + !f + '"><span>' + title + '</span>' +
     (opt.count ? '<span class="cnt">' + opt.count + '</span>' : '') + '<span class="chev">' + ICON.down + '</span></button>' + (opt.extra && (!f || opt.keep) ? opt.extra : '') + '</div>' +
-    (f ? '' : '<div class="sec-b">' + inner + '</div>') + '</section>';
+    (f ? '' : '<div class="sec-b">' + inner + (opt.tail || '') + '</div>') + '</section>';
 }
 function actionBar(i){
   const cats = S.settings.cats, id = esc(i.id), t = today();
@@ -1637,12 +1651,116 @@ function pillHTML(h, date, st, opt){
     '<button class="pmore" data-act="habit-more" data-id="' + esc(h.id) + '" data-date="' + date + '" aria-label="' + esc(h.name) + ' 쉬기, 미루기">' + ICON.more + '</button></span>';
 }
 const habitAdd = '<button class="icon-btn sm" data-act="settings" data-focus="habits" aria-label="습관 추가">' + ICON.plus + '</button>';
+/* ---------- friends ----------
+   서버가 있는 앱에서만 쓴다. FRAPI는 앱 빌드에서 채워진다 (여기서는 없음). */
+const FRAPI = hasServer ? {
+  ready: () => !!(store.user && store.sb),
+  uid: () => store.user ? store.user.id : null,
+  rpc: async (fn, args) => { const { data, error } = await store.sb.rpc(fn, args || {}); if (error) throw new Error(error.message || String(error)); return data; },
+  link: code => location.origin + location.pathname + '?friend=' + encodeURIComponent(code || ''),
+  poke: async (to, msg) => {
+    const ses = (await store.sb.auth.getSession()).data.session;
+    const r = await fetch(fnURL(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey, Authorization: 'Bearer ' + (ses ? ses.access_token : '') }, body: JSON.stringify({ action: 'poke', to, msg }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || ('응답 ' + r.status)); e.code = j.error; throw e; }
+    return j;
+  }
+} : null;
+const FR = { uid: null, ov: null, hb: null, at: 0, busy: false, err: null, poke: null, sending: false, del: null };
+const frOn = () => { if (!FRAPI || !FRAPI.ready()) return false; const u = FRAPI.uid(); if (FR.uid !== u) Object.assign(FR, { uid: u, ov: null, hb: null, at: 0, err: null, poke: null }); return true; };
+const frList = () => FR.ov && Array.isArray(FR.ov.friends) ? FR.ov.friends : [];
+async function loadFriends(force){
+  if (!frOn() || FR.busy) return;
+  if (!force && Date.now() - FR.at < 90000) return;
+  FR.busy = true;
+  try {
+    FR.ov = await FRAPI.rpc('friend_overview');
+    const t = today(), ws = weekStartOf(t), from = ws < addDays(t, -1) ? ws : addDays(t, -1);
+    FR.hb = frList().length ? (await FRAPI.rpc('friend_habits', { p_from: from, p_to: t })) || [] : [];
+    FR.err = null;
+  } catch (e) { FR.err = (e && e.message) || String(e); }
+  FR.busy = false; FR.at = Date.now();
+  render();
+  const a = document.activeElement, typing = a && a.closest && a.closest('.sheet input');
+  if (UI.sheet && !typing && (UI.sheet.type === 'friends' || (UI.sheet.type === 'settings' && (UI.setTab === 'friends' || UI.setTab === 'habits')))) renderSheet();
+}
+// 친구가 오늘 챙길 습관과 상태 (요일·주 몇 회·어제 미룬 것)
+function frToday(f){
+  const t = today(), y = addDays(t, -1), wd = pd(t).getDay(), day = d => (f.days && f.days[d]) || {};
+  const out = [];
+  (f.habits || []).forEach(h => {
+    if (h.since && h.since > t) return;
+    if (h.freq && h.freq.type === 'weekly') {
+      const ws = weekStartOf(t); let n = 0;
+      for (let k = 0; k < 7; k++) { const d = addDays(ws, k); if (d <= t && day(d)[h.id] === 'done') n++; }
+      out.push({ h, st: day(t)[h.id] || null, wk: { n, of: Number(h.freq.n) || 3 } });
+    } else if (!(h.days && h.days.length) || h.days.includes(wd) || day(y)[h.id] === 'moved') out.push({ h, st: day(t)[h.id] || null, wk: null });
+  });
+  return out;
+}
+const frAllDone = L => { const d = L.filter(x => !x.wk); return d.length > 0 && d.every(x => x.st === 'done' || x.st === 'rest'); };
+function friendLine(date){
+  if (date !== today() || !frOn()) return '';
+  loadFriends();
+  const fs = FR.hb || []; if (!fs.length) return '';
+  const done = fs.filter(f => frAllDone(frToday(f))).length;
+  return '<button class="fr-line" data-act="fr-open"><span>친구 ' + fs.length + '명 · ' + (done ? done + '명 다 했어요' : '아직 다 한 친구가 없어요') + '</span>' + ICON.right + '</button>';
+}
+function friendsSheetHTML(){
+  let h = '<div class="sheet-h"><h2>친구 습관</h2><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>';
+  if (!FR.hb) return h + '<p class="note">불러오는 중이에요</p>';
+  if (!FR.hb.length) return h + '<p class="note">아직 친구가 없어요. 설정 → 친구에서 코드로 신청할 수 있어요.</p>';
+  h += FR.hb.map(f => {
+    const L = frToday(f), daily = L.filter(x => !x.wk), done = daily.filter(x => x.st === 'done').length, open = FR.poke === f.id;
+    const pills = L.length ? L.map(x => {
+      const on = x.st === 'done' || (x.wk && x.wk.n >= x.wk.of);
+      return '<span class="fr-h' + (on ? ' on' : x.st === 'rest' || x.st === 'moved' ? ' off' : '') + '">' + esc(x.h.emoji || '') + ' ' + esc(x.h.name) + (x.wk ? '<small>' + x.wk.n + '/' + x.wk.of + '</small>' : x.st === 'rest' ? '<small>쉼</small>' : x.st === 'moved' ? '<small>미룸</small>' : '') + '</span>';
+    }).join('') : '<span class="note">오늘 챙길 습관이 없어요</span>';
+    return '<div class="fr-card"><div class="fr-top"><b>' + esc(f.name || '이름 없음') + '</b>' + (daily.length ? '<span class="fr-sum">' + done + '/' + daily.length + '</span>' : '') +
+      (open ? '' : '<button class="mini-btn" data-act="fr-poke" data-id="' + esc(f.id) + '">콕 찌르기</button>') + '</div><div class="fr-hs">' + pills + '</div>' +
+      (open ? '<div class="fr-poke"><input class="in-text" data-fr="msg" maxlength="40" placeholder="오늘 습관 챙기셨나요?" enterkeyhint="send" autocomplete="off" aria-label="보낼 말"><button class="btn-ghost" data-act="fr-send" data-id="' + esc(f.id) + '"' + (FR.sending ? ' disabled' : '') + '>보내기</button></div><p class="note" style="margin:6px 0 0">비워 두면 ‘오늘 습관 챙기셨나요?’로 가요. <button class="link" data-act="fr-poke-x">취소</button></p>' : '') + '</div>';
+  }).join('');
+  return h;
+}
+function friendsTabHTML(){
+  if (!FRAPI) return '<div class="set-sec first"><p class="note">친구 기능은 로그인해서 쓰는 하루 수첩 앱에서만 돼요.</p></div>';
+  if (!frOn()) return '<div class="set-sec first"><p class="note">로그인하면 친구와 습관을 함께 볼 수 있어요.</p><button class="btn-ghost" data-act="auth-open">로그인하기</button></div>';
+  loadFriends();
+  if (!FR.ov) return '<div class="set-sec first"><p class="note">' + (FR.err ? '친구 정보를 불러오지 못했어요. ' + (/function|schema|exist/i.test(FR.err) ? '서버에 friends_setup.sql을 아직 안 돌린 것 같아요.' : '잠시 뒤 다시 열어 주세요.') : '불러오는 중이에요') + '</p></div>';
+  const me = FR.ov.me || {}, inc = FR.ov.incoming || [], outg = FR.ov.outgoing || [], fs = frList();
+  let h = '<div class="set-sec first"><h3>내 이름</h3><input class="in-text" data-fr="name" maxlength="20" value="' + esc(me.name || '') + '" placeholder="친구에게 보일 이름" autocomplete="off"></div>';
+  h += '<div class="set-sec"><h3>내 친구 코드</h3><div class="fr-code"><b>' + esc(me.code || '') + '</b><button class="btn-ghost" data-act="fr-share">보내기</button></div></div>';
+  h += '<div class="set-sec"><h3>친구 추가</h3><div class="fr-add"><input class="in-text" data-fr="code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="친구 코드 6자리" value="' + esc(UI.frCode || '') + '"><button class="btn-ghost" data-act="fr-req">신청</button></div></div>';
+  if (inc.length) h += '<div class="set-sec"><h3>받은 신청</h3>' + inc.map(x => '<div class="fr-row"><span>' + esc(x.name || '이름 없음') + '</span><button class="btn-ghost" data-act="fr-no" data-id="' + esc(x.id) + '">거절</button><button class="btn-ghost strong" data-act="fr-ok" data-id="' + esc(x.id) + '">수락</button></div>').join('') + '</div>';
+  if (fs.length || outg.length) h += '<div class="set-sec"><h3>친구</h3>' +
+    fs.map(x => FR.del === x.id
+      ? '<div class="cat-confirm"><p>' + esc(x.name || '이름 없음') + '님과 친구를 끊을까요?<small>서로의 습관이 더 이상 안 보여요.</small></p><div class="row-btns"><button class="btn-ghost" data-act="fr-del-x">취소</button><button class="btn-ghost danger" data-act="fr-del-yes" data-id="' + esc(x.id) + '">끊기</button></div></div>'
+      : '<div class="fr-row"><span>' + esc(x.name || '이름 없음') + '</span><button class="icon-btn sm" data-act="fr-del" data-id="' + esc(x.id) + '" aria-label="친구 끊기">' + ICON.x + '</button></div>').join('') +
+    outg.map(x => '<div class="fr-row"><span>' + esc(x.name || '이름 없음') + '<small>수락 기다리는 중</small></span><button class="link" data-act="fr-cancel" data-id="' + esc(x.id) + '">취소</button></div>').join('') + '</div>';
+  h += '<p class="note" style="margin-top:12px">친구에게는 공개한 습관과 했는지만 보여요. 일정, 할 일, 일기는 보이지 않아요.</p>';
+  return h;
+}
+const FR_MSG = { sent: '신청을 보냈어요. 친구가 수락하면 이어져요', accepted: '친구가 됐어요', notfound: '그 코드를 가진 사람이 없어요', self: '내 코드예요', already: '이미 친구예요', toomany: '보낸 신청이 너무 많아요', login: '로그인이 필요해요' };
+async function frDo(fn){ try { await fn(); } catch (e) { toast('잘 안 됐어요. 잠시 뒤 다시 해 주세요'); } await loadFriends(true); }
+async function sendPoke(id){
+  if (!FRAPI || FR.sending) return;
+  const inp = $('[data-fr="msg"]'), msg = inp ? inp.value.trim() : '', f = (FR.hb || []).find(x => x.id === id);
+  FR.sending = true; renderSheet();
+  try {
+    const r = await FRAPI.poke(id, msg);
+    FR.poke = null;
+    toast(r && r.devices ? (f && f.name ? f.name + '님에게' : '친구에게') + ' 보냈어요' : '보냈지만 친구가 알림을 꺼 둬서 바로 못 볼 수 있어요');
+  } catch (e) {
+    toast(e && e.code === 'limit' ? '같은 친구에게는 6시간에 3번까지 보낼 수 있어요' : '보내지 못했어요. 잠시 뒤 다시 해 주세요');
+  }
+  FR.sending = false; if (UI.sheet && UI.sheet.type === 'friends') renderSheet();
+}
 function secHabits(date){
   const defined = S.settings.habits.filter(h => !h.archived && h.name.trim());
-  if (!defined.length) return sec('habits', '습관', '<p class="empty">매일, 정한 요일, 또는 일주일에 몇 번 챙길 습관을 추가하면 여기서 체크할 수 있어요. <button class="link" data-act="settings" data-focus="habits">습관 추가</button></p>', { extra: habitAdd, keep: true });
+  if (!defined.length) return sec('habits', '습관', '<p class="empty">매일, 정한 요일, 또는 일주일에 몇 번 챙길 습관을 추가하면 여기서 체크할 수 있어요. <button class="link" data-act="settings" data-focus="habits">습관 추가</button></p>', { extra: habitAdd, keep: true, tail: friendLine(date) });
   // 위쪽 영역 칩으로 고르면 습관도 그 영역 것만 보인다
   const daily = dailyHabits(date).filter(x => areaOk(x.h)), weekly = weeklyHabits(date).filter(h => areaOk(h));
-  if (!daily.length && !weekly.length) return sec('habits', '습관', '<p class="empty">' + (areaOn && S.settings.areaFilter !== 'all' ? '이 영역에는' : date === today() ? '오늘은' : '이날은') + ' 챙길 습관이 없어요.</p>', { extra: habitAdd, keep: true });
+  if (!daily.length && !weekly.length) return sec('habits', '습관', '<p class="empty">' + (areaOn && S.settings.areaFilter !== 'all' ? '이 영역에는' : date === today() ? '오늘은' : '이날은') + ' 챙길 습관이 없어요.</p>', { extra: habitAdd, keep: true, tail: friendLine(date) });
   let inner = '';
   if (daily.length) {
     const sts = daily.map(x => hstate(date, x.h.id));
@@ -1659,7 +1777,7 @@ function secHabits(date){
     const c = weekCount(h, date), n = h.freq.n;
     return pillHTML(h, date, hstate(date, h.id), { wk: '<span class="wk">' + c + '/' + n + '</span>', met: c >= n });
   }).join('') + '</div></div>';
-  return sec('habits', '습관', inner, { extra: habitAdd, keep: true });
+  return sec('habits', '습관', inner, { extra: habitAdd, keep: true, tail: friendLine(date) });
 }
 /* ---------- photos ---------- */
 let idbP = null;
@@ -2314,8 +2432,8 @@ function renderSheet(){
   if (!sh) { w.innerHTML = '<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"></div>'; sh = w.querySelector('.sheet'); }
   const ty = UI.sheet.type;
   sh.className = 'sheet' + (ty === 'diary' ? ' full' : '');
-  sh.innerHTML = ty === 'share' ? shareSheetHTML() : ty === 'weather' ? weatherHTML() : ty === 'area' ? areaHTML() : ty === 'edit' ? editorHTML() : ty === 'move' ? moveHTML() : ty === 'habit' ? habitMenuHTML() : ty === 'diary' ? diaryHTML() : settingsHTML();
-  sh.setAttribute('aria-label', ty === 'share' ? '일정 보내기' : ty === 'weather' ? '날씨' : ty === 'area' ? '영역' : ty === 'edit' ? '항목 편집' : ty === 'move' ? '날짜 정하기' : ty === 'habit' ? '습관' : ty === 'diary' ? '일기' : '설정');
+  sh.innerHTML = ty === 'share' ? shareSheetHTML() : ty === 'weather' ? weatherHTML() : ty === 'area' ? areaHTML() : ty === 'edit' ? editorHTML() : ty === 'move' ? moveHTML() : ty === 'habit' ? habitMenuHTML() : ty === 'diary' ? diaryHTML() : ty === 'friends' ? friendsSheetHTML() : settingsHTML();
+  sh.setAttribute('aria-label', ty === 'share' ? '일정 보내기' : ty === 'weather' ? '날씨' : ty === 'area' ? '영역' : ty === 'edit' ? '항목 편집' : ty === 'move' ? '날짜 정하기' : ty === 'habit' ? '습관' : ty === 'diary' ? '일기' : ty === 'friends' ? '친구 습관' : '설정');
   w.classList.add('open'); document.body.classList.add('locked');
   sh.querySelectorAll('textarea.diary').forEach(autosize);
   hydrate(sh);
@@ -2527,7 +2645,7 @@ function settingsHTML(){
     const wk = isWeekly(h), id = esc(h.id), mode = wk ? 'weekly' : h.days.length ? 'days' : 'daily';
     const slotSel = '<select data-hb="slot" data-id="' + id + '" aria-label="언제">' + SLOTS.map(([v, l]) => '<option value="' + v + '"' + (h.slot === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
     if (UI.hbConfirm === h.id) { const n = habitDays(h.id); return '<div class="hb-row"><div class="cat-confirm"><p>‘' + esc(h.emoji) + ' ' + esc(h.name) + '’ 습관을 지울까요?' + (n ? '<small>지우면 이 습관을 실천한 ' + n + '일의 기록도 함께 안 보여요.</small>' : '') + '</p><div class="row-btns"><button class="btn-ghost" data-act="hb-cancel">취소</button><button class="btn-ghost danger" data-act="hb-del-yes" data-id="' + id + '">지우기</button></div></div></div>'; }
-    return '<div class="hb-row"><div class="hb-top"><input class="hb-emoji" data-hb="emoji" data-id="' + id + '" value="' + esc(h.emoji) + '" aria-label="이모지"><input class="in-text" data-hb="name" data-id="' + id + '" value="' + esc(h.name) + '" placeholder="습관 이름 (예: 물 한 잔)" aria-label="습관 이름"><button class="icon-btn sm" data-act="hb-del" data-id="' + id + '" aria-label="습관 삭제">' + ICON.x + '</button></div>' +
+    return '<div class="hb-row"><div class="hb-top"><input class="hb-emoji" data-hb="emoji" data-id="' + id + '" value="' + esc(h.emoji) + '" aria-label="이모지"><input class="in-text" data-hb="name" data-id="' + id + '" value="' + esc(h.name) + '" placeholder="습관 이름 (예: 물 한 잔)" aria-label="습관 이름">' + (frList().length ? '<button class="mini-btn" data-act="hb-priv" data-id="' + id + '" aria-pressed="' + !!h.private + '" title="친구에게 보일지">' + (h.private ? '나만 보기' : '친구 공개') + '</button>' : '') + '<button class="icon-btn sm" data-act="hb-del" data-id="' + id + '" aria-label="습관 삭제">' + ICON.x + '</button></div>' +
       '<div class="hb-opts"><div class="seg sm" role="group">' + [['daily','매일'],['days','요일 정하기'],['weekly','주 몇 회']].map(([v, l]) => '<button data-act="hb-freq" data-id="' + id + '" data-v="' + v + '" aria-pressed="' + (v === mode) + '">' + l + '</button>').join('') + '</div></div>' +
       (wk ? '<div class="hb-opts"><div class="stepper"><button data-act="hb-n" data-id="' + id + '" data-d="-1" aria-label="줄이기">−</button><b>주 ' + h.freq.n + '회</b><button data-act="hb-n" data-id="' + id + '" data-d="1" aria-label="늘리기">+</button></div></div>'
         : mode === 'daily' ? '<div class="hb-opts"><span class="hb-every">일주일 내내 챙겨요</span>' + slotSel + '</div>'
@@ -2535,22 +2653,29 @@ function settingsHTML(){
       '<div class="hb-opts"><span class="hb-every">알림</span><input type="time" class="rt" data-hb="remind" data-id="' + id + '" value="' + esc(h.remind || '') + '" aria-label="알림 시간">' + (h.remind ? '<button class="mini-btn" data-act="hb-noremind" data-id="' + id + '">끄기</button>' : '<span class="hb-every" style="font-size:12.5px">안 받음</span>') +
       (s.cats.length ? '<select data-hb="cat" data-id="' + id + '" aria-label="영역"><option value="">영역 없음</option>' + s.cats.map(c => '<option value="' + esc(c.id) + '"' + (h.cat === c.id ? ' selected' : '') + '>' + esc(c.name || '이름 없음') + '</option>').join('') + '</select>' : '') + '</div></div>';
   }).join('');
-  return '<div class="sheet-h"><h2>설정</h2><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
+  const tab = UI.setTab || 'general';
+  const head = '<div class="sheet-h"><h2>설정</h2><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
+    '<div class="seg set-tabs" role="tablist">' + [['general','일반'],['habits','습관'],['friends','친구'],['account','계정']].map(([v, l]) => '<button role="tab" data-act="set-tab" data-v="' + v + '" aria-pressed="' + (tab === v) + '">' + l + '</button>').join('') + '</div>';
+  if (tab === 'habits') return head +
+    '<div class="set-sec first" id="set-habits"><p class="note">요일 정하기에서는 평일이 먼저 골라져 있어요. 주 몇 회 습관은 그 주에 채우면 되고, 하루 빠져도 밀리지 않아요.' + (frList().length ? ' 친구에게는 기본으로 보이고, ‘나만 보기’로 바꾸면 숨겨져요.' : '') + '</p>' + habits + '<button class="link" data-act="hb-add">습관 추가</button></div>';
+  if (tab === 'friends') return head + friendsTabHTML();
+  if (tab === 'account') return head +
     accountHTML() + notifyHTML() +
-    '<div class="set-sec"><h3>앱을 열면 먼저 보일 화면</h3><div class="seg" role="group">' + [['today','오늘'],['cal','달력']].map(([v, l]) => '<button data-act="set-start" data-v="' + v + '" aria-pressed="' + (s.startTab === v) + '">' + l + '</button>').join('') + '</div></div>' +
+    '<div class="set-sec"><h3>백업</h3><p class="note">기록과 사진을 파일 하나로 내보내 두거나, 내보낸 파일을 다시 가져올 수 있어요.</p><div class="row-btns"><button class="btn-ghost" data-act="export">내보내기</button><label class="btn-ghost">가져오기<input type="file" accept="application/json,.json" data-import hidden></label></div>' +
+    '<p class="note" style="margin-top:14px">공휴일은 2026년과 2027년까지 들어 있어요.</p></div>';
+  return head +
+    '<div class="set-sec first"><h3>앱을 열면 먼저 보일 화면</h3><div class="seg" role="group">' + [['today','오늘'],['cal','달력']].map(([v, l]) => '<button data-act="set-start" data-v="' + v + '" aria-pressed="' + (s.startTab === v) + '">' + l + '</button>').join('') + '</div></div>' +
     '<div class="set-sec"><h3>화면 모드</h3><div class="seg" role="group" aria-label="화면 모드">' + [['auto','폰 설정 따라'],['light','밝게'],['dark','어둡게']].map(([v, l]) => '<button data-act="set-theme" data-v="' + v + '" aria-pressed="' + (getTheme() === v) + '">' + l + '</button>').join('') + '</div><p class="note" style="margin:8px 0 0">이 기기에만 적용돼요.</p></div>' +
     '<div class="set-sec"><h3>한 주 시작</h3><div class="seg" role="group" aria-label="한 주 시작">' + [['sun','일요일'],['mon','월요일']].map(([v, l]) => '<button data-act="set-ws" data-v="' + v + '" aria-pressed="' + (s.weekStart === v) + '">' + l + '</button>').join('') + '</div><p class="note" style="margin:8px 0 0">달력, 주간 보기, 주 몇 회 습관, 공유, 위젯이 같이 바뀌어요.</p></div>' +
     '<div class="set-sec"><h3>빠른 메모 (실험 중)</h3><label class="sw"><span>오른쪽 아래 버튼으로 포스트잇 열기</span><input type="checkbox" data-pm' + (s.postit ? ' checked' : '') + '></label><p class="note" style="margin:4px 0 0">끄면 그 버튼이 자세히 추가하는 창을 열어요.</p></div>' +
     '<div class="set-sec"><h3>오늘 화면에 보일 것</h3>' + toggles + '<label class="sw"><span>달력에 공휴일 이름</span><input type="checkbox" data-hn' + (s.showHolidayNames ? ' checked' : '') + '></label></div>' +
     '<div class="set-sec"><h3>영역</h3><p class="note">할 일과 일정을 나누는 큰 묶음이에요. 색을 누르면 바뀌어요.</p>' + cats + '<button class="link" data-act="cat-add">영역 추가</button></div>' +
-    '<div class="set-sec" id="set-habits"><h3>습관</h3><p class="note">요일 정하기에서는 평일이 먼저 골라져 있어요. 주 몇 회 습관은 그 주에 채우면 되고, 하루 빠져도 밀리지 않아요.</p>' + habits + '<button class="link" data-act="hb-add">습관 추가</button></div>' +
-    vacHTML() +
-    '<div class="set-sec"><h3>백업</h3><p class="note">기록과 사진을 파일 하나로 내보내 두거나, 내보낸 파일을 다시 가져올 수 있어요.</p><div class="row-btns"><button class="btn-ghost" data-act="export">내보내기</button><label class="btn-ghost">가져오기<input type="file" accept="application/json,.json" data-import hidden></label></div>' +
-    '<p class="note" style="margin-top:14px">공휴일은 2026년과 2027년까지 들어 있어요.</p></div>';
+    vacHTML();
 }
 function openSettings(focus){
   UI.catConfirm = null; UI.hbConfirm = null; UI.logoutConfirm = false;
   refreshPushState();
+  UI.setTab = focus === 'habits' || focus === 'habits-view' ? 'habits' : focus === 'friends' ? 'friends' : 'general';
   UI.sheet = { type: 'settings' }; renderSheet();
   if (focus === 'habits') setTimeout(() => {
     if (!S.settings.habits.some(h => !h.name.trim())) addHabit();
@@ -2773,6 +2898,26 @@ document.addEventListener('click', e => {
       if (S.settings.postit && UI.tab !== 'rec') { openPostit(); break; }
       openEditor(null, { mode: UI.tab === 'inbox' ? 'inbox' : 'todo', date: UI.tab === 'rec' ? today() : UI.sel, cat: UI.tab === 'inbox' && UI.inboxCat !== 'all' ? UI.inboxCat : UI.tab === 'today' && S.settings.areaFilter !== 'all' ? S.settings.areaFilter : null }); break;
     case 'settings': openSettings(b.dataset.focus); break;
+    case 'set-tab': { UI.setTab = b.dataset.v; FR.del = null; renderSheet(); const sh = $('.sheet'); if (sh) sh.scrollTop = 0; break; }
+    case 'hb-priv': { const h = S.settings.habits.find(x => x.id === id); if (h) { h.private = !h.private; putSettings(); renderSheet(); } break; }
+    case 'fr-open': FR.poke = null; UI.sheet = { type: 'friends' }; renderSheet(); loadFriends(true); break;
+    case 'fr-poke': FR.poke = id; renderSheet(); setTimeout(() => { const i = $('[data-fr="msg"]'); if (i) i.focus(); }, 30); break;
+    case 'fr-poke-x': FR.poke = null; renderSheet(); break;
+    case 'fr-send': sendPoke(id); break;
+    case 'fr-req': { const i = $('[data-fr="code"]'), c = i ? i.value.trim().toUpperCase() : ''; if (!/^[A-Z0-9]{6}$/.test(c)) { toast('코드 6자리를 넣어 주세요'); break; } frDo(async () => { const r = await FRAPI.rpc('friend_request', { p_code: c }); toast(FR_MSG[r] || '잘 안 됐어요'); if (r === 'sent' || r === 'accepted' || r === 'already') UI.frCode = ''; }); break; }
+    case 'fr-ok': frDo(async () => { await FRAPI.rpc('friend_respond', { p_from: id, p_ok: true }); toast('친구가 됐어요'); }); break;
+    case 'fr-no': frDo(() => FRAPI.rpc('friend_respond', { p_from: id, p_ok: false })); break;
+    case 'fr-cancel': frDo(() => FRAPI.rpc('friend_cancel', { p_to: id })); break;
+    case 'fr-del': FR.del = id; renderSheet(); break;
+    case 'fr-del-x': FR.del = null; renderSheet(); break;
+    case 'fr-del-yes': FR.del = null; frDo(() => FRAPI.rpc('friend_remove', { p_friend: id })); break;
+    case 'fr-share': {
+      const me = FR.ov && FR.ov.me; if (!me || !me.code) break;
+      const txt = '하루 수첩 친구 코드: ' + me.code + '\n' + FRAPI.link(me.code);
+      if (navigator.share) navigator.share({ text: txt }).catch(e => { if (e && e.name !== 'AbortError') copyText(txt, '복사했어요'); });
+      else copyText(txt, '친구 코드를 복사했어요');
+      break;
+    }
     case 'close': closeSheet(); break;
     case 'go-today': UI.sel = today(); render(true); break;
     case 'pick': UI.sel = b.dataset.date; UI.openRow = null; render(true); break;
@@ -2837,7 +2982,7 @@ document.addEventListener('click', e => {
     case 'habit-more': UI.sheet = { type: 'habit', id, date: b.dataset.date }; renderSheet(); break;
     case 'hm': {
       const v = b.dataset.v, s = UI.sheet;
-      if (v === 'edit') { openSettings(); break; }
+      if (v === 'edit') { openSettings('habits-view'); break; }
       setHabit(s.date, s.id, v === 'clear' ? null : v);
       UI.sheet = null; renderSheet(); render(true);
       if (v === 'moved') toast('내일 습관 목록에 넣어둘게요');
@@ -3094,6 +3239,8 @@ document.addEventListener('change', e => {
   else if (t.dataset.nft) { const n = normNotify(S.settings.notify); n[t.dataset.nft] = t.checked ? (t.dataset.nft === 'morning' ? '08:00' : '22:00') : ''; S.settings.notify = n; putSettings(); renderSheet(); }
   else if (t.dataset.nf) { if (/^\d{2}:\d{2}$/.test(t.value)) { const n = normNotify(S.settings.notify); n[t.dataset.nf] = t.value; S.settings.notify = n; putSettings(); } }
   else if (t.hasAttribute('data-hn')) { S.settings.showHolidayNames = t.checked; putSettings(); render(); }
+  else if (t.dataset.fr === 'name' && FRAPI) { const v = t.value.trim().slice(0, 20); if (FR.ov && FR.ov.me) FR.ov.me.name = v; FRAPI.rpc('set_my_name', { p_name: v }).then(() => toast('이름을 저장했어요')).catch(() => toast('이름을 저장하지 못했어요')); }
+  else if (t.dataset.fr === 'code') { UI.frCode = t.value.trim().toUpperCase(); }
   else if (t.dataset.hb === 'remind') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.remind = t.value || null; putSettings(); renderSheet(); } }
   else if (t.dataset.hb === 'cat') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.cat = t.value || null; putSettings(); render(); } }
   else if (t.dataset.hb === 'slot') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.slot = t.value; putSettings(); } }
@@ -3124,6 +3271,8 @@ document.addEventListener('keydown', e => {
   else if (e.target.dataset && e.target.dataset.ar === 'name') { e.preventDefault(); saveArea(); }
   else if (e.target.matches('.qin')) { e.preventDefault(); quickSubmit(e.target, true); }
   else if (e.target.matches('.qin-ev')) { e.preventDefault(); quickEvent(e.target); }
+  else if (e.target.dataset && e.target.dataset.fr === 'msg' && FR.poke) { e.preventDefault(); sendPoke(FR.poke); }
+  else if (e.target.dataset && e.target.dataset.fr === 'name') { e.preventDefault(); e.target.blur(); }
 });
 function quickSubmit(inp, keep){
   const v = inp.value.trim(); if (!v) { inp.focus(); return; }
@@ -3166,6 +3315,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
 try {
   const qd = new URLSearchParams(location.search).get('d');
   if (isDate(qd)) { UI.sel = qd; UI.tab = 'today'; UI.tabTouched = true; history.replaceState(null, '', location.pathname); }
+  const fc = new URLSearchParams(location.search).get('friend');
+  if (fc && /^[A-Za-z0-9]{6}$/.test(fc)) {
+    UI.frCode = fc.toUpperCase(); history.replaceState(null, '', location.pathname);
+    const w = setInterval(() => { if (!UI.frCode) return clearInterval(w); if (FRAPI && FRAPI.ready()) { clearInterval(w); openSettings('friends'); } }, 800);
+  }
 } catch (e) {}
 render(true);
 boot();
