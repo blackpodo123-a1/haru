@@ -535,6 +535,8 @@ body[data-tab="rec"] #fab{display:none}
 .fr-in{margin-top:4px}
 .sh-r{display:flex;align-items:center;gap:6px}
 .sec-h .mini-btn.pub{margin-left:auto;margin-right:4px}
+.mini-btn.pub{background:color-mix(in srgb,var(--hl-2) 30%,var(--paper));border-color:transparent}
+.mini-btn.pub.secret{background:var(--paper-2);color:var(--ink-2)}
 .dv-who{margin:16px 0 0}.dv-who + .dv-top{margin-top:12px}
 .fd-list{margin-top:14px}
 .fd{display:block;width:100%;text-align:left;padding:14px 0;border-top:1px solid var(--line)}.fd:first-child{border-top:0}
@@ -613,6 +615,10 @@ body[data-tab="rec"] #fab{display:none}
 .sheet.full{max-width:680px;height:94vh;height:94dvh;max-height:94dvh;padding-bottom:0}
 .dz-d{font-family:var(--f-display);font-size:24px;font-weight:700;line-height:1.2}
 .dz-y{font-size:13px;color:var(--ink-3)}
+.dz-dl{position:relative;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.dz-dl svg{width:16px;height:16px;color:var(--ink-3);margin-top:3px}
+.dz-dl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
+.dz-dl input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .diary.big{min-height:220px;margin-top:4px}
 .diary-view.big{font-size:16.5px;line-height:1.85;margin:6px 0 4px;min-height:40px}
 .sheet.full .sheet-acts{position:sticky;bottom:0;background:var(--sheet);padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));margin-top:18px}
@@ -924,7 +930,7 @@ function persist(kind, id, data){
 }
 function putItem(it){ S.items[it.id] = it; persist('item', it.id, it); }
 function delItem(id){ delete S.items[id]; persist('item', id, null); }
-function putDay(date){ dirtyDays.delete(date); const v = S.days[date]; if (isEmptyDay(v)) delete S.days[date]; persist('day', date, isEmptyDay(v) ? null : v); }
+function putDay(date){ dirtyDays.delete(date); const v = S.days[date]; if (v && v.pub === undefined && date >= '2026-12-07' && hasDiary(v)) v.pub = true; /* 일기는 기본 친구 공개 (이 기능 이전 일기는 그대로 비공개) */ if (isEmptyDay(v)) delete S.days[date]; persist('day', date, isEmptyDay(v) ? null : v); }
 let setTimer = null;
 function putSettings(){
   settingsDirty = true;
@@ -1711,6 +1717,7 @@ const FRAPI = hasServer ? {
   },
   poke: (to, msg) => FRAPI.fn({ action: 'poke', to, msg }),
   comment: id => FRAPI.fn({ action: 'comment', id }),
+  notifyDiary: day => FRAPI.fn({ action: 'diary', day }),
   // 친구의 공개 일기 사진 (서버가 공개한 날의 사진만 내려준다)
   _ph: {},
   photo: async path => {
@@ -1851,9 +1858,18 @@ function fpageHTML(){
 /* 공개 일기와 댓글 */
 const frHas = () => frOn() && frList().length > 0;
 function pubBtn(date){
-  if (!frHas()) return '';
   const d = S.days[date] || {};
-  return '<button class="mini-btn pub" data-act="diary-pub" data-date="' + date + '" aria-pressed="' + !!d.pub + '" title="친구에게 보일지">' + (d.pub ? '친구 공개' : '나만 보기') + '</button>';
+  if (!frHas() || !hasDiary(d)) return '';
+  return '<button class="mini-btn pub' + (d.pub ? '' : ' secret') + '" data-act="diary-pub" data-date="' + date + '" title="누르면 바뀌어요">' + (d.pub ? '친구 공개' : '🔒 비밀 일기') + '</button>';
+}
+// 공개 일기를 썼다고 친구들에게 알림 (일기 하나당 한 번)
+const canTell = date => { const d = S.days[date]; return frHas() && FRAPI && FRAPI.notifyDiary && hasDiary(d) && !!d.pub; };
+async function tellFriends(date){
+  if (!canTell(date)) return;
+  try {
+    const r = await FRAPI.notifyDiary(date);
+    toast(r && r.already ? '이 일기는 이미 친구들에게 알렸어요' : r && r.friends ? '친구 ' + r.friends + '명에게 알렸어요' : '알릴 친구가 없어요');
+  } catch (e) { toast(e && e.code === 'private' ? '비밀 일기는 알릴 수 없어요' : '알리지 못했어요. 잠시 뒤 다시 해 주세요'); }
 }
 function fhydrate(root){
   if (!FRAPI) return;
@@ -2137,10 +2153,13 @@ function stripHTML(date, ph){
 function secDiary(date){
   const d = S.days[date] || {}, ph = d.photos || [];
   let inner;
-  if (d.locked) {
+  if (date !== today() && !hasDiary(d)) {
+    // 다른 날을 눌러 둔 채로 실수로 쓰지 않게: 오늘이 아닌 날은 일기 창을 열어서만 쓴다
+    inner = '<p class="empty">이날 쓴 일기가 없어요. <button class="link" data-act="diary-open" data-date="' + date + '">이날 일기 쓰기</button></p>';
+  } else if (d.locked || date !== today()) {
     inner = (d.mood ? '<span class="dl-mood">' + esc(d.mood) + '</span>' : '') +
       (d.diary && d.diary.trim() ? '<p class="diary-view">' + esc(d.diary.trim()) + '</p>' : '') + stripHTML(date, ph) +
-      '<div class="diary-acts"><button class="txt-btn" data-act="diary-open" data-date="' + date + '">' + ICON.cam + (ph.length ? '사진 ' + ph.length + '장 · 크게 보기' : '크게 보기') + '</button><button class="btn-ghost" data-act="diary-unlock" data-date="' + date + '">수정하기</button></div>';
+      '<div class="diary-acts"><button class="txt-btn" data-act="diary-open" data-date="' + date + '">' + ICON.cam + (ph.length ? '사진 ' + ph.length + '장 · 크게 보기' : '크게 보기') + '</button><button class="btn-ghost" data-act="' + (date === today() ? 'diary-unlock' : 'diary-open') + '" data-date="' + date + '">수정하기</button></div>';
   } else {
     inner = '<div class="moods" role="group" aria-label="기분">' + moodsHTML(date, d) + '</div>' +
       '<textarea class="diary" data-date="' + date + '" rows="3" placeholder="한 줄도 좋고, 길게 써도 좋아요">' + esc(d.diary || '') + '</textarea>' + stripHTML(date, ph) +
@@ -2165,13 +2184,16 @@ function photosHTML(date, d){
 function diaryHTML(){
   const date = UI.sheet.date, d = S.days[date] || {}, locked = !!d.locked;
   const yr = pd(date).getFullYear() !== new Date().getFullYear() ? '<div class="dz-y">' + pd(date).getFullYear() + '년</div>' : '';
-  return '<div class="sheet-h"><div>' + yr + '<div class="dz-d">' + fmtLong(date) + '</div></div><div class="sh-r">' + pubBtn(date) + '<button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div></div>' +
+  return '<div class="sheet-h"><div>' + yr + '<label class="dz-dl" title="날짜 바꾸기"><span class="dz-d">' + fmtLong(date) + '</span>' + ICON.down + '<input type="date" data-dmove="' + date + '" value="' + date + '" aria-label="일기 날짜 바꾸기"></label></div><div class="sh-r">' + pubBtn(date) + '<button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div></div>' +
     (locked ? (d.mood ? '<div class="dl-mood" style="margin:6px 0 4px">' + esc(d.mood) + '</div>' : '') + (d.diary && d.diary.trim() ? '<p class="diary-view big">' + esc(d.diary.trim()) + '</p>' : '')
       : '<div class="moods" id="dz-moods" role="group" aria-label="기분">' + moodsHTML(date, d) + '</div><textarea class="diary big" data-min="220" data-date="' + date + '" placeholder="오늘 있었던 일, 마음에 남은 것">' + esc(d.diary || '') + '</textarea><div class="saved"></div>') +
     '<div id="dz-photos">' + photosHTML(date, d) + '</div>' +
     (d.pub && frHas() ? commentsHTML(FRAPI.uid(), date) : '') +
-    '<div class="sheet-acts">' + (locked ? '<button class="btn-ghost" style="flex:1;justify-content:center;padding:13px" data-act="diary-unlock" data-date="' + date + '">수정하기</button>'
-      : '<button class="btn wide" data-act="diary-done" data-date="' + date + '"' + (hasDiary(d) ? '' : ' disabled') + '>마치기</button>') + '</div>';
+    (UI.diaryDel === date
+      ? '<div class="cat-confirm" style="margin-top:18px"><p>이날 일기를 지울까요?<small>글, 기분, 사진이 모두 지워져요.</small></p><div class="row-btns"><button class="btn-ghost" data-act="diary-del-x">취소</button><button class="btn-ghost danger" data-act="diary-del-yes" data-date="' + date + '">지우기</button></div></div>'
+      : '<div class="sheet-acts">' + (locked ? '<button class="btn-ghost" style="flex:1;justify-content:center;padding:13px" data-act="diary-unlock" data-date="' + date + '">수정하기</button>' + (canTell(date) ? '<button class="btn-ghost strong" style="flex:1;justify-content:center;padding:13px" data-act="diary-tell" data-date="' + date + '">친구에게 알리기</button>' : '')
+        : '<button class="btn wide" data-act="diary-done" data-date="' + date + '"' + (hasDiary(d) ? '' : ' disabled') + '>마치기</button>') +
+        (hasDiary(d) ? '<button class="del" data-act="diary-del" data-date="' + date + '">지우기</button>' : '') + '</div>');
 }
 function refreshDiary(){
   if (!UI.sheet || UI.sheet.type !== 'diary') return;
@@ -2181,7 +2203,30 @@ function refreshDiary(){
   syncDoneBtns(date);
 }
 function syncDoneBtns(date){ const ok = hasDiary(S.days[date]); document.querySelectorAll('[data-act="diary-done"][data-date="' + date + '"]').forEach(b => { b.disabled = !ok; }); }
-function openDiary(date){ UI.sheet = { type: 'diary', date }; renderSheet(); }
+function openDiary(date){ UI.diaryDel = null; UI.sheet = { type: 'diary', date }; renderSheet(); }
+const DIARY_KEYS = ['mood', 'diary', 'photos', 'cover', 'locked', 'pub'];
+// 일기를 다른 날로 옮긴다 (글·기분·사진·공개 여부). 습관 기록 같은 다른 것은 그 날에 그대로
+function moveDiary(from, to){
+  if (!isDate(to) || from === to) return;
+  flushDiary(from);
+  const src = S.days[from];
+  if (!hasDiary(src)) { UI.sheet = { type: 'diary', date: to }; renderSheet(); return; }
+  if (hasDiary(S.days[to])) { toast(fmtMD(to) + '에는 이미 일기가 있어요'); renderSheet(); return; }
+  const dst = S.days[to] || (S.days[to] = {});
+  DIARY_KEYS.forEach(k => { if (src[k] !== undefined) { dst[k] = src[k]; delete src[k]; } });
+  putDay(from); putDay(to);
+  UI.sheet = { type: 'diary', date: to }; renderSheet(); render(true);
+  toast(fmtMD(to) + ' 일기로 옮겼어요', { label: '되돌리기', fn: () => moveDiary(to, from) });
+}
+function deleteDiary(date){
+  flushDiary(date);
+  const d = S.days[date]; if (!hasDiary(d)) return;
+  const snap = {}; DIARY_KEYS.forEach(k => { if (d[k] !== undefined) { snap[k] = d[k]; delete d[k]; } });
+  putDay(date); UI.diaryDel = null; UI.sheet = null; renderSheet(); render(true);
+  let undone = false;
+  toast('일기를 지웠어요', { label: '되돌리기', fn: () => { undone = true; const dd = S.days[date] || (S.days[date] = {}); Object.assign(dd, snap); putDay(date); render(true); } });
+  setTimeout(() => { if (!undone) (snap.photos || []).forEach(ph => purgePhoto(ph)); }, 7000);
+}
 function flushDiary(date){ if (diaryTimers[date]) { clearTimeout(diaryTimers[date]); diaryTimers[date] = null; } }
 function openLightbox(date, pid){
   const d = S.days[date], p = d && d.photos ? d.photos.find(x => x.id === pid) : null; if (!p) return;
@@ -3349,12 +3394,18 @@ document.addEventListener('click', e => {
     case 'push-test': pushTest(); break;
     case 'nf-ev': S.settings.notify = Object.assign(normNotify(S.settings.notify), { eventMin: Number(b.dataset.v) }); putSettings(); renderSheet(); break;
     case 'diary-open': openDiary(b.dataset.date); break;
+    case 'diary-del': UI.diaryDel = b.dataset.date; renderSheet(); break;
+    case 'diary-tell': tellFriends(b.dataset.date); break;
+    case 'diary-del-x': UI.diaryDel = null; renderSheet(); break;
+    case 'diary-del-yes': deleteDiary(b.dataset.date); break;
     case 'diary-done': {
       const date = b.dataset.date; flushDiary(date);
       const d = S.days[date]; if (!hasDiary(d)) break;
       d.locked = true; putDay(date);
       if (UI.sheet && UI.sheet.type === 'diary') renderSheet();
-      render(true); toast('오늘의 일기를 마쳤어요'); break;
+      render(true);
+      if (canTell(date)) toast('일기를 마쳤어요', { label: '친구에게 알리기', fn: () => tellFriends(date) }); else toast('오늘의 일기를 마쳤어요');
+      break;
     }
     case 'diary-unlock': {
       const date = b.dataset.date, d = S.days[date]; if (!d) break;
@@ -3368,7 +3419,7 @@ document.addEventListener('click', e => {
     case 'diary-pub': {
       const dt = b.dataset.date, d = S.days[dt] || (S.days[dt] = {});
       d.pub = !d.pub; putDay(dt); render(true); if (UI.sheet && UI.sheet.type === 'diary') renderSheet();
-      toast(d.pub ? '이날 일기를 친구가 볼 수 있어요' : '이날 일기는 나만 봐요');
+      toast(d.pub ? '친구에게 공개했어요' : '비밀 일기로 바꿨어요. 나만 볼 수 있어요');
       break;
     }
     case 'fd-open': { const x = FR.dmap[b.dataset.k]; if (!x) break; UI.sheet = { type: 'fdiary', x, ret: UI.sheet && UI.sheet.type === 'fpage' ? UI.sheet : null }; renderSheet(); break; }
@@ -3472,6 +3523,7 @@ document.addEventListener('change', e => {
   else if (t.hasAttribute('data-hn')) { S.settings.showHolidayNames = t.checked; putSettings(); render(); }
   else if (t.dataset.fr === 'name' && FRAPI) { const v = t.value.trim().slice(0, 20); if (FR.ov && FR.ov.me) FR.ov.me.name = v; FRAPI.rpc('set_my_name', { p_name: v }).then(() => toast('이름을 저장했어요')).catch(() => toast('이름을 저장하지 못했어요')); }
   else if (t.dataset.fr === 'code') { UI.frCode = t.value.trim().toUpperCase(); }
+  else if (t.dataset.dmove) { moveDiary(t.dataset.dmove, t.value); }
   else if (t.dataset.hb === 'remind') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.remind = t.value || null; putSettings(); renderSheet(); } }
   else if (t.dataset.hb === 'cat') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.cat = t.value || null; putSettings(); render(); } }
   else if (t.dataset.hb === 'slot') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.slot = t.value; putSettings(); } }
