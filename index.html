@@ -537,6 +537,12 @@ body[data-tab="rec"] #fab{display:none}
 .sec-h .mini-btn.pub{margin-left:auto;margin-right:4px}
 .mini-btn.pub{background:color-mix(in srgb,var(--hl-2) 30%,var(--paper));border-color:transparent}
 .mini-btn.pub.secret{background:var(--paper-2);color:var(--ink-2)}
+.pub-pick{margin:6px 0 12px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--hl-2) 16%,var(--paper))}
+.pub-pick p{margin:0 0 8px;font-size:13.5px;color:var(--ink-2)}
+.pub-pick .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.dtabs{margin:0 0 12px}
+.diary.sec{background:color-mix(in srgb,var(--hl-5) 12%,var(--paper-2))}
+.pub-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;color:var(--ink-3)}
 .dv-who{margin:16px 0 0}.dv-who + .dv-top{margin-top:12px}
 .fd-list{margin-top:14px}
 .fd{display:block;width:100%;text-align:left;padding:14px 0;border-top:1px solid var(--line)}.fd:first-child{border-top:0}
@@ -556,6 +562,42 @@ body[data-tab="rec"] #fab{display:none}
 .board .pgrid{margin-bottom:0}
 .cab-empty{margin-top:12px;padding:26px 18px;border-radius:20px;background:var(--paper-2);text-align:center}
 .cab-empty p{margin:0 0 14px;color:var(--ink-2);line-height:1.6;font-size:14.5px}
+.dz-flex{display:flex;align-items:center;justify-content:space-between}.dz-flex .mini-btn{font-family:var(--f-ui)}
+.mt-list{display:grid;gap:10px;margin-top:12px}
+.mt-card{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--hl-4) 14%,var(--paper));box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--hl-4) 30%,transparent)}
+.mt-card.fixed{background:color-mix(in srgb,var(--hl-1) 18%,var(--paper));box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--hl-1) 40%,transparent)}
+.mt-top{display:flex;align-items:center;gap:8px}.mt-top b{font-size:16px}
+.mt-badge{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--red);color:#fff}
+.mt-sub{font-size:13px;color:var(--ink-2);margin-top:3px}
+.mt-h{margin:2px 0 0;font-family:"Gowun Dodum",var(--f-ui);font-size:24px;font-weight:400}
+.mt-meta{margin:6px 0 10px;font-size:13.5px;color:var(--ink-2);line-height:1.9}
+.mt-who{display:inline-block;margin-right:6px;padding:1px 9px;border-radius:999px;background:var(--paper-2);font-size:12.5px}.mt-who.wait{opacity:.55}
+.mt-inv{margin-top:12px;padding:16px;border-radius:18px;background:color-mix(in srgb,var(--hl-4) 14%,var(--paper))}.mt-inv p{margin:0 0 12px;line-height:1.6}
+.mt-tabs{margin:4px 0 6px}
+.mt-fixed{margin:12px 0 4px;padding:13px 15px;border-radius:16px;background:color-mix(in srgb,var(--hl-1) 30%,var(--paper));font-weight:600}.mt-fixed small{display:block;font-weight:400;font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.mt-best{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
+.mt-b{text-align:left;padding:10px 12px;border-radius:14px;background:var(--paper-2)}.mt-b b{display:block;font-size:14.5px}.mt-b span{font-size:12.5px;color:var(--ink-2)}
+.mt-b.all{background:color-mix(in srgb,var(--hl-2) 32%,var(--paper))}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.mcal .wd-l{font-size:11px;color:var(--ink-3);text-align:center}.mcal .wd-l.sun{color:var(--red)}
+.mc{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:color-mix(in srgb,var(--hl-2) calc(var(--r) * 70%),var(--paper-2));font-size:13px}
+.mc i{font-style:normal;font-size:10px;color:var(--ink-2)}.mc.out{background:none}.mc.past{opacity:.4}
+.mc.sel{box-shadow:inset 0 0 0 2px var(--ink)}.mc.fx{box-shadow:inset 0 0 0 2px var(--hl-1)}
+.mt-dd{margin-top:14px;padding:14px;border-radius:16px;background:var(--paper-2)}.mt-dd > b{font-size:15px}
+.mt-slot{padding:10px 0 4px;border-top:1px dashed var(--line);margin-top:10px}.mt-slot:first-of-type{border-top:0}
+.mt-sl{display:flex;justify-content:space-between;font-size:14px}.mt-sl span{font-weight:600}
+.mt-ppl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.mt-ppl span{font-size:12.5px;padding:2px 9px;border-radius:999px}
+.mt-ppl .ok{background:color-mix(in srgb,var(--hl-2) 35%,var(--paper))}.mt-ppl .no{background:var(--paper);color:var(--ink-3);text-decoration:line-through}
+.mt-acts{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.bd-new{margin-top:10px;padding:12px;border-radius:16px;background:var(--paper-2)}.bd-new textarea{width:100%;resize:vertical;min-height:58px;background:transparent;border:0}
+.bd-ph{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bd-ph span{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;background:var(--paper)}
+.bd-ph img{width:100%;height:100%;object-fit:cover}.bd-ph .up{display:grid;place-items:center;font-size:11px;color:var(--ink-3)}.bd-ph .tb{position:absolute;top:2px;right:2px}
+.bd-acts{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.bd-post{padding:16px 0;border-bottom:1px solid var(--line)}
+.bd-h{display:flex;align-items:center;gap:8px}.bd-h b{font-size:14.5px}.bd-h span{font-size:12.5px;color:var(--ink-3)}.bd-h .icon-btn{margin-left:auto}
+.bd-post p{margin:6px 0 0;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
+.bd-grid{display:grid;gap:4px;margin-top:10px;border-radius:14px;overflow:hidden}.bd-grid.n1{grid-template-columns:1fr}.bd-grid.n2{grid-template-columns:1fr 1fr}.bd-grid.n3{grid-template-columns:1fr 1fr 1fr}
+.bd-grid button{aspect-ratio:1;background:var(--paper-2)}.bd-grid.n1 button{aspect-ratio:4/3}.bd-grid img{width:100%;height:100%;object-fit:cover;display:block}
 .cab{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:16px;padding:10px;border-radius:22px;background:var(--paper-2)}
 .drawer{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:112px;padding:15px 15px 28px;border-radius:15px;text-align:left;
   background:color-mix(in srgb,var(--dc) 34%,var(--paper));box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--dc) 45%,transparent),0 1px 0 rgba(0,0,0,.03);transition:transform .15s}
@@ -567,13 +609,25 @@ body[data-tab="rec"] #fab{display:none}
 .fp-h{display:flex;align-items:flex-start;justify-content:space-between;margin:-4px -4px 4px;padding:16px 16px 20px;border-radius:18px;background:color-mix(in srgb,var(--dc) 34%,var(--paper));position:relative}
 .fp-h::after{content:'';position:absolute;left:50%;bottom:9px;width:34px;height:6px;border-radius:4px;transform:translateX(-50%);background:color-mix(in srgb,var(--dc) 70%,var(--ink) 30%);opacity:.5}
 .fp-h small{font-size:12px;color:var(--ink-2)}.fp-h h2{margin:2px 0 0;font-family:var(--f-display);font-size:26px}
-.fp-sec{padding:18px 0 4px}.fp-sec + .fp-sec{border-top:1px solid var(--line);margin-top:10px}
+.fp-sec{padding:18px 0 4px}
+.fp-edit{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--paper) 70%,transparent);border-color:transparent}.fp-edit svg{width:13px;height:13px}
+.fp-ed{margin:10px 0 0;padding:14px;border-radius:16px;background:var(--paper-2);display:grid;gap:12px}
+.fp-row{display:flex;align-items:flex-start;gap:12px}.fp-row > span{flex:none;width:34px;font-size:13px;color:var(--ink-2);padding-top:8px}
+.fp-row .in-text,.fp-row .chips{flex:1;min-width:0}.fp-row .chips{margin:0}
+.fm-new{max-width:120px;padding:5px 10px!important}
+.sws{display:flex;flex-wrap:wrap;gap:9px;padding-top:4px}
+.sw-c{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--c) 55%,var(--paper));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent)}
+.sw-c[aria-pressed="true"]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.cab-g + .cab-g{margin-top:16px}.cab-l{display:inline-block;margin:14px 0 0 4px;font-family:"Gowun Dodum",var(--f-ui);font-size:14.5px;color:var(--ink-2)}.cab-g .cab{margin-top:6px}.fp-sec + .fp-sec{border-top:1px solid var(--line);margin-top:10px}
 .fp-sec h3{font-size:14px;font-weight:600;margin:0 0 6px}.fp-sec h3 small{color:var(--ink-3);font-weight:500;margin-left:3px}
 .fp-t{display:flex;align-items:center;justify-content:space-between}.fp-t h3{margin:0}
 .fp-sec .hrec{padding:12px 0}.fp-sec .hrec:last-child{border-bottom:0}
 .fp-sec .hgrid{grid-template-columns:repeat(7,16px);gap:4px;margin-top:9px}.fp-sec .hc{width:16px;height:16px;border-radius:5px}.fp-sec .hgrid .hw{font-size:10px}
 .cm-sec{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}.cm-sec h3{font-size:14px;font-weight:600;margin:0 0 8px}.cm-sec h3 small{color:var(--ink-3);font-weight:500;margin-left:3px}
 .cm{display:flex;align-items:flex-start;gap:8px;padding:7px 0}.cm > div{flex:1;min-width:0}.cm b{font-size:13px}.cm p{margin:2px 0 0;font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm.rep{margin-left:22px;padding-left:12px;border-left:2px solid var(--line)}
+.cm-r{font-size:12px;color:var(--ink-3);margin-top:3px;padding:0}
+.cm-to{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--ink-2)}.cm-to .link{margin-left:auto;font-size:12.5px}
 .cm-add{display:flex;gap:8px;align-items:center;margin-top:8px}.cm-add .in-text{flex:1;min-width:0}
 .fr-card{padding:14px 0;border-top:1px dashed var(--line)}.fr-card:first-of-type{border-top:0}
 .fr-top{display:flex;align-items:center;gap:8px}.fr-top b{font-size:15.5px}.fr-sum{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}.fr-top .mini-btn{margin-left:auto}
@@ -888,6 +942,9 @@ function normSettings(s){
     showHolidayNames: !!s.showHolidayNames,
     weekStart: s.weekStart === 'mon' ? 'mon' : 'sun',
     habitGroup: s.habitGroup === 'cat' ? 'cat' : 'slot',
+    frMeta: s.frMeta && typeof s.frMeta === 'object' ? Object.fromEntries(Object.entries(s.frMeta).filter(([k, v]) => k && v && typeof v === 'object').map(([k, v]) => [k, {
+      nick: typeof v.nick === 'string' ? v.nick.slice(0, 20) : '', group: typeof v.group === 'string' ? v.group.slice(0, 12) : '', color: PALETTE.includes(v.color) ? v.color : '' }])) : {},
+    frGroups: Array.isArray(s.frGroups) ? s.frGroups.filter(g => typeof g === 'string' && g.trim()).map(g => g.trim().slice(0, 12)) : [],
     moodsExtra: Array.isArray(s.moodsExtra) ? s.moodsExtra.filter(x => typeof x === 'string' && x && x.length <= 16).slice(0, 6) : [],
     tipDone: !!s.tipDone,
     postit: s.postit !== false,
@@ -920,7 +977,7 @@ function loadLocal(){
   S.items = d.items && typeof d.items === 'object' ? d.items : {};
   S.days = d.days && typeof d.days === 'object' ? d.days : {};
 }
-function isEmptyDay(v){ return !v || (!v.mood && !v.vac && !(v.diary && v.diary.trim()) && !(v.photos && v.photos.length) && !(v.habits && Object.keys(v.habits).length)); }
+function isEmptyDay(v){ return !v || (!v.mood && !v.vac && !(v.diary && v.diary.trim()) && !(v.sec && v.sec.trim()) && !(v.photos && v.photos.length) && !(v.habits && Object.keys(v.habits).length)); }
 
 function persist(kind, id, data){
   lsWrite();
@@ -930,7 +987,7 @@ function persist(kind, id, data){
 }
 function putItem(it){ S.items[it.id] = it; persist('item', it.id, it); }
 function delItem(id){ delete S.items[id]; persist('item', id, null); }
-function putDay(date){ dirtyDays.delete(date); const v = S.days[date]; if (v && v.pub === undefined && date >= '2026-12-07' && hasDiary(v)) v.pub = true; /* 일기는 기본 친구 공개 (이 기능 이전 일기는 그대로 비공개) */ if (isEmptyDay(v)) delete S.days[date]; persist('day', date, isEmptyDay(v) ? null : v); }
+function putDay(date){ dirtyDays.delete(date); const v = S.days[date]; if (isEmptyDay(v)) delete S.days[date]; persist('day', date, isEmptyDay(v) ? null : v); }
 let setTimer = null;
 function putSettings(){
   settingsDirty = true;
@@ -1718,6 +1775,18 @@ const FRAPI = hasServer ? {
   poke: (to, msg) => FRAPI.fn({ action: 'poke', to, msg }),
   comment: id => FRAPI.fn({ action: 'comment', id }),
   notifyDiary: day => FRAPI.fn({ action: 'diary', day }),
+  meetNotify: (id, ev) => FRAPI.fn({ action: 'meet', id, ev }),
+  pull: () => { try { pull(false).then(() => render()).catch(() => {}); } catch (e) {} },
+  // 게시판 사진: 내 폴더에 원본과 작은 사진을 올리고 {id, t}를 돌려준다
+  uploadPhoto: async file => {
+    const { im, u } = await loadImg(file);
+    const full = await toJpeg(im, 1600, .82), th = await toJpeg(im, 440, .78);
+    URL.revokeObjectURL(u);
+    const id = 'p' + uid(), t = id + 't', base = store.user.id + '/';
+    for (const [k, b] of [[id, full], [t, th]]) { const { error } = await store.sb.storage.from('photos').upload(base + k + '.jpg', b, { contentType: 'image/jpeg', upsert: true }); if (error) throw error; }
+    FRAPI._ph[base + t + '.jpg'] = URL.createObjectURL(th); FRAPI._ph[base + id + '.jpg'] = URL.createObjectURL(full);
+    return { id, t };
+  },
   // 친구의 공개 일기 사진 (서버가 공개한 날의 사진만 내려준다)
   _ph: {},
   photo: async path => {
@@ -1779,15 +1848,165 @@ function frCardsHTML(){
       const on = x.st === 'done' || (x.wk && x.wk.n >= x.wk.of);
       return '<span class="fr-h' + (on ? ' on' : x.st === 'rest' || x.st === 'moved' ? ' off' : '') + '">' + esc(x.h.emoji || '') + ' ' + esc(x.h.name) + (x.wk ? '<small>' + x.wk.n + '/' + x.wk.of + '</small>' : x.st === 'rest' ? '<small>쉼</small>' : x.st === 'moved' ? '<small>미룸</small>' : '') + '</span>';
     }).join('') : '<span class="note">오늘 챙길 습관이 없어요</span>';
-    return '<div class="fr-card"><div class="fr-top"><b>' + esc(f.name || '이름 없음') + '</b>' + (daily.length ? '<span class="fr-sum">' + done + '/' + daily.length + '</span>' : '') +
+    return '<div class="fr-card"><div class="fr-top"><b>' + esc(frName(f.id, f.name)) + '</b>' + (daily.length ? '<span class="fr-sum">' + done + '/' + daily.length + '</span>' : '') +
       (open ? '' : '<button class="mini-btn" data-act="fr-poke" data-id="' + esc(f.id) + '">콕 찌르기</button>') + '</div><div class="fr-hs">' + pills + '</div>' +
       (open ? '<div class="fr-poke"><input class="in-text" data-fr="msg" maxlength="40" value="' + esc(FR.msg || '') + '" placeholder="오늘 습관 챙기셨나요?" enterkeyhint="send" autocomplete="off" aria-label="보낼 말"><button class="btn-ghost" data-act="fr-send" data-id="' + esc(f.id) + '"' + (FR.sending ? ' disabled' : '') + '>보내기</button></div><p class="note" style="margin:6px 0 0">비워 두면 ‘오늘 습관 챙기셨나요?’로 가요. <button class="link" data-act="fr-poke-x">취소</button></p>' : '') + '</div>';
   }).join('');
 }
 const frRedraw = () => { render(); if (UI.sheet && (UI.sheet.type === 'friends' || UI.sheet.type === 'fpage')) renderSheet(); };
 /* 친구 서랍장: 친구마다 서랍 하나. 열면 그 친구의 오늘 습관, 습관 기록, 공유한 일기 */
-const frColor = uid => { const L = frList(), i = Math.max(0, L.findIndex(f => f.id === uid)); return 'var(--' + PALETTE[(i * 3 + 1) % PALETTE.length] + ')'; };
+const frMeta = uid => (S.settings.frMeta || {})[uid] || {};
+const frName = (uid, fallback) => frMeta(uid).nick || fallback || ((frList().find(f => f.id === uid) || {}).name) || '이름 없음';
+const frColorKey = uid => { const m = frMeta(uid); if (m.color) return m.color; const L = frList(), i = Math.max(0, L.findIndex(f => f.id === uid)); return PALETTE[(i * 3 + 1) % PALETTE.length]; };
+const frColor = uid => 'var(--' + frColorKey(uid) + ')';
+const frGroupOf = uid => frMeta(uid).group || '친구';
+function setFrMeta(uid, patch){
+  const all = S.settings.frMeta = Object.assign({}, S.settings.frMeta || {});
+  all[uid] = Object.assign({ nick: '', group: '', color: '' }, all[uid] || {}, patch);
+  if (patch.group && !(S.settings.frGroups || []).includes(patch.group)) S.settings.frGroups = (S.settings.frGroups || []).concat(patch.group);
+  putSettings();
+}
+// 서랍장에 나올 그룹 순서: 정해 둔 순서 + '친구'
+const frGroups = () => { const g = (S.settings.frGroups || []).slice(); if (!g.includes('친구')) g.push('친구'); frList().forEach(f => { const x = frGroupOf(f.id); if (!g.includes(x)) g.push(x); }); return g; };
 const frEntry = (L, uid) => (L || []).find(f => f.id === uid) || null;
+
+/* ---------- 약속 잡기 + 약속 게시판 (서버가 있을 때만) ----------
+   기간·시간대를 정해 친구를 초대 → 참여한 사람들의 '바쁜 칸'(오전·오후·저녁)으로 되는 날을 찾고
+   만든 사람이 정하면 모두의 달력에 들어간다. 게시판은 참여한 사람끼리 글·사진을 올린다. */
+const MT = { list: null, at: 0, busy: false, cur: null, draft: null, post: { body: '', photos: [], up: 0 }, day: null, del: false };
+const SLOT_N = ['오전', '오후', '저녁'];
+const PICKS = [['any', '아무 때나'], ['e', '저녁'], ['a', '오후'], ['m', '오전'], ['day', '하루 종일']];
+async function loadMeets(force){
+  if (!frOn() || MT.busy) return;
+  if (!force && MT.list && Date.now() - MT.at < 60000) return;
+  MT.busy = true;
+  try { MT.list = (await FRAPI.rpc('meet_list')) || []; } catch (e) { if (!MT.list) MT.list = []; }
+  MT.busy = false; MT.at = Date.now();
+  if (UI.tab === 'inbox') render();
+}
+const mtWhen = (day, slot) => { const D = pd(day); return (D.getMonth() + 1) + '/' + D.getDate() + '(' + WD[D.getDay()] + ') ' + (slot === -1 || slot == null ? '하루 종일' : SLOT_N[slot]); };
+function meetSectionHTML(){
+  if (!frOn()) return '';
+  loadMeets();
+  const L = MT.list || [];
+  let h = '<section class="dz"><h2 class="dz-t dz-flex"><span>약속</span><button class="mini-btn" data-act="mt-new">+ 약속 잡기</button></h2>';
+  if (!MT.list) return h + '<p class="note">불러오는 중이에요</p></section>';
+  if (!L.length) return h + '<p class="note" style="margin-top:8px">친구들과 기간을 정하면 다 같이 되는 날을 찾아줘요.</p></section>';
+  return h + '<div class="mt-list">' + L.map(m => '<button class="mt-card' + (m.fixed_day ? ' fixed' : '') + '" data-act="mt-open" data-id="' + esc(m.id) + '">' +
+    '<div class="mt-top"><b>' + esc(m.title) + '</b>' + (m.state === 'invited' ? '<span class="mt-badge">초대받음</span>' : '') + '</div>' +
+    '<div class="mt-sub">' + (m.fixed_day ? '📌 ' + mtWhen(m.fixed_day, m.fixed_slot) : rangeLabel(m.a, m.b) + ' · 날짜 고르는 중') + '</div>' +
+    '<div class="mt-sub">' + (m.mine ? '내가 만든 약속' : esc(frName(null, m.owner_name)) + '님이 만든 약속') + ' · ' + m.joined + '/' + m.total + '명 참여' + (m.posts ? ' · 글 ' + m.posts : '') + '</div></button>').join('') + '</div></section>';
+}
+function openMeetNew(){
+  const t = today();
+  MT.draft = { title: '', a: addDays(t, 1), b: addDays(t, 14), pick: 'any', inv: [] };
+  UI.sheet = { type: 'mtnew' }; renderSheet();
+  setTimeout(() => { const i = $('[data-mt="title"]'); if (i) i.focus(); }, 60);
+}
+function meetNewHTML(){
+  const d = MT.draft, fs = frList();
+  return '<div class="sheet-h"><h2>약속 잡기</h2><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
+    '<input class="f-title" data-mt="title" maxlength="40" value="' + esc(d.title) + '" placeholder="무슨 약속이에요? (예: 송년회)" autocomplete="off">' +
+    '<div class="lbl">언제쯤</div><div class="fields"><label class="field">부터<input type="date" data-mt="a" value="' + d.a + '"></label><label class="field">까지<input type="date" data-mt="b" value="' + d.b + '"></label></div>' +
+    '<div class="lbl">시간대</div><div class="chips">' + PICKS.map(([v, l]) => '<button class="chip" data-act="mt-pick" data-v="' + v + '" aria-pressed="' + (d.pick === v) + '">' + l + '</button>').join('') + '</div>' +
+    '<div class="lbl">누구랑</div><div class="chips">' + (fs.length ? fs.map(f => '<button class="chip" data-act="mt-inv" data-id="' + esc(f.id) + '" aria-pressed="' + d.inv.includes(f.id) + '">' + esc(frName(f.id, f.name)) + '</button>').join('') : '<span class="note">친구를 먼저 추가해 주세요</span>') + '</div>' +
+    '<p class="note" style="margin-top:14px">초대받은 친구가 참여하면, 그 기간에 바쁜지 아닌지만 서로 보여요. 일정 제목은 안 보여요.</p>' +
+    '<div class="sheet-acts"><button class="btn wide" data-act="mt-create">만들고 초대하기</button></div>';
+}
+async function openMeet(id, tab){
+  MT.post = { body: '', photos: [], up: 0 }; MT.day = null; MT.del = false;
+  MT.cur = { id, d: null, posts: null, tab: tab || 'when' };
+  UI.sheet = { type: 'meet' }; renderSheet();
+  await loadMeet();
+}
+async function loadMeet(){
+  const c = MT.cur; if (!c || !FRAPI) return;
+  try {
+    const [d, p] = await Promise.all([FRAPI.rpc('meet_detail', { p_meet: c.id }), FRAPI.rpc('meet_posts_list', { p_meet: c.id })]);
+    if (MT.cur !== c) return;
+    c.d = d; c.posts = p || [];
+  } catch (e) { c.d = c.d || false; }
+  const a = document.activeElement;
+  if (UI.sheet && UI.sheet.type === 'meet' && !(a && a.closest && a.closest('[data-mp]'))) renderSheet();
+}
+// 되는 사람 세기
+function meetCalc(d){
+  const J = (d.members || []).filter(m => m.state === 'joined');
+  const busyAt = (uid, day, k) => { const b = d.busy && d.busy[uid] && d.busy[uid][day], m = J.find(x => x.id === uid), mm = m && m.manual && m.manual[day]; return !!((b && b[k]) || (mm && mm[k])); };
+  const units = d.pick === 'any' ? [0, 1, 2] : d.pick === 'm' ? [0] : d.pick === 'a' ? [1] : d.pick === 'e' ? [2] : [-1];
+  const free = (uid, day, u) => u === -1 ? [0, 1, 2].every(k => !busyAt(uid, day, k)) : !busyAt(uid, day, u);
+  const who = (day, u) => J.filter(m => free(m.id, day, u));
+  const cands = [];
+  for (let day = d.a; day <= d.b; day = addDays(day, 1)) units.forEach(u => cands.push({ day, u, n: who(day, u).length }));
+  return { J, units, who, busyAt, cands, best: cands.filter(c => c.n > 0 && day0(c.day)).sort((x, y) => (y.n - x.n) || (x.day < y.day ? -1 : 1)).slice(0, 4) };
+}
+const day0 = day => day >= today();
+const mName = (m, d) => m.id === d.me ? '나' : frName(m.id, m.name);
+function meetHTML(){
+  const c = MT.cur; if (!c) return '';
+  const head = t => '<div class="sheet-h"><div><div class="dz-y">약속</div><h2 class="mt-h">' + t + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>';
+  if (c.d === null) return head('') + '<p class="note">불러오는 중이에요</p>';
+  if (!c.d) return head('') + '<p class="note">이 약속을 볼 수 없어요. 지워졌거나 참여하지 않은 약속이에요.</p>';
+  const d = c.d, mine = d.role === 'owner';
+  let h = head(esc(d.title)) + '<p class="mt-meta">' + rangeLabel(d.a, d.b) + ' · ' + (PICKS.find(p => p[0] === d.pick) || ['', ''])[1] + '<br>' +
+    (d.members || []).map(m => '<span class="mt-who' + (m.state === 'joined' ? '' : ' wait') + '">' + esc(mName(m, d)) + (m.state === 'joined' ? '' : ' (초대 중)') + '</span>').join('') + '</p>';
+  if (d.role === 'invited') return h + '<div class="mt-inv"><p>‘' + esc(d.title) + '’에 초대받았어요. 참여하면 이 기간에 내가 바쁜지 아닌지만 함께하는 사람들에게 보여요.</p><div class="row-btns"><button class="btn-ghost" data-act="mt-resp" data-v="0">거절</button><button class="btn-ghost strong" data-act="mt-resp" data-v="1">참여하기</button></div></div>';
+  const np = (c.posts || []).length;
+  h += '<div class="seg sm mt-tabs" role="group">' + [['when', '날짜 정하기'], ['board', '게시판' + (np ? ' ' + np : '')]].map(([v, l]) => '<button data-act="mt-tab" data-v="' + v + '" aria-pressed="' + (c.tab === v) + '">' + l + '</button>').join('') + '</div>';
+  if (c.tab === 'board') return h + boardHTML(d);
+  const K = meetCalc(d), n = K.J.length;
+  if (d.fixed_day) h += '<div class="mt-fixed">📌 ' + mtWhen(d.fixed_day, d.fixed_slot) + '으로 정했어요<small>참여한 사람 모두의 달력에 들어갔어요</small></div>';
+  if (K.best.length) h += '<div class="lbl">되는 때</div><div class="mt-best">' + K.best.map(b => '<button class="mt-b' + (b.n === n ? ' all' : '') + '" data-act="mt-day" data-day="' + b.day + '"><b>' + mtWhen(b.day, b.u) + '</b><span>' + (b.n === n ? '모두 돼요' : n + '명 중 ' + b.n + '명') + '</span></button>').join('') + '</div>';
+  // 달력
+  const lead = leadOf(pd(d.a)), start = addDays(d.a, -lead), wks = Math.ceil((lead + daysBetween(d.a, d.b) + 1) / 7);
+  let cells = '';
+  for (let i = 0; i < wks * 7; i++) {
+    const day = addDays(start, i), inR = day >= d.a && day <= d.b;
+    if (!inR) { cells += '<span class="mc out"></span>'; continue; }
+    const top = Math.max(...K.units.map(u => K.who(day, u).length)), r = n ? top / n : 0;
+    cells += '<button class="mc' + (MT.day === day ? ' sel' : '') + (day === d.fixed_day ? ' fx' : '') + (day0(day) ? '' : ' past') + '" style="--r:' + r.toFixed(2) + '" data-act="mt-day" data-day="' + day + '"><span>' + pd(day).getDate() + '</span><i>' + top + '</i></button>';
+  }
+  h += '<div class="lbl">날짜별로 되는 사람 <small>(진할수록 많이 돼요)</small></div><div class="mcal">' + wdHead() + cells + '</div>';
+  if (MT.day) {
+    const day = MT.day, me = K.J.find(m => m.id === d.me);
+    h += '<div class="mt-dd"><b>' + fmtLong(day) + '</b>' + K.units.map(u => {
+      const ok = K.who(day, u), no = K.J.filter(m => !ok.includes(m));
+      const mineNo = me && u >= 0 && me.manual && me.manual[day] && me.manual[day][u];
+      return '<div class="mt-slot"><div class="mt-sl"><span>' + (u === -1 ? '하루 종일' : SLOT_N[u]) + '</span><b>' + ok.length + '/' + n + '</b></div>' +
+        '<div class="mt-ppl">' + ok.map(m => '<span class="ok">' + esc(mName(m, d)) + '</span>').join('') + no.map(m => '<span class="no">' + esc(mName(m, d)) + '</span>').join('') + '</div>' +
+        '<div class="mt-acts">' + (me && u >= 0 ? '<button class="link" data-act="mt-mark" data-day="' + day + '" data-u="' + u + '" data-v="' + (mineNo ? 0 : 1) + '">' + (mineNo ? '안 된다고 한 것 취소' : '나 이때 안 돼요') + '</button>' : '') +
+        (mine ? '<button class="mini-btn" data-act="mt-fix" data-day="' + day + '" data-u="' + u + '">이때로 정하기</button>' : '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  h += '<p class="note" style="margin-top:14px">각자 달력의 일정으로 바쁜 시간을 자동으로 계산해요. 일정 제목은 서로 안 보여요.</p>';
+  if (mine) h += MT.del ? '<div class="cat-confirm" style="margin-top:14px"><p>이 약속을 지울까요?<small>게시판 글과 사진도 함께 지워져요.</small></p><div class="row-btns"><button class="btn-ghost" data-act="mt-del-x">취소</button><button class="btn-ghost danger" data-act="mt-del-yes">지우기</button></div></div>'
+    : '<div class="sheet-acts"><button class="del" data-act="mt-del">약속 지우기</button></div>';
+  return h;
+}
+function boardHTML(d){
+  const c = MT.cur, P = MT.post, base = d.me + '/';
+  let h = '<div class="bd-new"><textarea class="in-text" data-mp="1" rows="2" maxlength="1000" placeholder="그날의 이야기나 사진을 남겨요">' + esc(P.body) + '</textarea>' +
+    (P.photos.length || P.up ? '<div class="bd-ph">' + P.photos.map((p, i) => '<span><img data-fph="' + esc(base + p.t + '.jpg') + '" alt=""><button class="tb rm" data-act="mp-rm" data-i="' + i + '" aria-label="빼기">' + ICON.x + '</button></span>').join('') + (P.up ? '<span class="up">올리는 중</span>' : '') + '</div>' : '') +
+    '<div class="bd-acts"><label class="txt-btn">' + ICON.cam + '사진<input type="file" accept="image/*" multiple data-mpf hidden></label><button class="btn-sm" data-act="mp-send"' + (P.up ? ' disabled' : '') + '>올리기</button></div></div>';
+  const L = c.posts || [];
+  if (!L.length) return h + '<p class="note" style="margin-top:16px">아직 글이 없어요. 추억 사진을 먼저 올려 보세요.</p>';
+  return h + L.map(p => {
+    const ph = p.photos || [];
+    return '<div class="bd-post"><div class="bd-h"><b>' + esc(p.mine ? '나' : frName(p.uid, p.name)) + '</b><span>' + fmtShort(ds(new Date(p.at))) + '</span>' + (p.mine || d.role === 'owner' ? '<button class="icon-btn sm" data-act="mp-del" data-id="' + p.id + '" aria-label="지우기">' + ICON.x + '</button>' : '') + '</div>' +
+      (p.body ? '<p>' + esc(p.body) + '</p>' : '') +
+      (ph.length ? '<div class="bd-grid n' + Math.min(ph.length, 3) + '">' + ph.map(x => '<button data-act="fph-view" data-path="' + esc(p.uid + '/' + x.id + '.jpg') + '"><img data-fph="' + esc(p.uid + '/' + (x.t || x.id) + '.jpg') + '" alt=""></button>').join('') + '</div>' : '') + '</div>';
+  }).join('');
+}
+async function meetDo(fn, after){ try { await fn(); } catch (e) { toast('잘 안 됐어요. 잠시 뒤 다시 해 주세요'); } if (after) after(); }
+async function addPostPhotos(files){
+  files = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(f.name));
+  if (!files.length || !FRAPI) return;
+  MT.post.up += files.length; renderSheet();
+  for (const f of files) {
+    try { const r = await FRAPI.uploadPhoto(f); MT.post.photos.push(r); } catch (e) { toast('사진을 올리지 못했어요'); }
+    MT.post.up--; renderSheet();
+  }
+}
 function friendCabinetHTML(){
   if (!FRAPI) return '<p class="note">친구 기능은 로그인해서 쓰는 하루 수첩 앱에서만 돼요.</p>';
   if (!frOn()) return '<p class="note">로그인하면 친구와 서랍을 나눌 수 있어요.</p>';
@@ -1800,13 +2019,16 @@ function drawersHTML(){
   loadFriendDiaries();
   const fs = frList();
   if (!fs.length) return '<p class="empty" style="margin-top:20px">아직 친구가 없어요. 설정 → 친구에서 코드로 신청할 수 있어요.</p>';
-  return '<div class="cab">' + fs.map(f => {
+  const drawer = f => {
     const e = frEntry(FR.hb, f.id), L = e ? frToday(e) : [], ds = (FR.dia || []).filter(x => x.uid === f.id), last = ds[0];
     const dots = L.filter(x => !x.wk).map(x => '<i class="' + (x.st === 'done' ? 'on' : x.st ? 'off' : '') + '"></i>').join('');
-    return '<button class="drawer" style="--dc:' + frColor(f.id) + '" data-act="fp-open" data-uid="' + esc(f.id) + '"><span class="dw-n">' + esc(f.name || '이름 없음') + '</span>' +
+    return '<button class="drawer" style="--dc:' + frColor(f.id) + '" data-act="fp-open" data-uid="' + esc(f.id) + '"><span class="dw-n">' + esc(frName(f.id, f.name)) + '</span>' +
       '<span class="dw-s">' + (last && last.mood ? esc(last.mood) + ' ' : '') + (ds.length ? '일기 ' + ds.length + (ds.length >= 40 ? '+' : '') : '공유한 일기 없음') + '</span>' +
       (dots ? '<span class="dw-d">' + dots + '</span>' : '') + '</button>';
-  }).join('') + '</div>';
+  };
+  const groups = frGroups().map(g => [g, fs.filter(f => frGroupOf(f.id) === g)]).filter(([, l]) => l.length);
+  if (groups.length < 2) return '<div class="cab">' + fs.map(drawer).join('') + '</div>';
+  return groups.map(([g, l]) => '<div class="cab-g"><span class="cab-l">' + esc(g) + '</span><div class="cab">' + l.map(drawer).join('') + '</div></div>').join('');
 }
 async function loadFriendPage(uid, force){
   if (!frOn()) return;
@@ -1842,7 +2064,15 @@ function fpageHTML(){
   const uid = UI.sheet.uid, f = frList().find(x => x.id === uid) || { name: '' };
   const e = frEntry(FR.hb35, uid) || frEntry(FR.hb, uid), L = e ? frToday(e) : [], dia = FR.fdia[uid], open = FR.poke === uid;
   const daily = L.filter(x => !x.wk), done = daily.filter(x => x.st === 'done').length;
-  let h = '<div class="fp-h" style="--dc:' + frColor(uid) + '"><div><small>친구</small><h2>' + esc(f.name || '이름 없음') + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>';
+  const m = frMeta(uid);
+  let h = '<div class="fp-h" style="--dc:' + frColor(uid) + '"><div><small>' + esc(frGroupOf(uid)) + (m.nick && f.name && m.nick !== f.name ? ' · ' + esc(f.name) : '') + '</small><h2>' + esc(frName(uid, f.name)) + '</h2></div>' +
+    '<div class="sh-r"><button class="mini-btn fp-edit" data-act="fp-edit" aria-expanded="' + !!UI.fpEdit + '">' + ICON.pen + '꾸미기</button><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div></div>';
+  if (UI.fpEdit) h += '<div class="fp-ed">' +
+    '<label class="fp-row"><span>별명</span><input class="in-text" data-fm="nick" data-uid="' + esc(uid) + '" maxlength="20" value="' + esc(m.nick || '') + '" placeholder="' + esc(f.name || '별명') + '" autocomplete="off"></label>' +
+    '<div class="fp-row"><span>그룹</span><div class="chips">' + frGroups().map(g => '<button class="chip" data-act="fm-group" data-uid="' + esc(uid) + '" data-v="' + esc(g) + '" aria-pressed="' + (frGroupOf(uid) === g) + '">' + esc(g) + '</button>').join('') +
+      (UI.fpNewGroup ? '<input class="in-text fm-new" data-fm="group" data-uid="' + esc(uid) + '" maxlength="12" placeholder="예: 가족" enterkeyhint="done" autocomplete="off">' : '<button class="chip add" data-act="fm-newgroup">+ 그룹</button>') + '</div></div>' +
+    '<div class="fp-row"><span>색</span><div class="sws">' + PALETTE.map(c => '<button class="sw-c" style="--c:var(--' + c + ')" data-act="fm-color" data-uid="' + esc(uid) + '" data-v="' + c + '" aria-pressed="' + (frColorKey(uid) === c) + '" aria-label="색 ' + c + '"></button>').join('') + '</div></div>' +
+    '<p class="note" style="margin:2px 0 0">별명, 그룹, 색은 나한테만 이렇게 보여요.</p></div>';
   h += '<div class="fp-sec"><div class="fp-t"><h3>오늘 습관' + (daily.length ? ' <small>' + done + '/' + daily.length + '</small>' : '') + '</h3>' + (open ? '' : '<button class="mini-btn" data-act="fr-poke" data-id="' + esc(uid) + '">콕 찌르기</button>') + '</div>' +
     '<div class="fr-hs">' + (L.length ? L.map(x => { const on = x.st === 'done' || (x.wk && x.wk.n >= x.wk.of); return '<span class="fr-h' + (on ? ' on' : x.st === 'rest' || x.st === 'moved' ? ' off' : '') + '">' + esc(x.h.emoji || '') + ' ' + esc(x.h.name) + (x.wk ? '<small>' + x.wk.n + '/' + x.wk.of + '</small>' : x.st === 'rest' ? '<small>쉼</small>' : x.st === 'moved' ? '<small>미룸</small>' : '') + '</span>'; }).join('') : '<span class="note">' + (e ? '오늘 챙길 습관이 없어요' : '불러오는 중이에요') + '</span>') + '</div>' +
     (open ? '<div class="fr-poke"><input class="in-text" data-fr="msg" maxlength="40" value="' + esc(FR.msg || '') + '" placeholder="오늘 습관 챙기셨나요?" enterkeyhint="send" autocomplete="off" aria-label="보낼 말"><button class="btn-ghost" data-act="fr-send" data-id="' + esc(uid) + '"' + (FR.sending ? ' disabled' : '') + '>보내기</button></div><p class="note" style="margin:6px 0 0">비워 두면 ‘오늘 습관 챙기셨나요?’로 가요. <button class="link" data-act="fr-poke-x">취소</button></p>' : '') + '</div>';
@@ -1857,18 +2087,36 @@ function fpageHTML(){
 }
 /* 공개 일기와 댓글 */
 const frHas = () => frOn() && frList().length > 0;
+// 공개 대상: d.pub = true 이고 d.to = [친구 id] 에 든 친구만 본다. 기본은 나만 보기
+const pubTo = d => d && d.pub ? (Array.isArray(d.to) ? d.to.filter(id => frList().some(f => f.id === id)) : frList().map(f => f.id)) : [];
 function pubBtn(date){
   const d = S.days[date] || {};
-  if (!frHas() || !hasDiary(d)) return '';
-  return '<button class="mini-btn pub' + (d.pub ? '' : ' secret') + '" data-act="diary-pub" data-date="' + date + '" title="누르면 바뀌어요">' + (d.pub ? '친구 공개' : '🔒 비밀 일기') + '</button>';
+  if (!frHas() || !hasMain(d) || UI.diaryTab === 'sec') return '';
+  const to = pubTo(d), names = to.map(id => frName(id));
+  const label = !to.length ? '🔒 나만 보기' : to.length === frList().length && to.length > 1 ? '친구 모두에게 공개' : names.length === 1 ? names[0] + '에게 공개' : names[0] + ' 외 ' + (names.length - 1) + '명';
+  return '<button class="mini-btn pub' + (to.length ? '' : ' secret') + '" data-act="diary-pub" data-date="' + date + '" aria-expanded="' + (UI.pubPick === date) + '">' + esc(label) + '</button>';
+}
+// 공개 버튼을 누르면 그 아래에 누구에게 보여줄지 고르는 줄
+function pubPickHTML(date){
+  if (UI.pubPick !== date || !frHas()) return '';
+  const to = pubTo(S.days[date]), fs = frList(), all = to.length === fs.length;
+  return '<div class="pub-pick"><p>누구에게 보여줄까요?</p><div class="chips">' +
+    (fs.length > 1 ? '<button class="chip" data-act="pub-all" data-date="' + date + '" aria-pressed="' + all + '">모두</button>' : '') +
+    fs.map(f => '<button class="chip" data-act="pub-to" data-date="' + date + '" data-id="' + esc(f.id) + '" aria-pressed="' + to.includes(f.id) + '">' + esc(frName(f.id, f.name)) + '</button>').join('') +
+    '</div><div class="pub-foot"><span>' + (to.length ? '고른 친구만 볼 수 있어요' : '지금은 나만 봐요') + '</span><button class="link" data-act="pub-done">완료</button></div></div>';
+}
+function setPubTo(date, ids){
+  const d = S.days[date]; if (!d) return;
+  if (ids.length) { d.pub = true; d.to = ids; } else { delete d.pub; delete d.to; }
+  putDay(date); render(true); if (UI.sheet && UI.sheet.type === 'diary') renderSheet();
 }
 // 공개 일기를 썼다고 친구들에게 알림 (일기 하나당 한 번)
-const canTell = date => { const d = S.days[date]; return frHas() && FRAPI && FRAPI.notifyDiary && hasDiary(d) && !!d.pub; };
+const canTell = date => { const d = S.days[date]; return frHas() && FRAPI && FRAPI.notifyDiary && hasMain(d) && pubTo(d).length > 0; };
 async function tellFriends(date){
   if (!canTell(date)) return;
   try {
     const r = await FRAPI.notifyDiary(date);
-    toast(r && r.already ? '이 일기는 이미 친구들에게 알렸어요' : r && r.friends ? '친구 ' + r.friends + '명에게 알렸어요' : '알릴 친구가 없어요');
+    toast(r && r.already ? '이 일기는 이미 알렸어요' : r && r.friends ? '친구 ' + r.friends + '명에게 알렸어요' : '알릴 친구가 없어요');
   } catch (e) { toast(e && e.code === 'private' ? '비밀 일기는 알릴 수 없어요' : '알리지 못했어요. 잠시 뒤 다시 해 주세요'); }
 }
 function fhydrate(root){
@@ -1899,7 +2147,7 @@ function friendFeedHTML(){
 function fdiaryHTML(){
   const x = UI.sheet.x; if (!x) return '';
   const ph = x.photos || [], txt = (x.diary || '').trim();
-  return '<div class="sheet-h"><div><div class="dz-y">' + esc(x.name || '이름 없음') + '</div><div class="dz-d">' + fmtLong(x.day) + '</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
+  return '<div class="sheet-h"><div><div class="dz-y">' + esc(frName(x.uid, x.name)) + '</div><div class="dz-d">' + fmtLong(x.day) + '</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
     (x.mood ? '<div class="dl-mood" style="margin:6px 0 4px">' + esc(x.mood) + '</div>' : '') + (txt ? '<p class="diary-view big">' + esc(txt) + '</p>' : '') +
     (ph.length ? '<div class="pg">' + ph.map(p => '<div class="pt-t"><button class="pv" data-act="fph-view" data-path="' + esc(x.uid + '/' + p.id + '.jpg') + '" aria-label="크게 보기"><img data-fph="' + esc(x.uid + '/' + (p.t || p.id) + '.jpg') + '" alt=""></button></div>').join('') + '</div>' : '') +
     commentsHTML(x.uid, x.day);
@@ -1908,14 +2156,20 @@ function cmListHTML(){
   const L = FR.cm && FR.cm.list;
   if (!L) return '<p class="note">불러오는 중이에요</p>';
   if (!L.length) return '<p class="note">첫 댓글을 남겨 보세요.</p>';
-  return L.map(c => '<div class="cm"><div><b>' + esc(c.name || '이름 없음') + '</b><p>' + esc(c.body) + '</p></div>' + (c.del ? '<button class="icon-btn sm" data-act="cm-del" data-id="' + c.id + '" aria-label="댓글 지우기">' + ICON.x + '</button>' : '') + '</div>').join('');
+  // 댓글 아래에 그 댓글의 답글을 모아 보여준다
+  const nm = c => esc(c.mine ? '나' : frName(c.uid, c.name));
+  const one = (c, rep) => '<div class="cm' + (rep ? ' rep' : '') + '"><div><b>' + nm(c) + '</b><p>' + esc(c.body) + '</p>' +
+    (c.mine ? '' : '<button class="cm-r" data-act="cm-reply" data-id="' + c.id + '" data-name="' + esc(frName(c.uid, c.name)) + '">답글</button>') + '</div>' +
+    (c.del ? '<button class="icon-btn sm" data-act="cm-del" data-id="' + c.id + '" aria-label="댓글 지우기">' + ICON.x + '</button>' : '') + '</div>';
+  const roots = L.filter(c => !c.parent || !L.some(x => x.id === c.parent));
+  return roots.map(r => one(r, false) + L.filter(c => c.parent === r.id).map(c => one(c, true)).join('')).join('');
 }
 function commentsHTML(owner, day){
   if (!frOn()) return '';
   const key = owner + '|' + day;
-  if (!FR.cm || FR.cm.key !== key) { FR.cm = { key, owner, day, list: null }; FR.cmMsg = ''; loadComments(); }
+  if (!FR.cm || FR.cm.key !== key) { FR.cm = { key, owner, day, list: null }; FR.cmMsg = ''; FR.reply = null; loadComments(); }
   return '<div class="cm-sec"><h3>댓글' + (FR.cm.list && FR.cm.list.length ? ' <small>' + FR.cm.list.length + '</small>' : '') + '</h3><div id="cm-list">' + cmListHTML() + '</div>' +
-    '<div class="cm-add"><input class="in-text" data-cm="1" maxlength="300" value="' + esc(FR.cmMsg || '') + '" placeholder="댓글 달기" enterkeyhint="send" autocomplete="off" aria-label="댓글"><button class="btn-ghost" data-act="cm-send">등록</button></div></div>';
+    '<div id="cm-to">' + replyToHTML() + '</div><div class="cm-add"><input class="in-text" data-cm="1" maxlength="300" value="' + esc(FR.cmMsg || '') + '" placeholder="' + (FR.reply ? esc(FR.reply.name) + '에게 답글' : '댓글 달기') + '" enterkeyhint="send" autocomplete="off" aria-label="댓글"><button class="btn-ghost" data-act="cm-send">등록</button></div></div>';
 }
 async function loadComments(){
   const cm = FR.cm; if (!cm || !FRAPI) return;
@@ -1925,12 +2179,18 @@ async function loadComments(){
   const h = $('.cm-sec h3'); if (h) h.innerHTML = '댓글' + (cm.list.length ? ' <small>' + cm.list.length + '</small>' : '');
   [FR.dia, FR.fdia[cm.owner]].forEach(L => { const f = L && L.find(x => x.uid === cm.owner && x.day === cm.day); if (f) f.nc = cm.list.length; });
 }
+const replyToHTML = () => FR.reply ? '<div class="cm-to">↳ <b>' + esc(FR.reply.name) + '</b>에게 답글 다는 중<button class="link" data-act="cm-reply-x">취소</button></div>' : '';
+function setReply(r){
+  FR.reply = r;
+  const box = $('#cm-to'); if (box) box.innerHTML = replyToHTML();
+  const i = $('[data-cm]'); if (i) { i.placeholder = r ? r.name + '에게 답글' : '댓글 달기'; if (r) i.focus(); }
+}
 async function sendComment(){
   const cm = FR.cm, body = (FR.cmMsg || '').trim(); if (!cm || !body || !FRAPI) return;
   try {
-    const id = await FRAPI.rpc('add_comment', { p_owner: cm.owner, p_day: cm.day, p_body: body });
+    const id = await FRAPI.rpc('add_comment', { p_owner: cm.owner, p_day: cm.day, p_body: body, p_parent: FR.reply ? FR.reply.id : null });
     if (!id) { toast('댓글을 달 수 없어요. 일기가 비공개로 바뀌었을 수 있어요'); return; }
-    FR.cmMsg = ''; const i = $('[data-cm]'); if (i) i.value = '';
+    FR.cmMsg = ''; const i = $('[data-cm]'); if (i) i.value = ''; setReply(null);
     FRAPI.comment(id).catch(() => {});
     await loadComments();
   } catch (e) { toast('댓글을 달지 못했어요'); }
@@ -1948,7 +2208,7 @@ function friendsTabHTML(){
   if (fs.length || outg.length) h += '<div class="set-sec"><h3>친구</h3>' +
     fs.map(x => FR.del === x.id
       ? '<div class="cat-confirm"><p>' + esc(x.name || '이름 없음') + '님과 친구를 끊을까요?<small>서로의 습관이 더 이상 안 보여요.</small></p><div class="row-btns"><button class="btn-ghost" data-act="fr-del-x">취소</button><button class="btn-ghost danger" data-act="fr-del-yes" data-id="' + esc(x.id) + '">끊기</button></div></div>'
-      : '<div class="fr-row"><span>' + esc(x.name || '이름 없음') + '</span><button class="icon-btn sm" data-act="fr-del" data-id="' + esc(x.id) + '" aria-label="친구 끊기">' + ICON.x + '</button></div>').join('') +
+      : '<div class="fr-row"><span>' + esc(frName(x.id, x.name)) + (frMeta(x.id).nick && x.name ? '<small>' + esc(x.name) + '</small>' : '') + '</span><button class="icon-btn sm" data-act="fr-del" data-id="' + esc(x.id) + '" aria-label="친구 끊기">' + ICON.x + '</button></div>').join('') +
     outg.map(x => '<div class="fr-row"><span>' + esc(x.name || '이름 없음') + '<small>수락 기다리는 중</small></span><button class="link" data-act="fr-cancel" data-id="' + esc(x.id) + '">취소</button></div>').join('') + '</div>';
   h += '<p class="note" style="margin-top:12px">친구에게는 공개한 습관과 했는지만 보여요. 일정, 할 일, 일기는 보이지 않아요.</p>';
   return h;
@@ -1962,7 +2222,7 @@ async function sendPoke(id){
   try {
     const r = await FRAPI.poke(id, msg);
     FR.poke = null;
-    toast(r && r.devices ? (f && f.name ? f.name + '님에게' : '친구에게') + ' 보냈어요' : '보냈지만 친구가 알림을 꺼 둬서 바로 못 볼 수 있어요');
+    toast(r && r.devices ? (f ? frName(f.id, f.name) + '에게' : '친구에게') + ' 보냈어요' : '보냈지만 친구가 알림을 꺼 둬서 바로 못 볼 수 있어요');
   } catch (e) {
     const c = e && (e.code || e.message) || '';
     toast(c === 'limit' ? '같은 친구에게는 6시간에 3번까지 보낼 수 있어요'
@@ -2124,7 +2384,9 @@ function removePhoto(date, pid){
   setTimeout(() => { if (!undone) purgePhoto(ph); }, 7000);
 }
 const coverOf = d => d && d.photos && d.photos.length ? (d.photos.find(x => x.id === d.cover) || d.photos[0]) : null;
-const hasDiary = v => !!(v && (v.mood || (v.diary && v.diary.trim()) || (v.photos && v.photos.length)));
+const hasMain = v => !!(v && (v.mood || (v.diary && v.diary.trim()) || (v.photos && v.photos.length)));
+const hasSec = v => !!(v && v.sec && v.sec.trim());
+const hasDiary = v => hasMain(v) || hasSec(v);
 
 /* ---------- diary ---------- */
 function moodsHTML(date, d){
@@ -2146,6 +2408,17 @@ function setCustomMood(date, m){
   d.mood = m;
   UI.moodAdd = null; putDay(date); render(true); refreshDiary();
 }
+// 하루에 일기 두 개: 공유할 수 있는 일기 + 나만 보는 비밀 일기 (친구가 있을 때)
+const secOn = d => frHas() || hasSec(d);
+function diaryTabs(date, d){
+  if (!secOn(d)) return '';
+  const tab = UI.diaryTab === 'sec' ? 'sec' : 'main';
+  return '<div class="seg sm dtabs" role="group" aria-label="일기 종류"><button data-act="diary-tab" data-v="main" aria-pressed="' + (tab === 'main') + '">일기' + (hasMain(d) ? ' ✓' : '') + '</button><button data-act="diary-tab" data-v="sec" aria-pressed="' + (tab === 'sec') + '">🔒 비밀 일기' + (hasSec(d) ? ' ✓' : '') + '</button></div>';
+}
+function secPaneHTML(date, d, big){
+  return '<textarea class="diary sec' + (big ? ' big' : '') + '" data-sec="1" data-date="' + date + '"' + (big ? ' data-min="220"' : ' rows="3"') + ' placeholder="나만 보는 이야기. 친구에게는 절대 보이지 않아요">' + esc(d.sec || '') + '</textarea>' +
+    '<p class="note" style="margin:8px 0 0">🔒 이 칸은 나만 봐요. 공유하는 일기와 따로 저장돼요.</p>';
+}
 function stripHTML(date, ph){
   if (!ph.length) return '';
   return '<div class="strip">' + ph.map(p => '<button data-act="diary-open" data-date="' + date + '" aria-label="사진 보기">' + imgTag(p, true) + '</button>').join('') + '</div>';
@@ -2153,20 +2426,22 @@ function stripHTML(date, ph){
 function secDiary(date){
   const d = S.days[date] || {}, ph = d.photos || [];
   let inner;
+  const tabs = date === today() ? diaryTabs(date, d) : '';
+  if (tabs && UI.diaryTab === 'sec') return sec('diary', '일기', tabs + secPaneHTML(date, d, false), { keep: true });
   if (date !== today() && !hasDiary(d)) {
     // 다른 날을 눌러 둔 채로 실수로 쓰지 않게: 오늘이 아닌 날은 일기 창을 열어서만 쓴다
     inner = '<p class="empty">이날 쓴 일기가 없어요. <button class="link" data-act="diary-open" data-date="' + date + '">이날 일기 쓰기</button></p>';
   } else if (d.locked || date !== today()) {
     inner = (d.mood ? '<span class="dl-mood">' + esc(d.mood) + '</span>' : '') +
-      (d.diary && d.diary.trim() ? '<p class="diary-view">' + esc(d.diary.trim()) + '</p>' : '') + stripHTML(date, ph) +
+      (d.diary && d.diary.trim() ? '<p class="diary-view">' + esc(d.diary.trim()) + '</p>' : !hasMain(d) && hasSec(d) ? '<p class="diary-view" style="color:var(--ink-3)">🔒 비밀 일기만 있어요</p>' : '') + stripHTML(date, ph) +
       '<div class="diary-acts"><button class="txt-btn" data-act="diary-open" data-date="' + date + '">' + ICON.cam + (ph.length ? '사진 ' + ph.length + '장 · 크게 보기' : '크게 보기') + '</button><button class="btn-ghost" data-act="' + (date === today() ? 'diary-unlock' : 'diary-open') + '" data-date="' + date + '">수정하기</button></div>';
   } else {
     inner = '<div class="moods" role="group" aria-label="기분">' + moodsHTML(date, d) + '</div>' +
       '<textarea class="diary" data-date="' + date + '" rows="3" placeholder="한 줄도 좋고, 길게 써도 좋아요">' + esc(d.diary || '') + '</textarea>' + stripHTML(date, ph) +
       '<div class="diary-acts"><button class="txt-btn" data-act="diary-open" data-date="' + date + '">' + ICON.cam + (ph.length ? '사진 ' + ph.length + '장 · 크게 쓰기' : '사진 넣고 크게 쓰기') + '</button>' +
-      '<button class="btn-sm" data-act="diary-done" data-date="' + date + '"' + (hasDiary(d) ? '' : ' disabled') + '>마치기</button></div><div class="saved"></div>';
+      '<button class="btn-sm" data-act="diary-done" data-date="' + date + '"' + (hasMain(d) ? '' : ' disabled') + '>마치기</button></div><div class="saved"></div>';
   }
-  return sec('diary', '일기', inner, { extra: pubBtn(date), keep: true });
+  return sec('diary', '일기', tabs + pubPickHTML(date) + inner, { extra: pubBtn(date), keep: true });
 }
 function photosHTML(date, d){
   const ph = d.photos || [], up = UI.uploading[date] || 0, locked = !!d.locked;
@@ -2184,16 +2459,16 @@ function photosHTML(date, d){
 function diaryHTML(){
   const date = UI.sheet.date, d = S.days[date] || {}, locked = !!d.locked;
   const yr = pd(date).getFullYear() !== new Date().getFullYear() ? '<div class="dz-y">' + pd(date).getFullYear() + '년</div>' : '';
-  return '<div class="sheet-h"><div>' + yr + '<label class="dz-dl" title="날짜 바꾸기"><span class="dz-d">' + fmtLong(date) + '</span>' + ICON.down + '<input type="date" data-dmove="' + date + '" value="' + date + '" aria-label="일기 날짜 바꾸기"></label></div><div class="sh-r">' + pubBtn(date) + '<button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div></div>' +
+  return '<div class="sheet-h"><div>' + yr + '<label class="dz-dl" title="날짜 바꾸기"><span class="dz-d">' + fmtLong(date) + '</span>' + ICON.down + '<input type="date" data-dmove="' + date + '" value="' + date + '" aria-label="일기 날짜 바꾸기"></label></div><div class="sh-r">' + pubBtn(date) + '<button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div></div>' + diaryTabs(date, d) + (UI.diaryTab === 'sec' && secOn(d) ? secPaneHTML(date, d, true) + '<div class="sheet-acts"><button class="btn wide" data-act="close">닫기</button></div>' : pubPickHTML(date) +
     (locked ? (d.mood ? '<div class="dl-mood" style="margin:6px 0 4px">' + esc(d.mood) + '</div>' : '') + (d.diary && d.diary.trim() ? '<p class="diary-view big">' + esc(d.diary.trim()) + '</p>' : '')
       : '<div class="moods" id="dz-moods" role="group" aria-label="기분">' + moodsHTML(date, d) + '</div><textarea class="diary big" data-min="220" data-date="' + date + '" placeholder="오늘 있었던 일, 마음에 남은 것">' + esc(d.diary || '') + '</textarea><div class="saved"></div>') +
     '<div id="dz-photos">' + photosHTML(date, d) + '</div>' +
-    (d.pub && frHas() ? commentsHTML(FRAPI.uid(), date) : '') +
+    (pubTo(d).length && frHas() ? commentsHTML(FRAPI.uid(), date) : '') +
     (UI.diaryDel === date
-      ? '<div class="cat-confirm" style="margin-top:18px"><p>이날 일기를 지울까요?<small>글, 기분, 사진이 모두 지워져요.</small></p><div class="row-btns"><button class="btn-ghost" data-act="diary-del-x">취소</button><button class="btn-ghost danger" data-act="diary-del-yes" data-date="' + date + '">지우기</button></div></div>'
+      ? '<div class="cat-confirm" style="margin-top:18px"><p>이날 일기를 지울까요?<small>글, 기분, 사진' + (hasSec(d) ? ', 비밀 일기' : '') + '가 모두 지워져요.</small></p><div class="row-btns"><button class="btn-ghost" data-act="diary-del-x">취소</button><button class="btn-ghost danger" data-act="diary-del-yes" data-date="' + date + '">지우기</button></div></div>'
       : '<div class="sheet-acts">' + (locked ? '<button class="btn-ghost" style="flex:1;justify-content:center;padding:13px" data-act="diary-unlock" data-date="' + date + '">수정하기</button>' + (canTell(date) ? '<button class="btn-ghost strong" style="flex:1;justify-content:center;padding:13px" data-act="diary-tell" data-date="' + date + '">친구에게 알리기</button>' : '')
-        : '<button class="btn wide" data-act="diary-done" data-date="' + date + '"' + (hasDiary(d) ? '' : ' disabled') + '>마치기</button>') +
-        (hasDiary(d) ? '<button class="del" data-act="diary-del" data-date="' + date + '">지우기</button>' : '') + '</div>');
+        : '<button class="btn wide" data-act="diary-done" data-date="' + date + '"' + (hasMain(d) ? '' : ' disabled') + '>마치기</button>') +
+        (hasDiary(d) ? '<button class="del" data-act="diary-del" data-date="' + date + '">지우기</button>' : '') + '</div>'));
 }
 function refreshDiary(){
   if (!UI.sheet || UI.sheet.type !== 'diary') return;
@@ -2202,9 +2477,9 @@ function refreshDiary(){
   const mo = $('#dz-moods'); if (mo) mo.innerHTML = moodsHTML(date, d);
   syncDoneBtns(date);
 }
-function syncDoneBtns(date){ const ok = hasDiary(S.days[date]); document.querySelectorAll('[data-act="diary-done"][data-date="' + date + '"]').forEach(b => { b.disabled = !ok; }); }
-function openDiary(date){ UI.diaryDel = null; UI.sheet = { type: 'diary', date }; renderSheet(); }
-const DIARY_KEYS = ['mood', 'diary', 'photos', 'cover', 'locked', 'pub'];
+function syncDoneBtns(date){ const ok = hasMain(S.days[date]); document.querySelectorAll('[data-act="diary-done"][data-date="' + date + '"]').forEach(b => { b.disabled = !ok; }); }
+function openDiary(date, tab){ UI.diaryDel = null; UI.pubPick = null; UI.diaryTab = tab === 'sec' ? 'sec' : 'main'; UI.sheet = { type: 'diary', date }; renderSheet(); }
+const DIARY_KEYS = ['mood', 'diary', 'photos', 'cover', 'locked', 'pub', 'to', 'sec'];
 // 일기를 다른 날로 옮긴다 (글·기분·사진·공개 여부). 습관 기록 같은 다른 것은 그 날에 그대로
 function moveDiary(from, to){
   if (!isDate(to) || from === to) return;
@@ -2555,7 +2830,7 @@ function viewInbox(){
     (notes.length ? '<div class="board"><div class="p-head"><h2>붙여둔 메모 ' + notes.length + '</h2><span>누르면 정리할 수 있어요</span></div><div class="pgrid">' + notes.map(i => '<button class="pnote" style="--pc:' + pcol(i.postit) + ';--r:' + tilt(i.id) + 'deg" data-act="edit" data-id="' + esc(i.id) + '"><span class="pt">' + esc(i.title) + (i.note ? '\n' + esc(i.note) : '') + '</span><small>' + fmtMD(ds(new Date(i.createdAt || Date.now()))) + '</small></button>').join('') + '</div></div>' : '') +
     '<form class="qa" data-form="inbox-add"><input name="t" placeholder="하고 싶은 것, 언젠가 할 일" autocomplete="off" enterkeyhint="done" aria-label="서랍에 담을 것"><button class="btn" type="submit">담기</button></form>' + chips +
     '<div class="sec">' + body + '</div></section>' +
-    '<section class="dz"><h2 class="dz-t"><span>친구 서랍장</span></h2>' + friendCabinetHTML() + '</section>';
+    '<section class="dz"><h2 class="dz-t"><span>친구 서랍장</span></h2>' + friendCabinetHTML() + '</section>' + meetSectionHTML();
 }
 
 /* ---------- records ---------- */
@@ -2582,7 +2857,7 @@ function viewDiaryListMine(){
     if (mk !== cur) { cur = mk; h += '<h2 class="dl-month">' + Number(d.slice(0, 4)) + '년 ' + Number(d.slice(5, 7)) + '월</h2>'; }
     const c = coverOf(v), n = v.photos ? v.photos.length : 0, txt = v.diary && v.diary.trim();
     h += '<button class="de" data-act="diary-open" data-date="' + d + '"><div class="de-main"><div class="de-d">' + fmtShort(d) + (v.mood ? '<span class="m">' + esc(v.mood) + '</span>' : '') + '</div>' +
-      '<div class="de-t">' + (txt ? esc(txt) : n ? '사진만 남긴 날' : '기분만 남긴 날') + '</div></div>' +
+      '<div class="de-t">' + (txt ? esc(txt) : n ? '사진만 남긴 날' : v.mood ? '기분만 남긴 날' : '🔒 비밀 일기') + '</div></div>' +
       (c ? '<div class="de-ph">' + imgTag(c, true) + (n > 1 ? '<b>' + n + '</b>' : '') + '</div>' : '') + '</button>';
   });
   return h;
@@ -2687,9 +2962,9 @@ function renderSheet(){
   let sh = w.querySelector('.sheet');
   if (!sh) { w.innerHTML = '<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"></div>'; sh = w.querySelector('.sheet'); }
   const ty = UI.sheet.type;
-  sh.className = 'sheet' + (ty === 'diary' || ty === 'fdiary' || ty === 'fpage' ? ' full' : '');
-  sh.innerHTML = ty === 'share' ? shareSheetHTML() : ty === 'weather' ? weatherHTML() : ty === 'area' ? areaHTML() : ty === 'edit' ? editorHTML() : ty === 'move' ? moveHTML() : ty === 'habit' ? habitMenuHTML() : ty === 'diary' ? diaryHTML() : ty === 'friends' ? friendsSheetHTML() : ty === 'fdiary' ? fdiaryHTML() : ty === 'fpage' ? fpageHTML() : settingsHTML();
-  sh.setAttribute('aria-label', ty === 'share' ? '일정 보내기' : ty === 'weather' ? '날씨' : ty === 'area' ? '영역' : ty === 'edit' ? '항목 편집' : ty === 'move' ? '날짜 정하기' : ty === 'habit' ? '습관' : ty === 'diary' ? '일기' : ty === 'friends' ? '친구 습관' : ty === 'fdiary' ? '친구 일기' : ty === 'fpage' ? '친구 서랍' : '설정');
+  sh.className = 'sheet' + (ty === 'diary' || ty === 'fdiary' || ty === 'fpage' || ty === 'meet' ? ' full' : '');
+  sh.innerHTML = ty === 'share' ? shareSheetHTML() : ty === 'weather' ? weatherHTML() : ty === 'area' ? areaHTML() : ty === 'edit' ? editorHTML() : ty === 'move' ? moveHTML() : ty === 'habit' ? habitMenuHTML() : ty === 'diary' ? diaryHTML() : ty === 'friends' ? friendsSheetHTML() : ty === 'fdiary' ? fdiaryHTML() : ty === 'fpage' ? fpageHTML() : ty === 'mtnew' ? meetNewHTML() : ty === 'meet' ? meetHTML() : settingsHTML();
+  sh.setAttribute('aria-label', ty === 'share' ? '일정 보내기' : ty === 'weather' ? '날씨' : ty === 'area' ? '영역' : ty === 'edit' ? '항목 편집' : ty === 'move' ? '날짜 정하기' : ty === 'habit' ? '습관' : ty === 'diary' ? '일기' : ty === 'friends' ? '친구 습관' : ty === 'fdiary' ? '친구 일기' : ty === 'fpage' ? '친구 서랍' : ty === 'mtnew' ? '약속 잡기' : ty === 'meet' ? '약속' : '설정');
   w.classList.add('open'); document.body.classList.add('locked');
   sh.querySelectorAll('textarea.diary').forEach(autosize);
   hydrate(sh); fhydrate(sh);
@@ -3395,12 +3670,17 @@ document.addEventListener('click', e => {
     case 'nf-ev': S.settings.notify = Object.assign(normNotify(S.settings.notify), { eventMin: Number(b.dataset.v) }); putSettings(); renderSheet(); break;
     case 'diary-open': openDiary(b.dataset.date); break;
     case 'diary-del': UI.diaryDel = b.dataset.date; renderSheet(); break;
+    case 'diary-tab': {
+      const dt = UI.sheet && UI.sheet.type === 'diary' ? UI.sheet.date : today(); flushDiary(dt); if (dirtyDays.has(dt)) putDay(dt);
+      UI.diaryTab = b.dataset.v; UI.pubPick = null; render(true); if (UI.sheet && UI.sheet.type === 'diary') renderSheet();
+      setTimeout(() => { const t = $(UI.sheet ? '.sheet textarea.diary' : '#main textarea.diary'); if (t) t.focus(); }, 40); break;
+    }
     case 'diary-tell': tellFriends(b.dataset.date); break;
     case 'diary-del-x': UI.diaryDel = null; renderSheet(); break;
     case 'diary-del-yes': deleteDiary(b.dataset.date); break;
     case 'diary-done': {
       const date = b.dataset.date; flushDiary(date);
-      const d = S.days[date]; if (!hasDiary(d)) break;
+      const d = S.days[date]; if (!hasMain(d)) break;
       d.locked = true; putDay(date);
       if (UI.sheet && UI.sheet.type === 'diary') renderSheet();
       render(true);
@@ -3416,14 +3696,48 @@ document.addEventListener('click', e => {
     }
     case 'diary-view': UI.diaryView = b.dataset.v; render(true); break;
     case 'diary-who': UI.diaryWho = b.dataset.v; if (UI.diaryWho === 'friends') { loadFriendDiaries(true); loadFriends(true); } render(true); break;
-    case 'diary-pub': {
-      const dt = b.dataset.date, d = S.days[dt] || (S.days[dt] = {});
-      d.pub = !d.pub; putDay(dt); render(true); if (UI.sheet && UI.sheet.type === 'diary') renderSheet();
-      toast(d.pub ? '친구에게 공개했어요' : '비밀 일기로 바꿨어요. 나만 볼 수 있어요');
+    case 'diary-pub': { const dt = b.dataset.date; UI.pubPick = UI.pubPick === dt ? null : dt; render(true); if (UI.sheet && UI.sheet.type === 'diary') renderSheet(); break; }
+    case 'pub-to': { const dt = b.dataset.date, cur = pubTo(S.days[dt]); setPubTo(dt, cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id)); break; }
+    case 'pub-all': { const dt = b.dataset.date, all = pubTo(S.days[dt]).length === frList().length; setPubTo(dt, all ? [] : frList().map(f => f.id)); break; }
+    case 'pub-done': UI.pubPick = null; render(true); if (UI.sheet && UI.sheet.type === 'diary') renderSheet(); break;
+    case 'fd-open': { const x = FR.dmap[b.dataset.k]; if (!x) break; UI.sheet = { type: 'fdiary', x, ret: UI.sheet && UI.sheet.type === 'fpage' ? UI.sheet : null }; renderSheet(); break; }
+    case 'mt-new': openMeetNew(); break;
+    case 'mt-pick': MT.draft.pick = b.dataset.v; renderSheet(); break;
+    case 'mt-inv': { const L = MT.draft.inv; MT.draft.inv = L.includes(id) ? L.filter(x => x !== id) : L.concat(id); renderSheet(); break; }
+    case 'mt-create': {
+      const d = MT.draft; if (!d.title.trim()) { toast('약속 이름을 적어 주세요'); break; }
+      if (!isDate(d.a) || !isDate(d.b) || d.b < d.a) { toast('기간을 다시 골라 주세요'); break; }
+      if (daysBetween(d.a, d.b) > 62) { toast('기간은 두 달 안으로 골라 주세요'); break; }
+      if (!d.inv.length) { toast('함께할 친구를 골라 주세요'); break; }
+      meetDo(async () => {
+        const nid = await FRAPI.rpc('meet_create', { p_title: d.title.trim(), p_a: d.a, p_b: d.b, p_pick: d.pick, p_invite: d.inv });
+        if (!nid) { toast('약속을 만들지 못했어요'); return; }
+        FRAPI.meetNotify(nid, 'invite').catch(() => {});
+        loadMeets(true); toast('약속을 만들고 친구들을 초대했어요'); openMeet(nid);
+      });
       break;
     }
-    case 'fd-open': { const x = FR.dmap[b.dataset.k]; if (!x) break; UI.sheet = { type: 'fdiary', x, ret: UI.sheet && UI.sheet.type === 'fpage' ? UI.sheet : null }; renderSheet(); break; }
-    case 'fp-open': FR.poke = null; UI.sheet = { type: 'fpage', uid: b.dataset.uid }; renderSheet(); loadFriendPage(b.dataset.uid); break;
+    case 'mt-open': openMeet(id); break;
+    case 'mt-tab': MT.cur.tab = b.dataset.v; renderSheet(); break;
+    case 'mt-day': MT.day = MT.day === b.dataset.day ? null : b.dataset.day; renderSheet(); { const el = $('.mt-dd'); if (el) el.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); } break;
+    case 'mt-resp': { const ok = b.dataset.v === '1'; meetDo(() => FRAPI.rpc('meet_respond', { p_meet: MT.cur.id, p_join: ok }), () => { loadMeets(true); if (ok) loadMeet(); else { UI.sheet = null; renderSheet(); toast('약속을 거절했어요'); } }); break; }
+    case 'mt-mark': meetDo(() => FRAPI.rpc('meet_mark', { p_meet: MT.cur.id, p_day: b.dataset.day, p_slot: Number(b.dataset.u), p_no: b.dataset.v === '1' }), loadMeet); break;
+    case 'mt-fix': { const day = b.dataset.day, u = Number(b.dataset.u); meetDo(async () => { const ok = await FRAPI.rpc('meet_fix', { p_meet: MT.cur.id, p_day: day, p_slot: u }); if (!ok) { toast('정하지 못했어요'); return; } FRAPI.meetNotify(MT.cur.id, 'fixed').catch(() => {}); toast(mtWhen(day, u) + '으로 정했어요. 모두의 달력에 들어가요'); if (FRAPI.pull) FRAPI.pull(); }, () => { loadMeet(); loadMeets(true); }); break; }
+    case 'mt-del': MT.del = true; renderSheet(); break;
+    case 'mt-del-x': MT.del = false; renderSheet(); break;
+    case 'mt-del-yes': meetDo(() => FRAPI.rpc('meet_delete', { p_meet: MT.cur.id }), () => { UI.sheet = null; renderSheet(); loadMeets(true); toast('약속을 지웠어요'); }); break;
+    case 'mp-rm': MT.post.photos.splice(Number(b.dataset.i), 1); renderSheet(); break;
+    case 'mp-send': {
+      const P = MT.post; if (!P.body.trim() && !P.photos.length) { toast('글이나 사진을 넣어 주세요'); break; }
+      meetDo(async () => { const nid = await FRAPI.rpc('meet_post_add', { p_meet: MT.cur.id, p_body: P.body, p_photos: P.photos }); if (!nid) { toast('올리지 못했어요'); return; } MT.post = { body: '', photos: [], up: 0 }; FRAPI.meetNotify(MT.cur.id, 'post').catch(() => {}); }, () => { loadMeet(); loadMeets(true); });
+      break;
+    }
+    case 'mp-del': meetDo(() => FRAPI.rpc('meet_post_del', { p_id: Number(b.dataset.id) }), loadMeet); break;
+    case 'fp-edit': UI.fpEdit = !UI.fpEdit; UI.fpNewGroup = false; renderSheet(); break;
+    case 'fm-group': setFrMeta(b.dataset.uid, { group: b.dataset.v === '친구' ? '' : b.dataset.v }); renderSheet(); render(); break;
+    case 'fm-newgroup': UI.fpNewGroup = true; renderSheet(); setTimeout(() => { const i = $('.fm-new'); if (i) i.focus(); }, 30); break;
+    case 'fm-color': setFrMeta(b.dataset.uid, { color: b.dataset.v }); renderSheet(); render(); break;
+    case 'fp-open': FR.poke = null; UI.fpEdit = false; UI.sheet = { type: 'fpage', uid: b.dataset.uid }; renderSheet(); loadFriendPage(b.dataset.uid); break;
     case 'fph-view': {
       if (!FRAPI) break;
       const lb = $('#lb'), im = lb.querySelector('img'); lb.querySelector('button').innerHTML = ICON.x; im.removeAttribute('src');
@@ -3431,6 +3745,8 @@ document.addEventListener('click', e => {
       lb.classList.add('open'); break;
     }
     case 'cm-send': sendComment(); break;
+    case 'cm-reply': setReply({ id: Number(b.dataset.id), name: b.dataset.name }); break;
+    case 'cm-reply-x': setReply(null); break;
     case 'cm-del': { const cid = Number(b.dataset.id); FRAPI.rpc('del_comment', { p_id: cid }).then(loadComments).catch(() => toast('지우지 못했어요')); break; }
     case 'alb-prev': UI.albumMonth = shiftMonth(UI.albumMonth + '-01', -1).slice(0, 7); render(true); break;
     case 'alb-next': UI.albumMonth = shiftMonth(UI.albumMonth + '-01', 1).slice(0, 7); render(true); break;
@@ -3471,11 +3787,18 @@ document.addEventListener('input', e => {
   if (t.hasAttribute('data-sharename')) { lsSet('haru-share-name', t.value.trim() || null); clearTimeout(UI.snT); UI.snT = setTimeout(makeShareImage, 400); const bt = $('.sheet [data-act="share-link"]'); if (bt) bt.disabled = true; return; }
   if (t.dataset && t.dataset.fr === 'msg') { FR.msg = t.value; return; }
   if (t.dataset && t.dataset.cm) { FR.cmMsg = t.value; return; }
+  if (t.dataset && t.dataset.mt === 'title' && MT.draft) { MT.draft.title = t.value; return; }
+  if (t.dataset && t.dataset.mp) { MT.post.body = t.value; return; }
   if (t.matches('.qin-ev')) { UI.evDraft = t.value; const qa = t.parentNode.querySelector('.qadd'); if (qa) qa.classList.toggle('on', !!t.value.trim()); return; }
   if (t.matches('.qin')) {
     UI.qdraft = t.value;
     const qa = t.parentNode.querySelector('.qadd'); if (qa) qa.classList.toggle('on', !!t.value.trim());
     const pv = $('#qprev'); if (pv) pv.innerHTML = t.value.trim() ? previewHTML(parseQuick(t.value, true), t.dataset.date) : '';
+  } else if (t.matches('textarea.diary') && t.dataset.sec) {
+    const date = t.dataset.date, d = S.days[date] || (S.days[date] = {});
+    d.sec = t.value; autosize(t); dirtyDays.add(date); setSaved('저장 중');
+    clearTimeout(diaryTimers[date]);
+    diaryTimers[date] = setTimeout(() => { diaryTimers[date] = null; putDay(date); setSaved('저장됨'); }, 700);
   } else if (t.matches('textarea.diary')) {
     const date = t.dataset.date, d = S.days[date] || (S.days[date] = {});
     if (d.locked) return;
@@ -3523,6 +3846,10 @@ document.addEventListener('change', e => {
   else if (t.hasAttribute('data-hn')) { S.settings.showHolidayNames = t.checked; putSettings(); render(); }
   else if (t.dataset.fr === 'name' && FRAPI) { const v = t.value.trim().slice(0, 20); if (FR.ov && FR.ov.me) FR.ov.me.name = v; FRAPI.rpc('set_my_name', { p_name: v }).then(() => toast('이름을 저장했어요')).catch(() => toast('이름을 저장하지 못했어요')); }
   else if (t.dataset.fr === 'code') { UI.frCode = t.value.trim().toUpperCase(); }
+  else if (t.dataset.fm === 'nick') { setFrMeta(t.dataset.uid, { nick: t.value.trim().slice(0, 20) }); render(); }
+  else if (t.dataset.fm === 'group') { const g = t.value.trim().slice(0, 12); UI.fpNewGroup = false; if (g) setFrMeta(t.dataset.uid, { group: g === '친구' ? '' : g }); renderSheet(); render(); }
+  else if (t.dataset.mt && MT.draft && (t.dataset.mt === 'a' || t.dataset.mt === 'b')) { MT.draft[t.dataset.mt] = t.value; }
+  else if (t.hasAttribute('data-mpf') && t.files && t.files.length) { const fs = Array.from(t.files); t.value = ''; addPostPhotos(fs); }
   else if (t.dataset.dmove) { moveDiary(t.dataset.dmove, t.value); }
   else if (t.dataset.hb === 'remind') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.remind = t.value || null; putSettings(); renderSheet(); } }
   else if (t.dataset.hb === 'cat') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.cat = t.value || null; putSettings(); render(); } }
@@ -3556,6 +3883,7 @@ document.addEventListener('keydown', e => {
   else if (e.target.matches('.qin-ev')) { e.preventDefault(); quickEvent(e.target); }
   else if (e.target.dataset && e.target.dataset.fr === 'msg' && FR.poke) { e.preventDefault(); sendPoke(FR.poke); }
   else if (e.target.dataset && e.target.dataset.cm) { e.preventDefault(); sendComment(); }
+  else if (e.target.dataset && e.target.dataset.fm) { e.preventDefault(); e.target.blur(); }
   else if (e.target.dataset && e.target.dataset.fr === 'name') { e.preventDefault(); e.target.blur(); }
 });
 function quickSubmit(inp, keep){
