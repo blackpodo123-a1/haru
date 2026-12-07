@@ -804,6 +804,7 @@ function normSettings(s){
         freq: weekly ? { type: 'weekly', n: Math.min(7, Math.max(1, Number(h.freq.n) || 3)) } : { type: 'days' },
         since: isDate(h.since) ? h.since : null,
         remind: /^\d{2}:\d{2}$/.test(h.remind || '') ? h.remind : null,
+        cat: typeof h.cat === 'string' && h.cat ? h.cat : null,
         archived: !!h.archived
       };
     }) : [],
@@ -1628,8 +1629,9 @@ const habitAdd = '<button class="icon-btn sm" data-act="settings" data-focus="ha
 function secHabits(date){
   const defined = S.settings.habits.filter(h => !h.archived && h.name.trim());
   if (!defined.length) return sec('habits', '습관', '<p class="empty">매일, 정한 요일, 또는 일주일에 몇 번 챙길 습관을 추가하면 여기서 체크할 수 있어요. <button class="link" data-act="settings" data-focus="habits">습관 추가</button></p>', { extra: habitAdd, keep: true });
-  const daily = dailyHabits(date), weekly = weeklyHabits(date);
-  if (!daily.length && !weekly.length) return sec('habits', '습관', '<p class="empty">' + (date === today() ? '오늘은' : '이날은') + ' 챙길 습관이 없어요.</p>', { extra: habitAdd, keep: true });
+  // 위쪽 영역 칩으로 고르면 습관도 그 영역 것만 보인다
+  const daily = dailyHabits(date).filter(x => areaOk(x.h)), weekly = weeklyHabits(date).filter(h => areaOk(h));
+  if (!daily.length && !weekly.length) return sec('habits', '습관', '<p class="empty">' + (areaOn && S.settings.areaFilter !== 'all' ? '이 영역에는' : date === today() ? '오늘은' : '이날은') + ' 챙길 습관이 없어요.</p>', { extra: habitAdd, keep: true });
   let inner = '';
   if (daily.length) {
     const sts = daily.map(x => hstate(date, x.h.id));
@@ -2519,7 +2521,8 @@ function settingsHTML(){
       (wk ? '<div class="hb-opts"><div class="stepper"><button data-act="hb-n" data-id="' + id + '" data-d="-1" aria-label="줄이기">−</button><b>주 ' + h.freq.n + '회</b><button data-act="hb-n" data-id="' + id + '" data-d="1" aria-label="늘리기">+</button></div></div>'
         : mode === 'daily' ? '<div class="hb-opts"><span class="hb-every">일주일 내내 챙겨요</span>' + slotSel + '</div>'
         : '<div class="hb-opts">' + wdOrder().map(i => '<button class="dchip" data-act="hb-day" data-id="' + id + '" data-d="' + i + '" aria-pressed="' + h.days.includes(i) + '">' + WD[i] + '</button>').join('') + slotSel + '</div>') +
-      '<div class="hb-opts"><span class="hb-every">알림</span><input type="time" class="rt" data-hb="remind" data-id="' + id + '" value="' + esc(h.remind || '') + '" aria-label="알림 시간">' + (h.remind ? '<button class="mini-btn" data-act="hb-noremind" data-id="' + id + '">끄기</button>' : '<span class="hb-every" style="font-size:12.5px">안 받음</span>') + '</div></div>';
+      '<div class="hb-opts"><span class="hb-every">알림</span><input type="time" class="rt" data-hb="remind" data-id="' + id + '" value="' + esc(h.remind || '') + '" aria-label="알림 시간">' + (h.remind ? '<button class="mini-btn" data-act="hb-noremind" data-id="' + id + '">끄기</button>' : '<span class="hb-every" style="font-size:12.5px">안 받음</span>') +
+      (s.cats.length ? '<select data-hb="cat" data-id="' + id + '" aria-label="영역"><option value="">영역 없음</option>' + s.cats.map(c => '<option value="' + esc(c.id) + '"' + (h.cat === c.id ? ' selected' : '') + '>' + esc(c.name || '이름 없음') + '</option>').join('') + '</select>' : '') + '</div></div>';
   }).join('');
   return '<div class="sheet-h"><h2>설정</h2><button class="icon-btn" data-act="close" aria-label="닫기">' + ICON.x + '</button></div>' +
     accountHTML() + notifyHTML() +
@@ -2545,7 +2548,7 @@ function openSettings(focus){
 }
 function addHabit(){
   const n = S.settings.habits.length;
-  S.settings.habits.push({ id: uid(), name: '', emoji: '✨', days: [], slot: 'any', color: PALETTE[(n + 1) % PALETTE.length], freq: { type: 'days' }, since: today(), archived: false });
+  S.settings.habits.push({ id: uid(), name: '', emoji: '✨', days: [], slot: 'any', color: PALETTE[(n + 1) % PALETTE.length], freq: { type: 'days' }, since: today(), archived: false, cat: S.settings.areaFilter !== 'all' ? S.settings.areaFilter : null });
   renderSheet();
   setTimeout(() => { const ins = document.querySelectorAll('[data-hb="name"]'); if (ins.length) ins[ins.length - 1].focus(); }, 30);
 }
@@ -3081,6 +3084,7 @@ document.addEventListener('change', e => {
   else if (t.dataset.nf) { if (/^\d{2}:\d{2}$/.test(t.value)) { const n = normNotify(S.settings.notify); n[t.dataset.nf] = t.value; S.settings.notify = n; putSettings(); } }
   else if (t.hasAttribute('data-hn')) { S.settings.showHolidayNames = t.checked; putSettings(); render(); }
   else if (t.dataset.hb === 'remind') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.remind = t.value || null; putSettings(); renderSheet(); } }
+  else if (t.dataset.hb === 'cat') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.cat = t.value || null; putSettings(); render(); } }
   else if (t.dataset.hb === 'slot') { const h = S.settings.habits.find(x => x.id === t.dataset.id); if (h) { h.slot = t.value; putSettings(); } }
   else if (t.hasAttribute('data-import') && t.files && t.files[0]) { const fl = t.files[0]; t.value = ''; doImport(fl); }
   else if (t.hasAttribute('data-mv')) { if (UI.sheet) UI.sheet.value = t.value; }
