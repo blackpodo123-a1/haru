@@ -649,6 +649,10 @@ body[data-tab="rec"] #fab{display:none}
 .cm{display:flex;align-items:flex-start;gap:8px;padding:7px 0}.cm > div{flex:1;min-width:0}.cm b{font-size:13px}.cm p{margin:2px 0 0;font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .cm.rep{margin-left:22px;padding-left:12px;border-left:2px solid var(--line)}
 .cm-r{font-size:12px;color:var(--ink-3);margin-top:3px;padding:0}
+.cm.gone p{font-size:13px;color:var(--ink-3)}
+.cm-at{font-size:11.5px;color:var(--ink-3);margin-left:6px;font-weight:400}
+.cm-sec[data-priv] .cm-r{display:none}
+.cm-ask{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:12.5px;color:var(--ink-2)}.cm-ask span{margin-right:auto}.cm-ask .link{margin:0;font-size:13px;padding:4px 6px}.cm-ask .link.danger{color:var(--red)}
 .cm-to{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--ink-2)}.cm-to .link{margin-left:auto;font-size:12.5px}
 .cm-add{display:flex;gap:8px;align-items:center;margin-top:8px}.cm-add .in-text{flex:1;min-width:0}
 .fr-card{padding:14px 0;border-top:1px dashed var(--line)}.fr-card:first-of-type{border-top:0}
@@ -1851,7 +1855,17 @@ const habitAdd = '<button class="icon-btn sm" data-act="settings" data-focus="ha
 const FRAPI = hasServer ? {
   ready: () => !!(store.user && store.sb),
   uid: () => store.user ? store.user.id : null,
-  rpc: async (fn, args) => { const { data, error } = await store.sb.rpc(fn, args || {}); if (error) throw new Error(error.message || String(error)); return data; },
+  // 앱을 다시 켠 직후엔 로그인 정보가 잠깐 비어 '권한 없음'(401/42501)이 올 수 있다 -> 로그인 정보를 다시 챙기고 한 번 더
+  rpc: async (fn, args) => {
+    let { data, error } = await store.sb.rpc(fn, args || {});
+    if (error && /42501|permission denied|jwt|401/i.test((error.code || '') + ' ' + (error.message || ''))) {
+      try { const ses = (await store.sb.auth.getSession()).data.session; if (!ses) await store.sb.auth.refreshSession(); } catch (e) {}
+      await new Promise(r => setTimeout(r, 700));
+      ({ data, error } = await store.sb.rpc(fn, args || {}));
+    }
+    if (error) throw new Error(error.message || String(error));
+    return data;
+  },
   link: code => location.origin + location.pathname + '?friend=' + encodeURIComponent(code || ''),
   fn: async body => {
     const ses = (await store.sb.auth.getSession()).data.session;
@@ -1889,7 +1903,7 @@ const frList = () => FR.ov && Array.isArray(FR.ov.friends) ? FR.ov.friends : [];
 async function loadFriends(force){
   if (!frOn() || FR.busy) return;
   if (!force && Date.now() - FR.at < 90000) return;
-  FR.busy = true;
+  FR.busy = true; const had = !!FR.ov;
   try {
     FR.ov = await FRAPI.rpc('friend_overview');
     const t = today(), ws = weekStartOf(t), from = ws < addDays(t, -1) ? ws : addDays(t, -1);
@@ -1901,6 +1915,7 @@ async function loadFriends(force){
   const a = document.activeElement, typing = a && a.closest && a.closest('.sheet input, [data-fr]');
   if (!typing) render();
   if (UI.sheet && !typing && (UI.sheet.type === 'friends' || (UI.sheet.type === 'settings' && (UI.setTab === 'friends' || UI.setTab === 'habits')))) renderSheet();
+  else if (!had && FR.ov && UI.sheet && UI.sheet.type === 'diary' && !(a && a.closest && a.closest('.sheet textarea, .sheet input'))) renderSheet();
 }
 // 친구가 오늘 챙길 습관과 상태 (요일·주 몇 회·어제 미룬 것)
 function frToday(f){
@@ -2243,30 +2258,49 @@ function fdiaryHTML(){
 }
 function cmListHTML(){
   const L = FR.cm && FR.cm.list;
-  if (!L) return '<p class="note">불러오는 중이에요</p>';
+  if (!L) return FR.cm && FR.cm.err ? '<p class="note">댓글을 불러오지 못했어요. <button class="link" data-act="cm-retry">다시 불러오기</button></p>' : '<p class="note">불러오는 중이에요</p>';
   if (!L.length) return '<p class="note">첫 댓글을 남겨 보세요.</p>';
   // 댓글 아래에 그 댓글의 답글을 모아 보여준다
   const nm = c => esc(c.mine ? '나' : frName(c.uid, c.name));
-  const one = (c, rep) => '<div class="cm' + (rep ? ' rep' : '') + '"><div><b>' + nm(c) + '</b><p>' + esc(c.body) + '</p>' +
-    '<button class="cm-r" data-act="cm-reply" data-id="' + c.id + '" data-name="' + esc(c.mine ? '' : frName(c.uid, c.name)) + '">답글</button></div>' +
-    (c.del ? '<button class="icon-btn sm" data-act="cm-del" data-id="' + c.id + '" aria-label="댓글 지우기">' + ICON.x + '</button>' : '') + '</div>';
+  const one = (c, rep) => c.gone ? '<div class="cm gone' + (rep ? ' rep' : '') + '"><div><p>지운 댓글이에요</p></div></div>'
+    : '<div class="cm' + (rep ? ' rep' : '') + '"><div><b>' + nm(c) + '</b>' + (c.at ? '<span class="cm-at">' + cmAt(c.at) + '</span>' : '') + '<p>' + esc(c.body) + '</p>' +
+    (FR.cmDel === c.id
+      ? '<div class="cm-ask"><span>이 댓글을 지울까요?</span><button class="link" data-act="cm-del-x">취소</button><button class="link danger" data-act="cm-del-ok" data-id="' + c.id + '">지우기</button></div>'
+      : '<button class="cm-r" data-act="cm-reply" data-id="' + c.id + '" data-name="' + esc(c.mine ? '' : frName(c.uid, c.name)) + '">답글</button>') + '</div>' +
+    (c.del && FR.cmDel !== c.id ? '<button class="icon-btn sm" data-act="cm-del" data-id="' + c.id + '" aria-label="댓글 지우기">' + ICON.x + '</button>' : '') + '</div>';
   const roots = L.filter(c => !c.parent || !L.some(x => x.id === c.parent));
   return roots.map(r => one(r, false) + L.filter(c => c.parent === r.id).map(c => one(c, true)).join('')).join('');
 }
-function commentsHTML(owner, day){
+function commentsHTML(owner, day, priv){
   if (!frOn()) return '';
   const key = owner + '|' + day;
-  if (!FR.cm || FR.cm.key !== key) { FR.cm = { key, owner, day, list: null }; FR.cmMsg = ''; FR.reply = null; loadComments(); }
-  return '<div class="cm-sec"><h3>댓글' + (FR.cm.list && FR.cm.list.length ? ' <small>' + FR.cm.list.length + '</small>' : '') + '</h3><div id="cm-list">' + cmListHTML() + '</div>' +
+  if (!FR.cm || FR.cm.key !== key) { FR.cm = { key, owner, day, list: null }; FR.cmMsg = ''; FR.reply = null; FR.cmDel = null; loadComments(); }
+  const n = cmCount(FR.cm.list), head = '<h3>댓글' + (n ? ' <small>' + n + '</small>' : '') + '</h3>';
+  // 나만 보기로 바꾼 내 일기: 남아 있는 댓글만 보여주고 새 댓글 칸은 숨긴다 (댓글이 없으면 칸 자체를 안 보인다)
+  if (priv) return '<div class="cm-sec" data-priv="1"' + (FR.cm.list && FR.cm.list.length ? '' : ' hidden') + '>' + head + '<p class="note">지금은 나만 보기라 친구에게 안 보여요. 다시 공개하면 그대로 보여요.</p><div id="cm-list">' + cmListHTML() + '</div></div>';
+  return '<div class="cm-sec">' + head + '<div id="cm-list">' + cmListHTML() + '</div>' +
     '<div id="cm-to">' + replyToHTML() + '</div><div class="cm-add"><input class="in-text" data-cm="1" maxlength="300" value="' + esc(FR.cmMsg || '') + '" placeholder="' + (FR.reply ? esc(replyLabel(FR.reply)) : '댓글 달기') + '" enterkeyhint="send" autocomplete="off" aria-label="댓글"><button class="btn-ghost" data-act="cm-send">등록</button></div></div>';
 }
+// 댓글 단 때: 오늘이면 시각만, 어제면 '어제', 그 전은 날짜까지
+const cmAt = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const k = ds(d), t = today(), hm = fmtTime(pad(d.getHours()) + ':' + pad(d.getMinutes()));
+  if (k === t) return hm; if (k === addDays(t, -1)) return '어제 ' + hm;
+  return (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm; };
+const cmCount = L => L ? L.filter(c => !c.gone).length : 0;
+function refreshCm(){ const box = $('#cm-list'); if (box) box.innerHTML = cmListHTML(); }
 async function loadComments(){
   const cm = FR.cm; if (!cm || !FRAPI) return;
-  try { cm.list = (await FRAPI.rpc('diary_comments_list', { p_owner: cm.owner, p_day: cm.day })) || []; } catch (e) { cm.list = []; }
+  // 못 불러왔을 때 '댓글 없음'처럼 보이지 않게: 목록은 그대로 두고 잠시 뒤 한 번 더, 그래도 안 되면 다시 불러오기 버튼
+  try { cm.list = (await FRAPI.rpc('diary_comments_list', { p_owner: cm.owner, p_day: cm.day })) || []; cm.err = false; }
+  catch (e) {
+    if (FR.cm !== cm) return;
+    if (!cm.retried) { cm.retried = true; setTimeout(() => { if (FR.cm === cm) loadComments(); }, 2000); return; }
+    cm.err = true; if (!cm.list) { refreshCm(); return; }
+  }
   if (FR.cm !== cm) return;
   const box = $('#cm-list'); if (box) box.innerHTML = cmListHTML();
-  const h = $('.cm-sec h3'); if (h) h.innerHTML = '댓글' + (cm.list.length ? ' <small>' + cm.list.length + '</small>' : '');
-  [FR.dia, FR.fdia[cm.owner]].forEach(L => { const f = L && L.find(x => x.uid === cm.owner && x.day === cm.day); if (f) f.nc = cm.list.length; });
+  const n = cmCount(cm.list), h = $('.cm-sec h3'); if (h) h.innerHTML = '댓글' + (n ? ' <small>' + n + '</small>' : '');
+  const sec = $('.cm-sec[data-priv]'); if (sec) sec.hidden = !cm.list.length;
+  [FR.dia, FR.fdia[cm.owner]].forEach(L => { const f = L && L.find(x => x.uid === cm.owner && x.day === cm.day); if (f) f.nc = n; });
 }
 const replyLabel = r => r.name ? r.name + '에게 답글' : '내 댓글에 답글';
 const replyToHTML = () => FR.reply ? '<div class="cm-to">↳ <b>' + esc(replyLabel(FR.reply)) + '</b> 다는 중<button class="link" data-act="cm-reply-x">취소</button></div>' : '';
@@ -2593,7 +2627,7 @@ function diaryHTML(){
     (locked ? (d.mood ? '<div class="dl-mood" style="margin:6px 0 4px">' + esc(d.mood) + '</div>' : '') + (d.diary && d.diary.trim() ? '<p class="diary-view big">' + esc(d.diary.trim()) + '</p>' : '')
       : '<div class="moods" id="dz-moods" role="group" aria-label="기분">' + moodsHTML(date, d) + '</div><textarea class="diary big" data-min="220" data-date="' + date + '" placeholder="오늘 있었던 일, 마음에 남은 것">' + esc(d.diary || '') + '</textarea><div class="saved"></div>') +
     '<div id="dz-photos">' + photosHTML(date, d) + '</div>' +
-    (pubTo(d).length && frHas() ? commentsHTML(FRAPI.uid(), date) : '') +
+    (frHas() && hasMain(d) ? commentsHTML(FRAPI.uid(), date, !pubTo(d).length) : '') +
     (UI.diaryDel === date
       ? '<div class="cat-confirm" style="margin-top:18px"><p>이날 일기를 지울까요?<small>글, 기분, 사진' + (hasSec(d) ? ', 비밀 일기' : '') + '가 모두 지워져요.</small></p><div class="row-btns"><button class="btn-ghost" data-act="diary-del-x">취소</button><button class="btn-ghost danger" data-act="diary-del-yes" data-date="' + date + '">지우기</button></div></div>'
       : '<div class="sheet-acts">' + (locked ? '<button class="btn-ghost" style="flex:1;justify-content:center;padding:13px" data-act="diary-unlock" data-date="' + date + '">수정하기</button>' + (canTell(date) ? '<button class="btn-ghost strong" style="flex:1;justify-content:center;padding:13px" data-act="diary-tell" data-date="' + date + '">친구에게 알리기</button>' : '')
@@ -2620,6 +2654,7 @@ function moveDiary(from, to){
   const dst = S.days[to] || (S.days[to] = {});
   DIARY_KEYS.forEach(k => { if (src[k] !== undefined) { dst[k] = src[k]; delete src[k]; } });
   putDay(from); putDay(to);
+  if (frOn()) { FR.cm = null; FRAPI.rpc('move_comments', { p_from: from, p_to: to }).then(() => { if (FR.cm && FR.cm.day === to) loadComments(); }).catch(() => {}); }
   UI.sheet = { type: 'diary', date: to }; renderSheet(); render(true);
   toast(fmtMD(to) + ' 일기로 옮겼어요', { label: '되돌리기', fn: () => moveDiary(to, from) });
 }
@@ -3290,7 +3325,7 @@ function vacHTML(){
     '<div class="fields" style="margin-top:6px"><label class="field">시작<input type="date" data-vac="from" value="' + esc(UI.vacFrom) + '"></label><label class="field">끝<input type="date" data-vac="to" value="' + esc(UI.vacTo) + '"><small>하루면 비워두세요</small></label></div>' +
     '<button class="link" data-act="vac-add" style="margin-top:6px">기간 추가</button></div>';
 }
-const APP_VER = 'v57'; // sw.js VERSION과 같이 올린다
+const APP_VER = 'v60'; // sw.js VERSION과 같이 올린다
 function accountHTML(){
   if (!hasServer) return '<div class="set-sec first"><h3>저장과 동기화</h3><p class="note">아직 서버 설정이 없어서 이 기기에만 저장하고 있어요.</p></div>';
   if (!store.user) return '<div class="set-sec first"><h3>계정</h3><p class="note">지금은 이 기기에만 저장하고 있어요. 로그인하면 지금까지 쓴 기록과 사진을 그대로 올려서 다른 기기와 이어줘요.</p><button class="btn-ghost" data-act="auth-open">로그인하기</button></div>';
@@ -3884,7 +3919,10 @@ document.addEventListener('click', e => {
     case 'cm-send': sendComment(); break;
     case 'cm-reply': setReply({ id: Number(b.dataset.id), name: b.dataset.name }); break;
     case 'cm-reply-x': setReply(null); break;
-    case 'cm-del': { const cid = Number(b.dataset.id); FRAPI.rpc('del_comment', { p_id: cid }).then(loadComments).catch(() => toast('지우지 못했어요')); break; }
+    case 'cm-del': FR.cmDel = Number(b.dataset.id); refreshCm(); break;
+    case 'cm-del-x': FR.cmDel = null; refreshCm(); break;
+    case 'cm-retry': if (FR.cm) { FR.cm.err = false; FR.cm.retried = false; refreshCm(); loadComments(); } break;
+    case 'cm-del-ok': { const cid = Number(b.dataset.id); FR.cmDel = null; refreshCm(); FRAPI.rpc('del_comment', { p_id: cid }).then(loadComments).catch(() => toast('지우지 못했어요')); break; }
     case 'alb-prev': UI.albumMonth = shiftMonth(UI.albumMonth + '-01', -1).slice(0, 7); render(true); break;
     case 'alb-next': UI.albumMonth = shiftMonth(UI.albumMonth + '-01', 1).slice(0, 7); render(true); break;
     case 'ph-view': openLightbox(b.dataset.date, b.dataset.pid); break;
