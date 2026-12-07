@@ -473,6 +473,9 @@ body[data-tab="rec"] #fab{display:none}
 @media (min-width:900px){.sheet{bottom:auto;top:50%;transform:translateY(-50%);border-radius:22px;max-height:84vh;animation:fade .18s}}
 @keyframes up{from{transform:translateY(28px);opacity:0}}
 @keyframes fade{from{opacity:0}}
+@keyframes swl{from{transform:translateX(36px);opacity:.3}}
+@keyframes swr{from{transform:translateX(-36px);opacity:.3}}
+#main.sw-l{animation:swl .22s ease-out}#main.sw-r{animation:swr .22s ease-out}
 .sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .sheet-h h2{font-family:var(--f-display);font-size:22px;margin:0;font-weight:700}
 .sheet-sub{color:var(--ink-2);font-size:14.5px;margin:0 0 14px;overflow-wrap:anywhere}
@@ -3202,7 +3205,7 @@ function vacHTML(){
     '<div class="fields" style="margin-top:6px"><label class="field">시작<input type="date" data-vac="from" value="' + esc(UI.vacFrom) + '"></label><label class="field">끝<input type="date" data-vac="to" value="' + esc(UI.vacTo) + '"><small>하루면 비워두세요</small></label></div>' +
     '<button class="link" data-act="vac-add" style="margin-top:6px">기간 추가</button></div>';
 }
-const APP_VER = 'v54'; // sw.js VERSION과 같이 올린다
+const APP_VER = 'v55'; // sw.js VERSION과 같이 올린다
 function accountHTML(){
   if (!hasServer) return '<div class="set-sec first"><h3>저장과 동기화</h3><p class="note">아직 서버 설정이 없어서 이 기기에만 저장하고 있어요.</p></div>';
   if (!store.user) return '<div class="set-sec first"><h3>계정</h3><p class="note">지금은 이 기기에만 저장하고 있어요. 로그인하면 지금까지 쓴 기록과 사진을 그대로 올려서 다른 기기와 이어줘요.</p><button class="btn-ghost" data-act="auth-open">로그인하기</button></div>';
@@ -3467,7 +3470,7 @@ document.addEventListener('click', e => {
   if (!b || b.disabled) return;
   const act = b.dataset.act, id = b.dataset.id;
   switch (act) {
-    case 'tab': if (b.dataset.tab !== 'cal' && UI.share) { UI.share = null; document.body.classList.remove('sharing'); } UI.tab = b.dataset.tab; UI.tabTouched = true; UI.reorder = false; UI.openRow = null; render(true); window.scrollTo(0, 0); break;
+    case 'tab': goTab(b.dataset.tab); break;
     case 'add':
       if (UI.tab === 'cal') { openEvent(UI.sel); break; }
       if (S.settings.postit && UI.tab !== 'rec') { openPostit(); break; }
@@ -3956,7 +3959,45 @@ document.addEventListener('pointerup', lpCancel); document.addEventListener('poi
 document.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 8) lpCancel(); });
 document.addEventListener('contextmenu', e => { const b = e.target.closest && e.target.closest('[data-catpress]'); if (b) { e.preventDefault(); lpCancel(); suppressClick = Date.now(); openArea(b.dataset.catpress); } });
 let suppressClick = 0;
-document.addEventListener('click', e => { if (Date.now() - suppressClick < 600 && e.target.closest && e.target.closest('[data-catpress]')) { e.stopPropagation(); e.preventDefault(); } }, true);
+/* 옆으로 밀기: 화면을 좌우로 밀면 옆 탭으로. 달력(월)·주간 줄 위에서는 달/주를 넘긴다 */
+const TAB_ORDER = ['today', 'cal', 'inbox', 'rec'];
+function goTab(tab, dir){
+  if (tab !== 'cal' && UI.share) { UI.share = null; document.body.classList.remove('sharing'); }
+  UI.tab = tab; UI.tabTouched = true; UI.reorder = false; UI.openRow = null; render(true); window.scrollTo(0, 0);
+  if (dir && !reduceMotion) { const m = $('#main'); m.classList.remove('sw-l', 'sw-r'); void m.offsetWidth; m.classList.add(dir === 'l' ? 'sw-l' : 'sw-r'); }
+}
+function slideIn(dir){ if (reduceMotion) return; const m = $('#main'); m.classList.remove('sw-l', 'sw-r'); void m.offsetWidth; m.classList.add(dir === 'l' ? 'sw-l' : 'sw-r'); }
+let swp = null;
+document.addEventListener('touchstart', e => {
+  swp = null;
+  if (e.touches.length !== 1 || UI.sheet || P || UI.share || $('#lb').classList.contains('open')) return;
+  const t = e.touches[0], el = e.target;
+  if (t.clientX < 22 || t.clientX > innerWidth - 22) return; // 화면 끝은 폰의 '뒤로 가기' 몸짓과 겹쳐서 피한다
+  if (!el.closest || !el.closest('#main') || el.closest('input, textarea, select, .wh, .area, .strip, .chips, .pgrid, .fd-ph, .bd-grid, .mcal')) return;
+  const zone = el.closest('.cal-grid') ? 'month' : el.closest('.week') ? 'week' : el.closest('.mini') ? 'mini' : 'tab';
+  swp = { x: t.clientX, y: t.clientY, t: Date.now(), lock: null, zone };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!swp) return;
+  const t = e.touches[0], dx = t.clientX - swp.x, dy = t.clientY - swp.y;
+  if (!swp.lock && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) swp.lock = Math.abs(dx) > Math.abs(dy) * 1.6 ? 'x' : 'y';
+  if (swp.lock === 'y') swp = null;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const g = swp; swp = null;
+  if (!g || g.lock !== 'x') return;
+  const t = e.changedTouches[0], dx = t.clientX - g.x;
+  if (Math.abs(dx) < 70 || Date.now() - g.t > 800) return;
+  const fwd = dx < 0, dir = fwd ? 'l' : 'r';
+  suppressClick = Date.now();
+  if (g.zone === 'month' && UI.tab === 'cal') { UI.calMonth = shiftMonth(UI.calMonth + '-01', fwd ? 1 : -1).slice(0, 7); render(true); slideIn(dir); return; }
+  if (g.zone === 'week') { UI.sel = addDays(UI.sel, fwd ? 7 : -7); render(true); return; }
+  if (g.zone === 'mini') { UI.sel = shiftMonth(UI.sel, fwd ? 1 : -1); render(true); return; }
+  const i = TAB_ORDER.indexOf(UI.tab), j = i + (fwd ? 1 : -1);
+  if (i < 0 || j < 0 || j >= TAB_ORDER.length) return;
+  goTab(TAB_ORDER[j], dir);
+}, { passive: true });
+document.addEventListener('click', e => { if (Date.now() - suppressClick < 600 && e.target.closest && (e.target.closest('[data-catpress]') || e.target.closest('#main'))) { e.stopPropagation(); e.preventDefault(); } }, true);
 // 체크 버튼을 눌러도 키보드가 내려가지 않게
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.qadd'); if (b && document.activeElement && document.activeElement.matches('.qin, .qin-ev')) e.preventDefault(); });
 document.addEventListener('focusout', e => {
