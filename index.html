@@ -2,6 +2,25 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+/* 카카오톡 안의 브라우저로 열리면(로그인·알림·설치가 따로 놀아서) 폰의 기본 브라우저로 다시 연다 */
+(function(){
+  var ua = navigator.userAgent || '';
+  if (!/KAKAOTALK/i.test(ua) || /[?&]inapp=1/.test(location.search)) return;
+  try { location.replace('kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href)); } catch (e) {}
+  // 안 넘어가면 직접 여는 방법을 알려준다
+  setTimeout(function(){
+    if (document.hidden) return;
+    var d = document.createElement('div');
+    d.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:#FCFCFA;color:#1E2040;font:16px/1.6 -apple-system,sans-serif;padding:48px 28px;text-align:center');
+    d.innerHTML = '<p style="font-size:20px;font-weight:700;margin:0 0 12px">하루 수첩은 브라우저에서 열어 주세요</p>' +
+      '<p style="margin:0 0 20px;color:#5A5C78">카카오톡 안에서는 로그인과 알림이 제대로 안 될 수 있어요.<br>' +
+      (/iPhone|iPad/i.test(ua) ? '오른쪽 아래 <b>공유</b> 버튼 → <b>Safari로 열기</b>를 눌러 주세요.' : '오른쪽 위(또는 아래) <b>⋮</b> → <b>다른 브라우저로 열기</b>를 눌러 주세요.') + '</p>' +
+      '<a href="kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href) + '" style="display:inline-block;padding:12px 20px;border-radius:12px;background:#1E2040;color:#fff;text-decoration:none">브라우저로 열기</a>';
+    (document.body || document.documentElement).appendChild(d);
+  }, 1500);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FCFCFA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14151D" media="(prefers-color-scheme: dark)">
@@ -3205,7 +3224,7 @@ function vacHTML(){
     '<div class="fields" style="margin-top:6px"><label class="field">시작<input type="date" data-vac="from" value="' + esc(UI.vacFrom) + '"></label><label class="field">끝<input type="date" data-vac="to" value="' + esc(UI.vacTo) + '"><small>하루면 비워두세요</small></label></div>' +
     '<button class="link" data-act="vac-add" style="margin-top:6px">기간 추가</button></div>';
 }
-const APP_VER = 'v55'; // sw.js VERSION과 같이 올린다
+const APP_VER = 'v56'; // sw.js VERSION과 같이 올린다
 function accountHTML(){
   if (!hasServer) return '<div class="set-sec first"><h3>저장과 동기화</h3><p class="note">아직 서버 설정이 없어서 이 기기에만 저장하고 있어요.</p></div>';
   if (!store.user) return '<div class="set-sec first"><h3>계정</h3><p class="note">지금은 이 기기에만 저장하고 있어요. 로그인하면 지금까지 쓴 기록과 사진을 그대로 올려서 다른 기기와 이어줘요.</p><button class="btn-ghost" data-act="auth-open">로그인하기</button></div>';
