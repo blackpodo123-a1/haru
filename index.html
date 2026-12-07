@@ -1751,7 +1751,11 @@ async function sendPoke(id){
     FR.poke = null;
     toast(r && r.devices ? (f && f.name ? f.name + '님에게' : '친구에게') + ' 보냈어요' : '보냈지만 친구가 알림을 꺼 둬서 바로 못 볼 수 있어요');
   } catch (e) {
-    toast(e && e.code === 'limit' ? '같은 친구에게는 6시간에 3번까지 보낼 수 있어요' : '보내지 못했어요. 잠시 뒤 다시 해 주세요');
+    const c = e && (e.code || e.message) || '';
+    toast(c === 'limit' ? '같은 친구에게는 6시간에 3번까지 보낼 수 있어요'
+      : c === 'action' ? '알림 서버가 아직 예전 버전이에요. notify 함수를 새로 Deploy해 주세요'
+      : c === 'friend' ? '친구 사이인지 확인하지 못했어요'
+      : '보내지 못했어요 (' + String(c).slice(0, 60) + ')');
   }
   FR.sending = false; if (UI.sheet && UI.sheet.type === 'friends') renderSheet();
 }
