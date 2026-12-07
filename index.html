@@ -1809,6 +1809,7 @@ async function loadFriends(force){
     FR.err = null;
   } catch (e) { FR.err = (e && e.message) || String(e); }
   FR.busy = false; FR.at = Date.now();
+  if (FR.ov) { if (needName()) openNameSheet(); else processInvite(); }
   const a = document.activeElement, typing = a && a.closest && a.closest('.sheet input, [data-fr]');
   if (!typing) render();
   if (UI.sheet && !typing && (UI.sheet.type === 'friends' || (UI.sheet.type === 'settings' && (UI.setTab === 'friends' || UI.setTab === 'habits')))) renderSheet();
@@ -2213,6 +2214,46 @@ function friendsTabHTML(){
     outg.map(x => '<div class="fr-row"><span>' + esc(x.name || '이름 없음') + '<small>수락 기다리는 중</small></span><button class="link" data-act="fr-cancel" data-id="' + esc(x.id) + '">취소</button></div>').join('') + '</div>';
   h += '<p class="note" style="margin-top:12px">친구에게는 공개한 습관과 했는지만 보여요. 일정, 할 일, 일기는 보이지 않아요.</p>';
   return h;
+}
+// 친구에게 보일 이름: 비어 있으면 한 번은 꼭 정하게 한다
+const needName = () => !!(FR.ov && FR.ov.me && !String(FR.ov.me.name || '').trim());
+function openNameSheet(){
+  if (UI.sheet && UI.sheet.type === 'myname') return;
+  if (UI.sheet && UI.sheet.type !== 'settings') return; // 다른 창을 쓰는 중이면 다음에
+  UI.nameDraft = UI.nameDraft || lsGet('haru-share-name') || '';
+  UI.sheet = { type: 'myname' }; renderSheet();
+  setTimeout(() => { const i = $('[data-myname]'); if (i) i.focus(); }, 60);
+}
+function nameSheetHTML(){
+  const inv = lsGet('haru-fr-invite');
+  return '<div class="sheet-h"><h2>이름을 정해 주세요</h2></div>' +
+    '<p class="note" style="margin:0 0 6px">' + (inv ? '친구 신청을 보내기 전에, 친구에게 보일 이름이 필요해요.' : '친구 신청, 콕 찌르기, 댓글에 이 이름이 보여요.') + ' 나중에 설정 → 친구에서 바꿀 수 있어요.</p>' +
+    '<input class="f-title" data-myname maxlength="20" value="' + esc(UI.nameDraft || '') + '" placeholder="예: 영환" autocomplete="off" enterkeyhint="done">' +
+    '<div class="sheet-acts"><button class="btn wide" data-act="myname-save">이 이름으로 할게요</button></div>';
+}
+async function saveMyName(){
+  const v = String(UI.nameDraft || '').trim().slice(0, 20);
+  if (!v) { toast('이름을 한 글자 이상 적어 주세요'); return; }
+  try { await FRAPI.rpc('set_my_name', { p_name: v }); } catch (e) { toast('이름을 저장하지 못했어요. 잠시 뒤 다시 해 주세요'); return; }
+  if (FR.ov && FR.ov.me) FR.ov.me.name = v;
+  UI.sheet = null; renderSheet(); toast('반가워요, ' + v + '님');
+  processInvite();
+}
+// 카톡 등으로 받은 초대 링크(?friend=코드)로 들어오면, 로그인된 뒤 자동으로 그 사람에게 친구 신청
+async function processInvite(){
+  const code = lsGet('haru-fr-invite');
+  if (!code || !frOn() || !FR.ov || needName() || FR.inviting) return;
+  FR.inviting = true;
+  try {
+    if (FR.ov.me && FR.ov.me.code === code) { toast('내 초대 링크예요. 친구에게 보내 주세요'); }
+    else {
+      const r = await FRAPI.rpc('friend_request', { p_code: code });
+      toast(r === 'sent' ? '친구 신청을 보냈어요. 상대가 수락하면 친구가 돼요' : r === 'accepted' ? '친구가 됐어요!' : FR_MSG[r] || '친구 신청을 보내지 못했어요');
+    }
+    lsSet('haru-fr-invite', null);
+  } catch (e) { /* 다음에 다시 */ }
+  FR.inviting = false;
+  loadFriends(true);
 }
 const FR_MSG = { sent: '신청을 보냈어요. 친구가 수락하면 이어져요', accepted: '친구가 됐어요', notfound: '그 코드를 가진 사람이 없어요', self: '내 코드예요', already: '이미 친구예요', toomany: '보낸 신청이 너무 많아요', login: '로그인이 필요해요' };
 async function frDo(fn){ try { await fn(); } catch (e) { toast('잘 안 됐어요. 잠시 뒤 다시 해 주세요'); } await loadFriends(true); }
@@ -2964,13 +3005,14 @@ function renderSheet(){
   if (!sh) { w.innerHTML = '<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"></div>'; sh = w.querySelector('.sheet'); }
   const ty = UI.sheet.type;
   sh.className = 'sheet' + (ty === 'diary' || ty === 'fdiary' || ty === 'fpage' || ty === 'meet' ? ' full' : '');
-  sh.innerHTML = ty === 'share' ? shareSheetHTML() : ty === 'weather' ? weatherHTML() : ty === 'area' ? areaHTML() : ty === 'edit' ? editorHTML() : ty === 'move' ? moveHTML() : ty === 'habit' ? habitMenuHTML() : ty === 'diary' ? diaryHTML() : ty === 'friends' ? friendsSheetHTML() : ty === 'fdiary' ? fdiaryHTML() : ty === 'fpage' ? fpageHTML() : ty === 'mtnew' ? meetNewHTML() : ty === 'meet' ? meetHTML() : settingsHTML();
-  sh.setAttribute('aria-label', ty === 'share' ? '일정 보내기' : ty === 'weather' ? '날씨' : ty === 'area' ? '영역' : ty === 'edit' ? '항목 편집' : ty === 'move' ? '날짜 정하기' : ty === 'habit' ? '습관' : ty === 'diary' ? '일기' : ty === 'friends' ? '친구 습관' : ty === 'fdiary' ? '친구 일기' : ty === 'fpage' ? '친구 서랍' : ty === 'mtnew' ? '약속 잡기' : ty === 'meet' ? '약속' : '설정');
+  sh.innerHTML = ty === 'share' ? shareSheetHTML() : ty === 'weather' ? weatherHTML() : ty === 'area' ? areaHTML() : ty === 'edit' ? editorHTML() : ty === 'move' ? moveHTML() : ty === 'habit' ? habitMenuHTML() : ty === 'diary' ? diaryHTML() : ty === 'friends' ? friendsSheetHTML() : ty === 'fdiary' ? fdiaryHTML() : ty === 'fpage' ? fpageHTML() : ty === 'mtnew' ? meetNewHTML() : ty === 'meet' ? meetHTML() : ty === 'myname' ? nameSheetHTML() : settingsHTML();
+  sh.setAttribute('aria-label', ty === 'share' ? '일정 보내기' : ty === 'weather' ? '날씨' : ty === 'area' ? '영역' : ty === 'edit' ? '항목 편집' : ty === 'move' ? '날짜 정하기' : ty === 'habit' ? '습관' : ty === 'diary' ? '일기' : ty === 'friends' ? '친구 습관' : ty === 'fdiary' ? '친구 일기' : ty === 'fpage' ? '친구 서랍' : ty === 'mtnew' ? '약속 잡기' : ty === 'meet' ? '약속' : ty === 'myname' ? '이름 정하기' : '설정');
   w.classList.add('open'); document.body.classList.add('locked');
   sh.querySelectorAll('textarea.diary').forEach(autosize);
   hydrate(sh); fhydrate(sh);
 }
 function closeSheet(){
+  if (UI.sheet && UI.sheet.type === 'myname' && needName()) { toast('이름을 먼저 정해 주세요'); return; }
   if (UI.sheet && (UI.sheet.type === 'area' || UI.sheet.type === 'fdiary') && UI.sheet.ret) { UI.sheet = UI.sheet.ret; renderSheet(); return; }
   if (UI.sheet && UI.sheet.type === 'diary') { const dt = UI.sheet.date; if (diaryTimers[dt]) { flushDiary(dt); putDay(dt); } }
   if (UI.sheet && UI.sheet.type === 'settings') {
@@ -3160,7 +3202,7 @@ function vacHTML(){
     '<div class="fields" style="margin-top:6px"><label class="field">시작<input type="date" data-vac="from" value="' + esc(UI.vacFrom) + '"></label><label class="field">끝<input type="date" data-vac="to" value="' + esc(UI.vacTo) + '"><small>하루면 비워두세요</small></label></div>' +
     '<button class="link" data-act="vac-add" style="margin-top:6px">기간 추가</button></div>';
 }
-const APP_VER = 'v53'; // sw.js VERSION과 같이 올린다
+const APP_VER = 'v54'; // sw.js VERSION과 같이 올린다
 function accountHTML(){
   if (!hasServer) return '<div class="set-sec first"><h3>저장과 동기화</h3><p class="note">아직 서버 설정이 없어서 이 기기에만 저장하고 있어요.</p></div>';
   if (!store.user) return '<div class="set-sec first"><h3>계정</h3><p class="note">지금은 이 기기에만 저장하고 있어요. 로그인하면 지금까지 쓴 기록과 사진을 그대로 올려서 다른 기기와 이어줘요.</p><button class="btn-ghost" data-act="auth-open">로그인하기</button></div>';
@@ -3447,7 +3489,7 @@ document.addEventListener('click', e => {
     case 'fr-del-yes': FR.del = null; frDo(() => FRAPI.rpc('friend_remove', { p_friend: id })); break;
     case 'fr-share': {
       const me = FR.ov && FR.ov.me; if (!me || !me.code) break;
-      const txt = '하루 수첩 친구 코드: ' + me.code + '\n설정 → 친구 탭에서 추가해 보세요';
+      const txt = '하루 수첩에서 친구해요!\n링크를 누르면 바로 친구 신청이 와요\n' + FRAPI.link(me.code) + '\n(앱에서 직접 넣을 때 코드: ' + me.code + ')';
       if (navigator.share) navigator.share({ text: txt }).catch(e => { if (e && e.name !== 'AbortError') copyText(txt, '복사했어요'); });
       else copyText(txt, '친구 코드를 복사했어요');
       break;
@@ -3704,6 +3746,7 @@ document.addEventListener('click', e => {
     case 'pub-done': UI.pubPick = null; render(true); if (UI.sheet && UI.sheet.type === 'diary') renderSheet(); break;
     case 'fd-open': { const x = FR.dmap[b.dataset.k]; if (!x) break; UI.sheet = { type: 'fdiary', x, ret: UI.sheet && UI.sheet.type === 'fpage' ? UI.sheet : null }; renderSheet(); break; }
     case 'mt-new': openMeetNew(); break;
+    case 'myname-save': saveMyName(); break;
     case 'mt-pick': MT.draft.pick = b.dataset.v; renderSheet(); break;
     case 'mt-inv': { const L = MT.draft.inv; MT.draft.inv = L.includes(id) ? L.filter(x => x !== id) : L.concat(id); renderSheet(); break; }
     case 'mt-create': {
@@ -3790,6 +3833,7 @@ document.addEventListener('input', e => {
   if (t.dataset && t.dataset.fr === 'msg') { FR.msg = t.value; return; }
   if (t.dataset && t.dataset.cm) { FR.cmMsg = t.value; return; }
   if (t.dataset && t.dataset.mt === 'title' && MT.draft) { MT.draft.title = t.value; return; }
+  if (t.hasAttribute && t.hasAttribute('data-myname')) { UI.nameDraft = t.value; return; }
   if (t.dataset && t.dataset.mp) { MT.post.body = t.value; return; }
   if (t.matches('.qin-ev')) { UI.evDraft = t.value; const qa = t.parentNode.querySelector('.qadd'); if (qa) qa.classList.toggle('on', !!t.value.trim()); return; }
   if (t.matches('.qin')) {
@@ -3886,6 +3930,7 @@ document.addEventListener('keydown', e => {
   else if (e.target.dataset && e.target.dataset.fr === 'msg' && FR.poke) { e.preventDefault(); sendPoke(FR.poke); }
   else if (e.target.dataset && e.target.dataset.cm) { e.preventDefault(); sendComment(); }
   else if (e.target.dataset && e.target.dataset.fm) { e.preventDefault(); e.target.blur(); }
+  else if (e.target.hasAttribute && e.target.hasAttribute('data-myname')) { e.preventDefault(); saveMyName(); }
   else if (e.target.dataset && e.target.dataset.fr === 'name') { e.preventDefault(); e.target.blur(); }
 });
 function quickSubmit(inp, keep){
@@ -3929,11 +3974,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
 try {
   const qd = new URLSearchParams(location.search).get('d');
   if (isDate(qd)) { UI.sel = qd; UI.tab = 'today'; UI.tabTouched = true; history.replaceState(null, '', location.pathname); }
+  // 초대 링크로 들어오면 코드를 기억해 두고, 로그인·이름 정하기가 끝나면 자동으로 친구 신청을 보낸다
   const fc = new URLSearchParams(location.search).get('friend');
-  if (fc && /^[A-Za-z0-9]{6}$/.test(fc)) {
-    UI.frCode = fc.toUpperCase(); history.replaceState(null, '', location.pathname);
-    const w = setInterval(() => { if (!UI.frCode) return clearInterval(w); if (FRAPI && FRAPI.ready()) { clearInterval(w); openSettings('friends'); } }, 800);
-  }
+  if (fc && /^[A-Za-z0-9]{6}$/.test(fc)) { lsSet('haru-fr-invite', fc.toUpperCase()); history.replaceState(null, '', location.pathname); }
 } catch (e) {}
 render(true);
 boot();
