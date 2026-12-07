@@ -1,6 +1,6 @@
 /* 하루 수첩 service worker: 앱 파일을 저장해 두고 인터넷 없이도 열리게 한다.
    앱을 고칠 때마다 VERSION을 올리면 새 버전이 깔린다. */
-const VERSION = 'haru-v33';
+const VERSION = 'haru-v36';
 const SHELL = [
   './',
   './index.html',
@@ -73,6 +73,12 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
+  // 폰이 절전 중이라 늦게 받은 알림이면 그렇다고 적는다 (제목에 원래 시각이 있다)
+  if (d.due) {
+    const late = Date.now() - d.due;
+    if (d.kind === 'event' && late > 5 * 60000) d.body = '이미 시작했어요 · 알림이 늦게 왔어요';
+    else if (d.kind !== 'event' && late > 20 * 60000) d.body = (d.body ? d.body + '\n' : '') + '알림이 늦게 왔어요';
+  }
   e.waitUntil((async () => {
     // 앱이 열려 있으면 앱 안에도 한 줄 띄운다 (폰이 열린 앱 위로는 배너를 안 내려줄 수 있어서)
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

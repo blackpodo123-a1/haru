@@ -53,7 +53,7 @@ h1{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.2;l
 .wrap{display:block}
 .wd,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wd span{text-align:center;font-size:12px;color:var(--ink-3);padding-bottom:8px}
-.wd span:first-child{color:var(--red)}
+.wd span.sun{color:var(--red)}
 .grid{border-bottom:1px solid var(--line)}
 .c{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 0 8px;min-width:0}
 .c .n{font-size:17px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-variant-numeric:tabular-nums}
@@ -93,6 +93,10 @@ h1{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.2;l
   .dots{display:none}
   .chips{display:flex;flex-direction:column;gap:3px;margin-top:4px;min-width:0}
   .chips span{font-size:12.5px;line-height:1.35;padding:2px 6px;border-radius:5px;background:var(--bg);color:var(--chip-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chips span.md{border-radius:0;margin:0 -5px}
+  .chips span.md.f{border-radius:5px 0 0 5px;margin-left:0}
+  .chips span.md.l{border-radius:0 5px 5px 0;margin-right:0}
+  .chips span.md.f.l{border-radius:5px;margin:0}
   .chips em{font-style:normal;font-size:11.5px;color:var(--ink-3);padding-left:4px}
   .hn{display:inline;font-size:11px;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .day{margin-top:0;position:sticky;top:24px}
@@ -137,7 +141,7 @@ h1{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.2;l
   async function fromServer(id){
     var C = window.HARU_CONFIG || {};
     if (!C.supabaseUrl || !C.supabaseKey) throw new Error('config');
-    var r = await fetch(C.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/rpc/get_share', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey, Authorization: 'Bearer ' + C.supabaseKey }, body: JSON.stringify({ p_id: id }), cache: 'no-store' });
+    var r = await fetch(C.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/rpc/get_share', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey }, body: JSON.stringify({ p_id: id }), cache: 'no-store' });
     if (!r.ok) throw new Error('http ' + r.status);
     return r.json();
   }
@@ -146,23 +150,27 @@ h1{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.2;l
     var ev = {}, hol = {};
     (Array.isArray(d.h) ? d.h : []).forEach(function(x){ if (isDate(x)) hol[x] = '휴일'; else if (Array.isArray(x) && isDate(x[0])) hol[x[0]] = String(x[1] || '휴일').slice(0, 12); });
     d.e.slice(0, 500).forEach(function(x){
-      if (!Array.isArray(x) || !isDate(x[0]) || x[0] < d.a || x[0] > d.b) return;
+      if (!Array.isArray(x) || !isDate(x[0]) || x[0] > d.b || ((isDate(x[5]) ? x[5] : x[0]) < d.a)) return;
       var cat = d.v === 1 ? V1[+x[4]] || '' : String(x[4] || '');
-      (ev[x[0]] = ev[x[0]] || []).push({ t: isHM(x[1]) ? x[1] : '', e: isHM(x[1]) && isHM(x[2]) ? x[2] : '', n: d.busy ? '' : String(x[3] || '').slice(0, 80), cat: d.busy ? 'busy' : cat });
+      var end = isDate(x[5]) && x[5] > x[0] ? x[5] : x[0], total = Math.round((pd(end) - pd(x[0])) / 864e5) + 1;
+      for (var k = 0, s = x[0]; s <= end && k < 62; k++, s = add(s, 1)) {
+        if (s < d.a || s > d.b) continue;
+        (ev[s] = ev[s] || []).push({ t: total > 1 ? '' : isHM(x[1]) ? x[1] : '', e: total > 1 ? '' : isHM(x[1]) && isHM(x[2]) ? x[2] : '', n: d.busy ? '' : String(x[3] || '').slice(0, 80), cat: d.busy ? 'busy' : cat, k: k + 1, of: total, first: k === 0, last: s === end });
+      }
     });
     Object.keys(ev).forEach(function(k){ ev[k].sort(function(p, q){ return (p.t || '') < (q.t || '') ? -1 : 1; }); });
-    return { a: d.a, b: d.b, busy: !!d.busy, who: typeof d.n === 'string' ? d.n.trim().slice(0, 20) : '', live: d.v === 2, at: isDate(d.at) ? d.at : '', ev: ev, hol: hol };
+    return { ws: +d.ws === 1 ? 1 : 0, a: d.a, b: d.b, busy: !!d.busy, who: typeof d.n === 'string' ? d.n.trim().slice(0, 20) : '', live: d.v === 2, at: isDate(d.at) ? d.at : '', ev: ev, hol: hol };
   }
   function strong(c){ return c === 'busy' ? '#8E90A6' : STRONG[c] || 'var(--accent)'; }
   function pastel(c){ return c === 'busy' ? '#E4E4EC' : PASTEL[c] || '#C9CBF5'; }
   function isRed(s){ return pd(s).getDay() === 0 || !!D.hol[s]; }
-  function tline(x){ return x.t ? x.t + (x.e ? '–' + x.e : '') : '종일'; }
+  function tline(x){ return x.of > 1 ? x.k + '/' + x.of + '일' : x.t ? x.t + (x.e ? '–' + x.e : '') : '종일'; }
   function dayHTML(s){
     var Dd = pd(s), l = D.ev[s] || [], hn = D.hol[s] || '';
     var h = '<section class="day" aria-live="polite"><h2>' + (Dd.getMonth() + 1) + '월 ' + Dd.getDate() + '일 ' + WD[Dd.getDay()] + '요일' + (hn ? '<small>' + esc(hn) + '</small>' : '') + '</h2>';
     if (!l.length) return h + '<p class="free">일정이 없는 날이에요</p></section>';
     return h + '<ul class="evs">' + l.map(function(x){
-      return '<li><span class="tm">' + (x.t ? x.t + (x.e ? '<small>' + x.e + '</small>' : '') : '종일') + '</span><span class="dot" style="--c:' + strong(x.cat) + '"></span><span class="tt' + (D.busy ? ' dim' : '') + '">' + (D.busy ? '일정 있음' : esc(x.n)) + '</span></li>';
+      return '<li><span class="tm">' + (x.of > 1 ? '종일<small>' + x.k + '/' + x.of + '일</small>' : x.t ? x.t + (x.e ? '<small>' + x.e + '</small>' : '') : '종일') + '</span><span class="dot" style="--c:' + strong(x.cat) + '"></span><span class="tt' + (D.busy ? ' dim' : '') + '">' + (D.busy ? '일정 있음' : esc(x.n)) + '</span></li>';
     }).join('') + '</ul></section>';
   }
   function render(){
@@ -170,8 +178,9 @@ h1{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.2;l
     document.title = (D.who ? D.who + '의 ' : '') + rangeLabel(a, b) + ' 일정';
     var h = (D.who ? '<p class="who">' + esc(D.who) + '님이 보낸 일정</p>' : '') + '<h1>' + rangeLabel(a, b) + '</h1>' +
       '<p class="sub">' + (D.busy ? '바쁜 시간만 보여요 · ' : '') + '날짜를 누르면 그날 일정이 보여요' + (D.live ? '' : (D.at ? ' · ' + (pd(D.at).getMonth() + 1) + '/' + pd(D.at).getDate() + ' 기준' : '')) + '</p>';
-    h += '<div class="wrap"><div><div class="wd">' + WD.map(function(w){ return '<span>' + w + '</span>'; }).join('') + '</div><div class="grid">';
-    var s0 = add(a, -pd(a).getDay()), s1 = add(b, 6 - pd(b).getDay());
+    var order = D.ws ? [1,2,3,4,5,6,0] : [0,1,2,3,4,5,6], lead = function(s){ return (pd(s).getDay() - D.ws + 7) % 7; };
+    h += '<div class="wrap"><div><div class="wd">' + order.map(function(i){ return '<span' + (i === 0 ? ' class="sun"' : '') + '>' + WD[i] + '</span>'; }).join('') + '</div><div class="grid">';
+    var s0 = add(a, -lead(a)), s1 = add(b, 6 - lead(b));
     for (var s = s0; s <= s1; s = add(s, 1)) {
       var Dd = pd(s), inR = s >= a && s <= b, l = inR ? (D.ev[s] || []) : [], hn = inR ? (D.hol[s] || '') : '';
       var lab = (Dd.getDate() === 1 || s === a) ? (Dd.getMonth() + 1) + '/' + Dd.getDate() : Dd.getDate();
@@ -179,7 +188,7 @@ h1{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.2;l
         ' aria-label="' + (Dd.getMonth() + 1) + '월 ' + Dd.getDate() + '일' + (l.length ? ', 일정 ' + l.length + '개' : ', 비어 있음') + '" aria-pressed="' + (s === sel) + '">' +
         '<span class="n">' + lab + (hn ? '<span class="hn">' + esc(hn) + '</span>' : '') + '</span>' +
         '<span class="dots">' + l.slice(0, 4).map(function(x){ return '<i style="--c:' + strong(x.cat) + '"></i>'; }).join('') + '</span>' +
-        '<span class="chips">' + l.slice(0, l.length > 4 ? 3 : 4).map(function(x){ return '<span style="--bg:' + pastel(x.cat) + '">' + esc(D.busy ? tline(x) : x.n) + '</span>'; }).join('') + (l.length > 4 ? '<em>+' + (l.length - 3) + '</em>' : '') + '</span></button>';
+        '<span class="chips">' + l.slice(0, l.length > 4 ? 3 : 4).map(function(x){ return '<span class="' + (x.of > 1 ? 'md' + (x.first ? ' f' : '') + (x.last ? ' l' : '') : '') + '" style="--bg:' + pastel(x.cat) + '">' + esc(D.busy ? tline(x) : (x.of > 1 && !x.first && lead(s) !== 0 ? ' ' : x.n)) + '</span>'; }).join('') + (l.length > 4 ? '<em>+' + (l.length - 3) + '</em>' : '') + '</span></button>';
     }
     h += '</div></div>' + dayHTML(sel) + '</div><p class="foot">하루 수첩에서 보낸 일정' + (D.live ? ' · 보낸 사람이 일정을 바꾸면 여기도 바뀌어요' : '') + '</p>';
     app.innerHTML = h;
