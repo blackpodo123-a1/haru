@@ -138,7 +138,7 @@ async function load() {
   const tm = new Date(now.getTime() + 86400000), tomorrow = ymd(tm);
   let tok = await token();
   if (!tok) return { needLogin: true };
-  const q1 = 'docs?select=kind,key,data&deleted=eq.false&or=(kind.eq.settings,and(kind.eq.day,key.eq.' + t + '),data->>date.eq.' + t + ',data->>deadline.eq.' + t + ',data->>deadline.eq.' + tomorrow + ')';
+  const q1 = 'docs?select=kind,key,data&deleted=eq.false&or=(kind.eq.settings,and(kind.eq.day,key.eq.' + t + '),data->>date.eq.' + t + ',and(data->>date.lt.' + t + ',data->>endDate.gte.' + t + '),data->>deadline.eq.' + t + ',data->>deadline.eq.' + tomorrow + ')';
   const q2 = 'docs?select=key,data&deleted=eq.false&kind=eq.item&data->>kind=eq.todo&data->>done=eq.false&data->>date=lt.' + t;
   let docs, late;
   try { docs = await rest(q1, tok); late = await rest(q2, tok); }
@@ -151,21 +151,24 @@ async function load() {
   return out;
 }
 
-function monthGrid(now) {
-  const first = new Date(now.getFullYear(), now.getMonth(), 1);
-  const start = new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay());
+// ws: 한 주 시작 (0 일요일, 1 월요일) - 앱 설정을 따른다
+function monthGrid(now, ws) {
+  ws = ws ? 1 : 0;
+  const first = new Date(now.getFullYear(), now.getMonth(), 1), lead = (first.getDay() - ws + 7) % 7;
+  const start = new Date(first.getFullYear(), first.getMonth(), 1 - lead);
   const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const weeks = Math.ceil((first.getDay() + dim) / 7);
+  const weeks = Math.ceil((lead + dim) / 7);
   const days = [];
   for (let i = 0; i < weeks * 7; i++) days.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
   return { days, weeks, month: now.getMonth(), year: now.getFullYear() };
 }
 async function loadMonth() {
-  const now = new Date(), g = monthGrid(now);
-  const a = ymd(g.days[0]), b = ymd(g.days[g.days.length - 1]);
+  const now = new Date();
+  // 주 시작 설정을 아직 모르니 앞뒤로 일주일씩 넉넉히 가져온다
+  const a = ymd(new Date(now.getFullYear(), now.getMonth(), -7)), b = ymd(new Date(now.getFullYear(), now.getMonth() + 1, 7));
   let tok = await token();
   if (!tok) return { needLogin: true };
-  const q = 'docs?select=kind,key,data&deleted=eq.false&or=(kind.eq.settings,and(kind.eq.day,key.gte.' + a + ',key.lte.' + b + '),and(kind.eq.item,data->>date.gte.' + a + ',data->>date.lte.' + b + '))';
+  const q = 'docs?select=kind,key,data&deleted=eq.false&or=(kind.eq.settings,and(kind.eq.day,key.gte.' + a + ',key.lte.' + b + '),and(kind.eq.item,data->>date.gte.' + a + ',data->>date.lte.' + b + '),and(kind.eq.item,data->>date.lt.' + a + ',data->>endDate.gte.' + a + '))';
   let docs;
   try { docs = await rest(q, tok); }
   catch (e) { if (e.status === 401) { Keychain.remove(K.access); tok = await token(); docs = await rest(q, tok); } else throw e; }
@@ -179,7 +182,8 @@ function summarize(d) {
   const cats = {}; (settings.cats || []).forEach(c => { cats[c.id] = HL[c.color] || null; });
   const items = (d.docs || []).filter(x => x.kind === 'item' && x.data).map(x => x.data);
   const day = ((d.docs || []).find(x => x.kind === 'day' && x.key === d.date) || {}).data || {};
-  const events = items.filter(i => i.kind === 'event' && i.date === d.date).sort((a, b) => (a.time || '') < (b.time || '') ? -1 : 1);
+  const multi = i => typeof i.endDate === 'string' && i.endDate > i.date;
+  const events = items.filter(i => i.kind === 'event' && (i.date === d.date || (multi(i) && i.date <= d.date && d.date <= i.endDate))).map(i => multi(i) ? Object.assign({}, i, { time: null }) : i).sort((a, b) => (a.time || '') < (b.time || '') ? -1 : 1);
   const rank = { high: 0, normal: 1, low: 2 };
   const todos = items.filter(i => i.kind === 'todo' && i.date === d.date && !i.done).sort((a, b) => (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1) || (a.order || 0) - (b.order || 0));
   const doneCount = items.filter(i => i.kind === 'todo' && i.date === d.date && i.done).length;
@@ -261,14 +265,19 @@ function buildCalendar(d, family) {
     const t = w.addText(d.needLogin ? 'Scriptable 앱에서 이 스크립트를 한 번 실행해 로그인해 주세요' : '불러오지 못했어요\n' + d.error);
     t.font = Font.systemFont(13); t.textColor = C.ink2; return w;
   }
-  const now = new Date(d.date + 'T00:00:00'), g = monthGrid(now), today = d.date;
   const settings = ((d.docs || []).find(x => x.kind === 'settings') || {}).data || {};
+  const ws = settings.weekStart === 'mon' ? 1 : 0;
+  const now = new Date(d.date + 'T00:00:00'), g = monthGrid(now, ws), today = d.date;
   const cats = {}; (settings.cats || []).forEach(c => { cats[c.id] = HL[c.color] || null; });
   const vac = {}; (d.docs || []).forEach(x => { if (x.kind === 'day' && x.data && x.data.vac) vac[x.key] = true; });
   const byDate = {};
   (d.docs || []).forEach(x => {
     const i = x.kind === 'item' && x.data; if (!i || !i.date || (i.kind === 'todo' && i.done)) return;
-    (byDate[i.date] = byDate[i.date] || []).push(i);
+    if (i.kind === 'event' && typeof i.endDate === 'string' && i.endDate > i.date) {
+      // 여러 날 일정: 기간 안의 날마다 넣는다
+      const p = i.date.split('-').map(Number);
+      for (let k = 0; k < 92; k++) { const dd = ymd(new Date(p[0], p[1] - 1, p[2] + k)); if (dd > i.endDate) break; (byDate[dd] = byDate[dd] || []).push(Object.assign({}, i, { time: null })); }
+    } else (byDate[i.date] = byDate[i.date] || []).push(i);
   });
   Object.values(byDate).forEach(l => l.sort((a, b) => (a.kind === 'event' ? 0 : 1) - (b.kind === 'event' ? 0 : 1) || ((a.time || '') < (b.time || '') ? -1 : 1)));
 
@@ -292,7 +301,7 @@ function buildCalendar(d, family) {
   const titles = large ? Math.max(0, Math.floor((cellH - numH - 4 - 9) / tLine)) : 0;
 
   const wr = w.addStack(); wr.layoutHorizontally(); wr.spacing = gap; wr.size = new Size(0, wdH);
-  WD.forEach((x, i) => { const c = wr.addStack(); c.size = new Size(cellW, wdH); c.centerAlignContent();
+  (ws ? [1, 2, 3, 4, 5, 6, 0] : [0, 1, 2, 3, 4, 5, 6]).forEach(i => { const x = WD[i]; const c = wr.addStack(); c.size = new Size(cellW, wdH); c.centerAlignContent();
     const t = c.addText(x); t.font = Font.mediumSystemFont(small ? 7 : 9); t.textColor = i === 0 ? C.red : C.ink3; });
   w.addSpacer(2);
 
