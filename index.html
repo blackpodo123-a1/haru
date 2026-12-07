@@ -356,12 +356,23 @@ body.sharing .cal-wrap{padding-bottom:90px}
   .cl{font-size:12px}
 }
 @media (max-width:600px){
-  .cal-grid .cc{min-height:0;padding:6px 0 8px;align-items:center;gap:0;border-top:0}
-  .cal-grid .cc.sel{background:transparent}
-  .cal-grid .cc .cn{width:34px;height:34px;font-size:17px;margin:0}
+  /* 폰: 칸마다 제목을 작게 (PC처럼). 세 줄까지, 넘치면 +N */
+  .cal-grid .cc{min-height:76px;padding:3px 1px 4px;align-items:stretch;gap:1px;border-top:1px solid var(--line)}
+  .cal-grid .cc.sel{background:var(--paper-2);border-radius:8px;border-top-color:transparent}
+  .cal-grid .cc .cn{width:24px;height:24px;font-size:13.5px;margin:0 auto 1px}
   .cal-grid .cc.sel:not(.today) .cn{background:var(--ink);color:var(--paper);font-weight:700}
-  .cal-grid .cc .cl,.cal-grid .cc .more,.cal-grid .cc .ch{display:none}
-  .cal-grid .cc .cdots{display:flex}
+  .cal-grid .cc .ch,.cal-grid .cc .cdots{display:none}
+  .cal-grid .cc .cl{font-size:9.5px;line-height:15px;padding:0 2px;margin:0 1px;letter-spacing:-.2px;text-overflow:clip}
+  .cal-grid .cc .cl:not(.event){border-left-width:2px}
+  .cal-grid .cc .cl.l3{display:block}
+  .cal-grid .cc .cl.event.md{margin:0 -1px;padding-left:3px;border-radius:0}
+  .cal-grid .cc .cl.event.md.f{margin-left:1px;border-radius:3px 0 0 3px}
+  .cal-grid .cc .cl.event.md.l{margin-right:1px;border-radius:0 3px 3px 0}
+  .cal-grid .cc .cl.event.md.f.l{border-radius:3px}
+  .cal-grid .cc .cl.event.md.w0{margin-left:1px}.cal-grid .cc .cl.event.md.w6{margin-right:1px}
+  .cal-grid .cc .more{font-size:9px;padding-left:3px;line-height:12px}
+  .cal-grid .cc .more.m-wide{display:block}
+  .cal-grid .cc .more.m-narrow{display:none}
   .cal-wd span{padding-left:0;text-align:center}
   .cal-grid{border-bottom:1px solid var(--line);padding-bottom:4px}
   .cal-foot{display:none}
